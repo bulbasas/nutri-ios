@@ -64,12 +64,12 @@ enum FoodGlossary {
     брынз brinz | cheese feta
     плавлен+сыр lydyt+sur | cheese pasteurized process american
     =сыр =сыра =сыру =сыром =сыре =сыры =suris =surio =suriu =suri =suriai =cheese | cheese gouda
+    сливк grietinel | cream fluid light coffee cream
     сметан grietin sour+cream | cream sour cultured
     сливочн+масл =масло =масла =маслом =маслу =sviestas =sviesto =sviestu =sviesta =butter | butter salted
     подсолнечн+масл saulegraz+aliej растительн+масл =aliejus =aliejaus =aliejumi =oil | oil sunflower linoleic
     оливков+масл alyvuog+aliej olive+oil | oil olive salad cooking
     арахисов+паст арахисов+масл zemes+sviest riesut+sviest peanut+butter | peanut butter smooth salt
-    сливк grietinel | cream fluid light coffee cream
     мороженн морожен =ledai =ledu =ledus ice+cream | ice creams vanilla
     сгущ kondensuot | milk canned condensed sweetened
     ряженк простокваш ragut+pien rugusis rugpien кефир kefyr kefir | kefir lowfat plain
@@ -125,7 +125,7 @@ enum FoodGlossary {
     мандарин mandarin | tangerines raw
     апельсин apelsin =orange =oranges | oranges raw all commercial
     грейпфрут greipfrut | grapefruit raw pink red
-    лимон citrin =lemon =lemons | lemons raw without peel
+    =лимон =лимона =лимону =лимоном =лимоне =лимоны =лимонов citrin =lemon =lemons | lemons raw without peel
     лаим | limes raw
     киви kivi kiwi =kiwi =kiwis | kiwifruit green raw
     нектарин nektarin | nectarines raw
@@ -174,10 +174,10 @@ enum FoodGlossary {
     круассан круасан kruasan ragel =croissant =croissants | croissants butter
     булоч =булка =булки =булку bandel | rolls dinner plain
     хлебц trapuc | crispbread rye
-    батон batonas batono baton =bread white+bread | bread white commercial
+    =батон =батона =батону =батоном =батоне =batonas =batono =batona =batonu =baton =bread white+bread | bread white commercial
     ржан+хлеб черн+хлеб rugin+duon juod+duon | bread rye
     цельнозерн+хлеб viso+duon wholemeal+bread wholewheat+bread brown+bread | bread whole-wheat commercial
-    бел+хлеб balt+duon =bread white+bread | bread white commercial
+    бел+хлеб balt+duon | bread white commercial
     хлеб =duona =duonos =duonai =duonu | bread rye
     тост skrebut =toast | bread white toasted
     сухар dziuves | bread crumbs dry plain
@@ -246,7 +246,7 @@ enum FoodGlossary {
     семг лосос lasis =lasisa =salmon | salmon atlantic farmed cooked
     форел upetak | trout rainbow farmed cooked
     треск menk =fish =cod | cod atlantic cooked
-    рыб хек минта =zuvis =zuvies =zuvi zuvien =fish =cod | cod atlantic cooked
+    рыб хек минта =zuvis =zuvies =zuvi zuvien | cod atlantic cooked
     креветк krevet =shrimp =shrimps =prawn =prawns | shrimp cooked moist
     краб+палоч krab+lazdel | crab surimi
     икра икры ikru =ikrai =caviar | caviar black red granular
@@ -258,7 +258,7 @@ enum FoodGlossary {
     горохов+суп zirni+sriub | soup pea prepared water
     =суп =супа =супом =супы sriub =щи =щеи =soup vegetable+soup | soup vegetable beef prepared water
     бульон sultin | soup chicken broth prepared water
-    оливье балт+misrain potato+salad | potato salad
+    оливье balt+misrain potato+salad | potato salad
     рагу трошк troskin гуляш gulias | beef stew canned
 
     маионез majonez =mayo =mayonnaise | mayonnaise regular

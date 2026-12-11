@@ -11,9 +11,12 @@ public struct PhraseAmount: Codable, Hashable, Sendable {
     public var size: Size?
     /// "about 200 g", "2-3 eggs", or a unit that was not said and had to be assumed.
     public var isApproximate: Bool
+    /// Nothing was said: "банан" is one piece, "кофе" a cup, "с молоком" what goes into a cup. Its grams are always `.typical`, to be checked.
+    public var isAssumed: Bool
 
-    public init(count: Double, unit: PhraseUnit, unitMilliliters: Double? = nil, size: Size? = nil, isApproximate: Bool = false) {
+    public init(count: Double, unit: PhraseUnit, unitMilliliters: Double? = nil, size: Size? = nil, isApproximate: Bool = false, isAssumed: Bool = false) {
         self.count = count; self.unit = unit; self.unitMilliliters = unitMilliliters; self.size = size; self.isApproximate = isApproximate
+        self.isAssumed = isAssumed
     }
 }
 
@@ -39,7 +42,7 @@ public struct FoodLogDraft: Hashable, Sendable {
         case stated
         /// The product's own portion: "2 eggs" at 50 g each.
         case product
-        /// A typical weight from the app's table.
+        /// A typical weight from the app's table, or any weight of an amount nobody said.
         case typical
         /// An AI's guess from a photo or a phrase.
         case ai
@@ -113,7 +116,13 @@ public struct FoodLogDraft: Hashable, Sendable {
         }
         /// Works the grams out again for the chosen food, unless the person has set them.
         mutating func weigh() {
-            guard gramsOrigin != .edited, let amount else { return }
+            guard gramsOrigin != .edited, var amount else { return }
+            // An amount nobody said is chosen again for the food: a drink by its millilitres, the product's own portion.
+            // What goes into a cup is in grams or millilitres and stays.
+            if amount.isAssumed, amount.unit != .gram, amount.unit != .milliliter {
+                amount = .assumed(name, food: food)
+                self.amount = amount
+            }
             let w = amount.weight(of: name, food: food)
             grams = w.map { min($0.grams, 10000) }
             gramsOrigin = w?.origin ?? .missing

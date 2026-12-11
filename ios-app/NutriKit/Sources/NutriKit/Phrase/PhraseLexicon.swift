@@ -18,7 +18,7 @@ enum PhraseLexicon {
     // MARK: Numbers
 
     static let numbers: [String: Double] = table("""
-    один одна одно одну одного однои vienas viena vieno vienos viena one = 1
+    один одна одно одну одного однои vienas viena vieno vienos one = 1
     два две двух двумя du dvi dvieju dviem dviems two = 2
     три трех тремя trys tris triju trims trimis three = 3
     четыре четырех четырьмя keturi keturios keturis keturias keturiu keturiais keturiomis four = 4

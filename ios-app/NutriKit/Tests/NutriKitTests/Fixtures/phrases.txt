@@ -1,31 +1,40 @@
-# language | what was said | what the draft must hold. "=": grams as said, "≈": a usual weight to check, "?": not known, so the app asks.
+# language | what was said | what the draft must hold. "=": grams as said, "≈": a usual weight to check, "usual": no amount was said, "?": not known, so the app asks.
 ru | 200г творога и два яйца на завтрак | творога 200 gram = 200 @breakfast; яйца 2 piece ≈ 100 @breakfast
-ru | двести грамм творога два яйца и кофе с молоком | творога 200 gram = 200; яйца 2 piece ≈ 100; кофе ?; молоком ?
+ru | двести грамм творога два яйца и кофе с молоком | творога 200 gram = 200; яйца 2 piece ≈ 100; кофе 1 piece usual ≈ 200; молоком 30 milliliter usual ≈ 30
 ru | полбанана и полтора яблока | банана 0.5 piece ≈ 60; яблока 1.5 piece ≈ 255
 ru | 2 ст. л. овсянки, 1 ч.л. мёда, 200 мл молока | овсянки 2 tablespoon ≈ 16; мёда 1 teaspoon ≈ 7; молока 200 milliliter = 200
-ru | кофе с двумя ложками сахара | кофе ?; сахара 2 teaspoon ≈ 10
-ru | бутерброд с сыром и кофе | бутерброд с сыром ?; кофе ?
-ru | вчера на ужин съел 150 г курицы и салат | [day -1] курицы 150 gram = 150 @dinner; салат ? @dinner
+ru | кофе с двумя ложками сахара | кофе 1 piece usual ≈ 200; сахара 2 teaspoon ≈ 10
+ru | бутерброд с сыром и кофе | бутерброд с сыром 1 piece usual ≈ 120; кофе 1 piece usual ≈ 200
+ru | вчера на ужин съел 150 г курицы и салат | [day -1] курицы 150 gram = 150 @dinner; салат 1 portion usual ≈ 150 @dinner
 ru | 2 яйца по 60 г | яйца 120 gram = 120
 ru | 2 банки пива по 0,5 л | пива 1000 milliliter = 1000
 ru | 2-3 мандарина | мандарина 2.5 piece about ≈ 175
-ru | творог 5% 200 г со сметаной 20% | творог 5% 200 gram = 200; сметаной 20% ?
-ru | кофе без сахара и молока | кофе без сахара и молока ?
+ru | творог 5% 200 г со сметаной 20% | творог 5% 200 gram = 200; сметаной 20% 1 portion usual ≈ 30
+ru | кофе без сахара и молока | кофе без сахара и молока 1 piece usual ≈ 200
 ru | шаурма 800 ккал | шаурма ? 800 kcal
-ru | 1. Творог 150 г\n2. Банан\n3. Кофе | Творог 150 gram = 150; Банан ?; Кофе ?
-ru | в 8:30 съел 2 яйца, в 13 часов суп | яйца 2 piece ≈ 100; суп ?
+ru | 1. Творог 150 г\n2. Банан\n3. Кофе | Творог 150 gram = 150; Банан 1 piece usual ≈ 120; Кофе 1 piece usual ≈ 200
+ru | в 8:30 съел 2 яйца, в 13 часов суп | яйца 2 piece ≈ 100; суп 1 portion usual ≈ 300
 ru | вода 1 500 мл | вода 1500 milliliter = 1500
-lt | pusryčiams du šimtai gramų varškės du kiaušiniai ir kava su pienu | varškės 200 gram = 200 @breakfast; kiaušiniai 2 piece ≈ 100 @breakfast; kava ? @breakfast; pienu ? @breakfast
+ru | 200 г творога и банан, кофе с молоком | творога 200 gram = 200; банан 1 piece usual ≈ 120; кофе 1 piece usual ≈ 200; молоком 30 milliliter usual ≈ 30
+ru | Два яйца, тост и кофе | яйца 2 piece ≈ 100; тост 1 piece usual ≈ 30; кофе 1 piece usual ≈ 200
+ru | чай с лимоном и мёдом, булочка | чай 1 piece usual ≈ 200; лимоном 7 gram usual ≈ 7; мёдом 7 gram usual ≈ 7; булочка 1 piece usual ≈ 60
+ru | виноград, пельмени, миндаль, мёд, немного орехов | виноград 1 portion usual ≈ 120; пельмени 1 portion usual ≈ 200; миндаль 1 handful usual ≈ 30; мёд 1 portion usual ?; орехов ?
+ru | салями, салат, лимонад, протеиновый батончик, 2 ломтика салями | салями 1 piece usual ≈ 90; салат 1 portion usual ≈ 150; лимонад 1 piece usual ≈ 330; протеиновый батончик 1 piece usual ≈ 45; салями 2 slice ≈ 24
+lt | pusryčiams du šimtai gramų varškės du kiaušiniai ir kava su pienu | varškės 200 gram = 200 @breakfast; kiaušiniai 2 piece ≈ 100 @breakfast; kava 1 piece usual ≈ 200 @breakfast; pienu 30 milliliter usual ≈ 30 @breakfast
 lt | pusė kefyro stiklinės | kefyro 0.5 glass ≈ 100
-lt | 2 duonos riekės su sviestu | duonos 2 slice ≈ 60; sviestu ?
+lt | 2 duonos riekės su sviestu | duonos 2 slice ≈ 60; sviestu 1 piece usual ≈ 10
 lt | 2 a. š. cukraus, 1 v. š. medaus | cukraus 2 teaspoon ≈ 10; medaus 1 tablespoon ≈ 21
-lt | pusryčiams avižinė košė 250 g ir kava, pietums barščiai, 2 riekės duonos | avižinė košė 250 gram = 250 @breakfast; kava ? @breakfast; barščiai ? @lunch; duonos 2 slice ≈ 60 @lunch
-lt | vakar vakarienei valgiau 150 g vištienos ir salotų | [day -1] vištienos 150 gram = 150 @dinner; salotų ? @dinner
+lt | pusryčiams avižinė košė 250 g ir kava, pietums barščiai, 2 riekės duonos | avižinė košė 250 gram = 250 @breakfast; kava 1 piece usual ≈ 200 @breakfast; barščiai 1 portion usual ≈ 300 @lunch; duonos 2 slice ≈ 60 @lunch
+lt | vakar vakarienei valgiau 150 g vištienos ir salotų | [day -1] vištienos 150 gram = 150 @dinner; salotų 1 portion usual ≈ 150 @dinner
 lt | didelis obuolys, mažas bananas | obuolys 1 piece large about ≈ 221; bananas 1 piece small about ≈ 84
-en | 2 eggs and a slice of bread with butter | eggs 2 piece ≈ 100; bread 1 slice ≈ 30; butter ?
+lt | Du kiaušiniai, skrebutis ir kava | kiaušiniai 2 piece ≈ 100; skrebutis 1 piece usual ≈ 30; kava 1 piece usual ≈ 200
+lt | kava su pienu ir cukrumi | kava 1 piece usual ≈ 200; pienu 30 milliliter usual ≈ 30; cukrumi 1 piece usual ≈ 5
+en | 2 eggs and a slice of bread with butter | eggs 2 piece ≈ 100; bread 1 slice ≈ 30; butter 1 piece usual ≈ 10
 en | half a cup of rice | rice 0.5 cup ≈ 96
-en | ham and cheese sandwich | ham and cheese sandwich ?
+en | ham and cheese sandwich | ham and cheese sandwich 1 piece usual ≈ 120
 en | 150g chicken breast 100g rice | chicken breast 150 gram = 150; rice 100 gram = 100
 en | 1 1/2 cups milk | milk 1.5 cup ≈ 360
 en | 2x 330ml coke | coke 660 milliliter = 660
-en | breakfast: 2 eggs, toast; lunch: salad | eggs 2 piece ≈ 100 @breakfast; toast ? @breakfast; salad ? @lunch
+en | breakfast: 2 eggs, toast; lunch: salad | eggs 2 piece ≈ 100 @breakfast; toast 1 piece usual ≈ 30 @breakfast; salad 1 portion usual ≈ 150 @lunch
+en | Two eggs, toast and coffee | eggs 2 piece ≈ 100; toast 1 piece usual ≈ 30; coffee 1 piece usual ≈ 200
+en | tea with milk, muesli with milk | tea 1 piece usual ≈ 200; milk 30 milliliter usual ≈ 30; muesli 1 portion usual ≈ 50; milk 1 portion usual ≈ 200

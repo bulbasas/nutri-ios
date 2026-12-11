@@ -1,8 +1,8 @@
 import Foundation
 
 /// Reads "200 г творога, 2 яйца и кофе на завтрак" without any AI: on every iPhone, offline, in Russian, Lithuanian and English at once.
-/// What is not said is not invented: an item without an amount has `grams == nil`. "2 eggs" and "a glass of milk" get a usual weight,
-/// marked `.typical`, for the person to check.
+/// "2 eggs", "a glass of milk" and a food without any amount ("банан": one piece, "кофе": a cup) get a usual weight, marked `.typical`,
+/// for the person to check. Where neither the table nor the product knows a weight, `grams == nil` and the person says it.
 public enum PhraseParser {
     /// Longer texts are cut off.
     public static let maxLength = 2000
@@ -95,10 +95,16 @@ struct SpokenFood {
     var meal: Meal?
     /// Joined by "and" to the one before: "хлеб и сыр по 50 г".
     var isJoined = false
+    /// Put into the drink before it: "кофе с молоком", "чай с лимоном и мёдом".
+    var isAdded = false
+
+    var name: String { words.map(\.raw).joined(separator: " ") }
 
     func item(_ language: AppLanguage) -> FoodLogDraft.Item {
-        let name = words.map(\.raw).joined(separator: " ")
-        var item = FoodLogDraft.Item(name: name, grams: nil, estimate: amount?.kcal.map { Nutrients(kcal: $0) }, amount: amount?.phrase(name), meal: meal,
+        // No number, no calories, not even "some": a usual amount, to be checked.
+        let isUnsaid = amount?.count == nil && amount?.kcal == nil && amount?.isVague != true
+        var item = FoodLogDraft.Item(name: name, grams: nil, estimate: amount?.kcal.map { Nutrients(kcal: $0) },
+                                     amount: isUnsaid ? .assumed(name, isAdded: isAdded) : amount?.phrase(name), meal: meal,
                                      searchQueries: WordForms.searchQueries(name, language))
         item.weigh()
         return item
@@ -138,6 +144,8 @@ struct PhraseReader {
         t = tokens
         var run: [Element] = []
         var joined = false, isFilled = false
+        /// The foods now go into a drink: "кофе с молоком и сахаром".
+        var isAdding = false
         let all = elements()
         for (k, e) in all.enumerated() {
             let next = k + 1 < all.count ? all[k + 1].word : nil
@@ -151,7 +159,9 @@ struct PhraseReader {
                         continue
                     }
                 }
-                finish(run, joined); run = []; joined = true; isFilled = false
+                finish(run, joined, isAdding); run = []; joined = true; isFilled = false
+                // "кофе с молоком и сахаром", but "кофе с молоком и булочка".
+                isAdding = isAdding && next.map(isFilling) ?? false
             case .with(let w):
                 // "бутерброд с сыром" is one food, "чай с сахаром" two.
                 if let next, let dish = run.compactMap(\.word).first(where: { Lex.isFilledDish($0.key) }), !Lex.isServed(dish.key, with: next.key) {
@@ -159,17 +169,18 @@ struct PhraseReader {
                     run.append(.word(w))
                     continue
                 }
-                finish(run, joined); run = []; joined = true; isFilled = false
+                finish(run, joined, isAdding); run = []; joined = true; isFilled = false
+                isAdding = isAdding || foods.last.map { TypicalWeights.isDrink($0.name) } ?? false
             case .stop:
-                finish(run, joined); run = []; joined = false; isFilled = false
+                finish(run, joined, isAdding); run = []; joined = false; isFilled = false; isAdding = false
                 events.append(.stop)
             case .meal(let m, let w):
-                finish(run, joined); run = []; joined = false; isFilled = false
+                finish(run, joined, isAdding); run = []; joined = false; isFilled = false; isAdding = false
                 events.append(.meal(m, w))
             default: run.append(e)
             }
         }
-        finish(run, joined)
+        finish(run, joined, isAdding)
         setMeals()
     }
     /// "сэндвич с сыром и ветчиной" is one thing, "сэндвич с сыром и кофе" two.
@@ -324,7 +335,7 @@ struct PhraseReader {
     // MARK: Elements to foods
 
     /// One run: no commas and no "and" inside. Amounts stand before or after their foods, and a dictated phrase has several in a row.
-    private mutating func finish(_ run: [Element], _ joined: Bool) {
+    private mutating func finish(_ run: [Element], _ joined: Bool, _ isAdded: Bool) {
         var p = parts(run)
         joinEggs(&p)
         // Names that were only small words vanish, and two names may meet.
@@ -353,7 +364,7 @@ struct PhraseReader {
                     a = k == 0 ? nil : amounts[k - 1]
                 }
                 if a == nil { a = orphan; orphan = nil }
-                foods.append(SpokenFood(words: n, amount: a, isJoined: isJoined))
+                foods.append(SpokenFood(words: n, amount: a, isJoined: isJoined, isAdded: isAdded))
                 events.append(.food(foods.count - 1))
                 isJoined = false
             }

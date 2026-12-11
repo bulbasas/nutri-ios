@@ -10,9 +10,11 @@ enum TypicalWeights {
         /// Grams in a millilitre, for spoons, glasses and cups.
         var density: Double?
         var isDrink = false
+        /// What goes into a cup of coffee or tea when nobody says how much: g, ml of a drink.
+        var added: Double?
     }
 
-    /// "keys | unit=grams ...". d: density, drink: a drink. The first row that fits a word wins, so special words come before general ones.
+    /// "keys | unit=grams ...". d: density, drink: a drink, added: into a cup. The first row that fits a word wins, so special words come before general ones.
     static let rows: [Row] = {
         var out: [Row] = []
         for line in text.split(separator: "\n") {
@@ -22,6 +24,7 @@ enum TypicalWeights {
             for pair in p[1].split(separator: " ") {
                 let kv = pair.split(separator: "=")
                 if kv.count == 1 { r.isDrink = kv[0] == "drink"; if r.isDrink { r.density = 1 } } else if kv[0] == "d" { r.density = Double(kv[1]) }
+                else if kv[0] == "added" { r.added = Double(kv[1]) }
                 else if let u = PhraseUnit(rawValue: String(kv[0])) { r.weights[u] = Double(kv[1]) }
             }
             out.append(r)
@@ -45,8 +48,8 @@ enum TypicalWeights {
     булгур bulgur кускус kuskus couscous киноа kinva quinoa | plate=200 portion=180 tablespoon=20 d=0.75
     творог =творо творож varsk cottage+cheese | tablespoon=20 teaspoon=7 portion=150 pack=200 d=0.95
     =сыр =сыра =сыру =сыром =сыре =сыры =suris =surio =suriu =suri =suriai =cheese =cheeses моцарел mocarel mozzarel | slice=20 portion=30 d=0.45
+    сливк grietinel =cream | tablespoon=15 portion=30 d=1 added=15
     сметан grietin sour+cream | tablespoon=20 teaspoon=8 portion=30 d=1
-    сливк grietinel =cream | tablespoon=15 portion=30 d=1
     мороженн морожен =ledai =ledu =ledus ice+cream | portion=70 scoop=50 piece=70 cup=100
     иогурт jogurt yogurt yoghurt | portion=150 piece=125 pack=125 cup=200 tablespoon=20 d=1.03
     протеин protein baltym+milt baltym+gerim | scoop=30 portion=30 d=0.4
@@ -65,7 +68,7 @@ enum TypicalWeights {
     свекл бурак burok beet | piece=120 portion=100
     кабачк cukin zucchini courgette | piece=250 portion=150
     брокол brokol broccoli | portion=150 d=0.4
-    кукуруз kukuruz corn | piece=150 can=240 tablespoon=15 portion=100 d=0.65
+    кукуруз kukuruz =corn | piece=150 can=240 tablespoon=15 portion=100 d=0.65
     горошек горошк фасол zirn zirnel pupel =peas =beans =bean | can=240 tablespoon=15 portion=120 d=0.75
     гриб шампиньон gryb pievagryb mushroom | piece=15 portion=100 d=0.35
     оливк маслин alyvuog olive+pitted =olives =olive | piece=4 portion=20 d=0.6
@@ -77,7 +80,7 @@ enum TypicalWeights {
     мандарин mandarin tangerin clementin | piece=70 slice=8
     апельсин apelsin =orange =oranges | piece=150 slice=15
     грейпфрут greipfrut grapefruit | piece=230 slice=20
-    лимон citrin lemon лаим lime | piece=80 slice=7
+    =лимон лимонч citrin =lemon лаим lime | piece=80 slice=7 added=7
     киви kivi kiwi | piece=75
     персик нектарин persik nektarin peach nectarine | piece=130
     абрикос abrikos apricot | piece=35
@@ -104,7 +107,8 @@ enum TypicalWeights {
     орех орешк riesut =nut =nuts | handful=30 portion=30 tablespoon=10 d=0.55
     семечк семечек семян saulegraz =seklos =seklu sunflower =seeds chia чиа льнян linu | handful=25 tablespoon=10 teaspoon=4 d=0.6
 
-    бутерброд сэндвич сендвич sumust sandwich =toast тост skrebut | piece=120
+    бутерброд сэндвич сендвич sumust sandwich | piece=120
+    =toast тост skrebut | piece=30 slice=30
     бургер burger гамбургер | piece=220
     хот+дог hot+dog hotdog desrain | piece=150
     шаурм шаверм kebab | piece=350
@@ -114,7 +118,7 @@ enum TypicalWeights {
     круассан круасан kruasan croissant ragel | piece=60
     булоч =булка =булки =булку bandel =bun =buns =roll =rolls bagel | piece=60 slice=30
     хлебц trapuc crispbread cracker | piece=10 slice=10
-    батон =batonas =batono baton baguette | slice=25 piece=350
+    =батон =batonas =batono =baton baguette | slice=25 piece=350
     хлеб =duona =duonos =duonai =bread | slice=30 piece=30
     сухар dziuves | piece=8
     лепешк paplotel flatbread pita | piece=80
@@ -126,7 +130,7 @@ enum TypicalWeights {
     печенье печеню sausain cookie biscuit | piece=10 handful=40
     пряник meduol gingerbread | piece=30
     конфет saldain =candy =candies =sweet =sweets | piece=12 handful=40
-    шоколадк батончик baton+sokolad chocolate+bar protein+bar candy+bar | piece=45 pack=45
+    шоколадк батончик batonel baton+sokolad chocolate+bar protein+bar candy+bar | piece=45 pack=45
     шоколад sokolad chocolate | slice=7 pack=100 piece=7 portion=25
     зефир zefyr marshmallow | piece=30
     халв chalv halva | slice=30 tablespoon=20
@@ -136,7 +140,7 @@ enum TypicalWeights {
     кукурузн+хлоп kukuruz+dribsn cornflake corn+flake мюсл musli muesli granol гранол =cereal | portion=50 tablespoon=8 handful=25 bowl=50 d=0.3
     овсян+каш овсянк+молок aviz+kos oatmeal porridge | portion=250 plate=250 bowl=300 tablespoon=25 d=1
     =овсян овсян aviz oats | portion=50 tablespoon=8 d=0.4
-    каш =kose =koses =kosę | portion=250 plate=250 bowl=300 tablespoon=25 d=1
+    каш =kose =koses | portion=250 plate=250 bowl=300 tablespoon=25 d=1
     греч grik buckwheat | plate=200 portion=180 tablespoon=20 d=0.8
     =рис =риса =рисом ryz =rice | plate=200 portion=180 tablespoon=20 d=0.8
     перлов перловк манн пшен круп kruop =barley =millet | plate=200 portion=200 tablespoon=15 d=0.8
@@ -156,9 +160,9 @@ enum TypicalWeights {
     наггетс nugget | piece=18 portion=100
     сосис desrel frankfurter | piece=50
     сардел sardel | piece=90
-    колбас desr =sausage =sausages salami саляm | slice=12 piece=90 portion=50
+    колбас desr =sausage =sausages salami салям | slice=12 piece=90 portion=50
     ветчин kumpi =ham =hams | slice=15 portion=50
-    бекон сал грудинк sonin lasin bacon | slice=15 portion=30
+    бекон =сал грудинк sonin lasin bacon | slice=15 portion=30
     шашлык saslyk kebab+meat | portion=200 piece=40
     стеик steik steak | piece=200 portion=200
     отбивн karbonad muse schnitzel шницел snicel | piece=130 portion=130
@@ -179,12 +183,12 @@ enum TypicalWeights {
     рагу трош troskin stew гуляш gulias goulash | plate=300 portion=250 bowl=300
     запеканк apkep casserole | slice=150 piece=150 portion=180
 
-    арахисов alyvuog+aliej =масло+раст подсолнечн+масл оливков+масл растительн+масл кунжутн+масл aliej =oil =oils | tablespoon=14 teaspoon=5 d=0.92
+    alyvuog+aliej =масло+раст подсолнечн+масл оливков+масл растительн+масл кунжутн+масл aliej =oil =oils | tablespoon=14 teaspoon=5 d=0.92
     масл sviest =butter | tablespoon=14 teaspoon=5 slice=10 piece=10 portion=10 pack=180 d=0.95
     маионез majonez mayo | tablespoon=15 teaspoon=5 d=1
     кетчуп kecup ketchup соус padaz =sauce горчиц garstyc mustard | tablespoon=17 teaspoon=6 portion=30 d=1.1
     хумус humus hummus | tablespoon=20 teaspoon=8 portion=50 d=1.05
-    =med =мед =меда =меду =медом =медa honey | tablespoon=21 teaspoon=7 d=1.4
+    =med =мед =меда =меду =медом honey | tablespoon=21 teaspoon=7 d=1.4 added=7
     варень джем повидл uogien dzem =jam =jams | tablespoon=20 teaspoon=7 d=1.3
     сгущ kondensuot condensed | tablespoon=20 teaspoon=7 can=380 d=1.3
     сахар cukr =sugar | teaspoon=5 tablespoon=15 piece=5 d=0.85
@@ -201,7 +205,7 @@ enum TypicalWeights {
     =кола =колы =колу кока+кол coca+col =cola =coke лимонад limonad lemonade спраит sprite фант fanta энергетик energetin | can=330 bottle=500 piece=330 portion=330 drink
     =сок =сока =соки =соком =sultys =sulciu =sultis =juice =juices компот kompot морс квас =gira =giros | piece=200 portion=200 bottle=330 pack=200 drink
     =вода =воды =воду =водои vand =water минералк mineralin | bottle=500 piece=200 portion=200 drink
-    молок =pien pienas pieno piena pienu =milk кефир kefyr kefir ряженк простокваш ragut+pien rugusis rugpien pasuk buttermilk аиран airan | portion=200 pack=1000 bottle=1000 drink
+    молок =pien pienas pieno piena pienu =milk кефир kefyr kefir ряженк простокваш ragut+pien rugusis rugpien pasuk buttermilk аиран airan | portion=200 pack=1000 bottle=1000 drink added=30
     смузи =smoothie glotnut коктеил kokteil shake | piece=300 portion=300 drink
     """
 
@@ -236,6 +240,19 @@ enum TypicalWeights {
     /// What the table says for this very unit, without arithmetic.
     static func said(_ unit: PhraseUnit, _ name: String) -> Double? { matches(name).first?.weights[unit] }
 
+    /// One of it when nothing was said: a piece; a portion or a handful where that is more than two pieces ("виноград", "пельмени",
+    /// "миндаль") or there is no piece. nil: the table knows only spoons of it, or nothing.
+    static func usualUnit(_ name: String) -> PhraseUnit? {
+        let counted: [PhraseUnit] = [.piece, .portion, .handful]
+        guard let r = matches(name).first(where: { r in counted.contains { r.weights[$0] != nil } }) else { return nil }
+        let piece = r.weights[.piece] ?? 0
+        return [PhraseUnit.portion, .handful].first { (r.weights[$0] ?? 0) > 2 * piece } ?? .piece
+    }
+    /// How much of it goes into a cup of coffee or tea: milk, cream, lemon, honey. ml of a drink, g of anything else.
+    static func added(_ name: String) -> (amount: Double, isDrink: Bool)? {
+        matches(name).first.flatMap { r in r.added.map { ($0, r.isDrink) } }
+    }
+
     /// One unit of this food in grams. nil: nobody can say without knowing the product.
     static func grams(_ unit: PhraseUnit, _ name: String, milliliters: Double?) -> Double? {
         let rows = matches(name)
@@ -260,9 +277,24 @@ enum TypicalWeights {
 }
 
 extension PhraseAmount {
+    /// Nothing was said of this food. One piece or portion as the table counts it (`TypicalWeights.usualUnit`); what usually goes into
+    /// a cup ("кофе с молоком"); a drink the table does not know, a cup; anything else, the product's own portion.
+    static func assumed(_ name: String, food: Food? = nil, isAdded: Bool = false) -> PhraseAmount {
+        if isAdded, let a = TypicalWeights.added(name) { return PhraseAmount(count: a.amount, unit: a.isDrink ? .milliliter : .gram, isAssumed: true) }
+        if let unit = TypicalWeights.usualUnit(name) { return PhraseAmount(count: 1, unit: unit, isAssumed: true) }
+        if food?.basis == .ml { return PhraseAmount(count: 1, unit: .cup, unitMilliliters: 200, isAssumed: true) }
+        return PhraseAmount(count: 1, unit: .portion, isAssumed: true)
+    }
+
     /// The amount in grams (or ml for a food counted in ml), and how sure that is. nil: only the person can say.
     func weight(of name: String, food: Food?) -> (grams: Double, origin: FoodLogDraft.GramsOrigin)? {
         guard count > 0, count.isFinite else { return nil }
+        // Nobody said it: a usual weight, wherever the number comes from.
+        if isAssumed {
+            var a = self
+            a.isAssumed = false
+            return a.weight(of: name, food: food).map { ($0.grams, .typical) }
+        }
         func rounded(_ v: Double) -> Double { v < 10 ? NutritionMath.round(v, digits: 1) : NutritionMath.round(v) }
         let words = name + " " + (food?.name ?? "")
         let density = TypicalWeights.density(name) ?? food.flatMap { TypicalWeights.density($0.name) }

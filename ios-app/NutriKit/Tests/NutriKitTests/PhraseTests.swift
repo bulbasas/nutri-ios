@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import NutriKit
 
-/// "творога 200 gram = 200; яйца 2 piece ≈ 100 @breakfast": what a draft holds, in one line.
+/// "творога 200 gram = 200; яйца 2 piece ≈ 100 @breakfast; кофе 1 piece usual ≈ 200": what a draft holds, in one line.
 private func summary(_ d: FoodLogDraft) -> String {
     let n = NumberText(.en)
     let items = d.items.map { i -> String in
@@ -11,6 +11,7 @@ private func summary(_ d: FoodLogDraft) -> String {
             s += " \(n(a.count, digits: 2)) \(a.unit.rawValue)".replacingOccurrences(of: ",", with: "")
             if let size = a.size { s += " \(size.rawValue)" }
             if a.isApproximate { s += " about" }
+            if a.isAssumed { s += " usual" }
         }
         if let g = i.grams { s += (i.gramsOrigin == .stated ? " = " : " ≈ ") + n(g, digits: 1).replacingOccurrences(of: ",", with: "") } else { s += " ?" }
         if let k = i.estimate?.kcal { s += " \(n(k)) kcal" }
@@ -54,7 +55,7 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
 }
 
 @Suite struct PhraseTests {
-    /// 30 phrases in three languages: amounts before and after the name, in words, in spoons and slices, meals, days, rows without commas.
+    /// 39 phrases in three languages: amounts before and after the name, in words, in spoons and slices, none at all, meals, days, rows without commas.
     @Test func phrases() throws {
         let url = try #require(Bundle.module.url(forResource: "phrases", withExtension: "txt", subdirectory: "Fixtures"))
         var count = 0
@@ -65,7 +66,7 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
             #expect(summary(PhraseParser.draft(from: text, language: language)) == p[2], "\(text)")
             count += 1
         }
-        #expect(count == 30)
+        #expect(count == 39)
     }
 
     @Test func nothingToLog() {
@@ -88,16 +89,16 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
     }
 
     @Test func entriesOfADraft() {
-        var d = PhraseParser.draft(from: "на обед творог 200 г и кофе", language: .ru)
+        var d = PhraseParser.draft(from: "на обед творог 200 г и мёд", language: .ru)
         #expect(!d.canLog && d.items[1].problem == .noFood)
         d.items[0].select(quark)
-        d.items[1].select(food("Кофе", 2))
+        d.items[1].select(food("Мёд", 327))
         #expect(d.items[1].problem == .noGrams && !d.canLog)
-        #expect(d.entries(date: day("2026-12-10"), meal: .snack).count == 1, "coffee without an amount is not invented")
-        d.items[1].setGrams(250)
+        #expect(d.entries(date: day("2026-12-10"), meal: .snack).count == 1, "honey without an amount is not invented: the table knows only its spoons")
+        d.items[1].setGrams(25)
         #expect(d.canLog && d.items[1].gramsOrigin == .edited && !d.items[1].needsCheck)
         let e = d.entries(date: day("2026-12-10"), meal: .snack).map(\.entry)
-        #expect(e.map(\.meal) == [.lunch, .lunch] && e.map(\.grams) == [200, 250])
+        #expect(e.map(\.meal) == [.lunch, .lunch] && e.map(\.grams) == [200, 25])
     }
     /// "обед 600 ккал": the person's own number, an entry without a food.
     @Test func saidCalories() {
@@ -105,6 +106,39 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
         #expect(d.canLog && d.totals.totals.kcal == 600)
         let e = d.entries(date: day("2026-12-10"), meal: .snack)[0].entry
         #expect(e.meal == .lunch && e.nutrients.kcal == 600 && e.nutrients.protein == nil)
+    }
+
+    // MARK: No amount
+
+    /// "банан" is one, "кофе" a cup, the milk in it what goes into a cup: usual amounts to check, and the draft can be logged.
+    /// Four items: the milk is the coffee's, not a glass of its own.
+    @Test func unsaidAmounts() {
+        var d = PhraseParser.draft(from: "200 г творога и банан, кофе с молоком", language: .ru)
+        for (k, f) in [quark, food("Банан, свежий", 94), food("Кофе", 2, basis: .ml), food("Молоко 2,5%", 53, basis: .ml)].enumerated() { d.items[k].select(f) }
+        #expect(d.canLog && d.items.map(\.grams) == [200, 120, 200, 30])
+        #expect(d.items.map(\.gramsOrigin) == [.stated, .typical, .typical, .typical] && d.items.map(\.needsCheck) == [false, true, true, true])
+        #expect(d.entries(date: day("2026-12-10"), meal: .breakfast).count == 4)
+        // The example on the first screen is logged as it is said.
+        var start = PhraseParser.draft(from: "Два яйца, тост и кофе", language: .ru)
+        for (k, f) in [food("Яйцо", 143), food("Хлеб белый, тост", 290), food("Кофе", 2)].enumerated() { start.items[k].select(f) }
+        #expect(start.canLog && start.items.map(\.grams) == [100, 30, 200])
+    }
+    /// The table does not know it: the product's own portion, a cup of a drink. Nobody knows: the person says, and what they set stays.
+    @Test func unsaidAmountsOfOtherFoods() {
+        var guacamole = PhraseParser.draft(from: "гуакамоле", language: .ru).items[0]
+        #expect(guacamole.grams == nil && guacamole.problem == .noFood)
+        guacamole.select(food("Guacamole", 155, portions: [.init(name: "1 serving", grams: 60)]))
+        #expect(guacamole.grams == 60 && guacamole.gramsOrigin == .typical && guacamole.needsCheck)
+        var kombucha = PhraseParser.draft(from: "комбуча", language: .ru).items[0]
+        kombucha.select(food("Комбуча", 20, basis: .ml))
+        #expect(kombucha.grams == 200 && kombucha.gramsOrigin == .typical)
+        var d = PhraseParser.draft(from: "хлеб и мёд", language: .ru)
+        d.items[0].select(food("Хлеб", 250))
+        d.items[1].select(food("Мёд", 327))
+        #expect(d.items[0].grams == 30 && d.items[1].grams == nil && d.items[1].problem == .noGrams && !d.canLog)
+        d.items[1].setGrams(20)
+        d.items[1].select(food("Honey", 304))
+        #expect(d.items[1].grams == 20 && d.canLog && !d.items[1].needsCheck)
     }
 
     // MARK: Words for the search
@@ -128,6 +162,7 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
         #expect(i.map { $0.food?.per100.kcal } == [60, 143, 89, 130, 0])
         #expect(i[0].grams == 208 && i[1].grams == 100, "a glass is less than the American cup; an egg weighs what the catalogue says")
         #expect(i[1].gramsOrigin == .product && i[1].confidence == .medium && !i[1].needsCheck)
+        #expect(i[2].grams == 120 && i[2].gramsOrigin == .typical && i[2].needsCheck, "a banana that was not counted is one")
         // Boiled and raw rice, whole and skimmed milk: worth a look.
         #expect(i[3].confidence == .low && i[3].needsCheck && i[0].confidence == .low)
         #expect(i.allSatisfy { $0.candidates.count <= FoodLogDraft.maxCandidates })
@@ -213,6 +248,11 @@ private func found(_ text: String, _ language: AppLanguage = .ru, in c: Catalogu
         #expect(d.items[0].grams == 100 && d.items[1].grams == 200)
         #expect(d.items[2].amount?.isApproximate == true && d.items[2].needsCheck, "250 ml were not said")
         #expect(d.items.allSatisfy { $0.estimate == nil }, "no calories from a model")
+        // No amount from the model: what the phrase says, or a usual one.
+        let usual = FoodLogDraft(PhraseInterpretation(phrase: "coffee with milk and banana, white toast", items: [
+            .init(name: "coffee"), .init(name: "milk"), .init(name: "banana"), .init(name: "toast"),
+        ]), language: .en)
+        #expect(usual.items.map(\.grams) == [200, 30, 120, 30] && usual.items.allSatisfy { $0.gramsOrigin == .typical && $0.needsCheck })
         // Nonsense: the phrase is read without the model.
         let nonsense = FoodLogDraft(PhraseInterpretation(phrase: "2 eggs", items: [.init(name: "pizza", amount: 3, unit: "slice")]), language: .en)
         #expect(nonsense.items.map(\.name) == ["eggs"] && nonsense.source == .search)
