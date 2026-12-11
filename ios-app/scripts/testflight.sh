@@ -7,7 +7,7 @@
 # and one of two ways to sign:
 #   - the paid developer team signed in to Xcode (Settings > Accounts). The Keychain asks for the signing key in a window: run it in Terminal on
 #     the Mac itself, not in a remote session;
-#   - an App Store Connect API key (a team key with the role Admin) in ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID: the way of GitHub Actions.
+#   - an App Store Connect API key (a team key with the role Admin) in ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID: cloud signing. GitHub Actions signs with a certificate of its own instead (fastlane/Fastfile).
 #     Nothing is in the Keychain then: the archive is signed ad hoc, as Xcode Cloud does it, and Apple signs the export in its cloud.
 # The build number is the current time in UTC, so every upload has its own; the version is MARKETING_VERSION in project.yml.
 set -euo pipefail

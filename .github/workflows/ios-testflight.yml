@@ -46,24 +46,27 @@ jobs:
           version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
           [ "$GITHUB_REF_NAME" = "ios-v$version" ] || { echo "::error::the tag is $GITHUB_REF_NAME, project.yml has $version"; exit 1; }
       - run: bash scripts/ci-xcodegen.sh
-      - name: The key of App Store Connect, for this job only
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: |
-          [ -n "$ASC_KEY_P8" ] || { echo "::error::the environment testflight has no secret ASC_KEY_P8"; exit 1; }
-          umask 077
-          mkdir "$RUNNER_TEMP/asc"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
-          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey.p8" >> "$GITHUB_ENV"
       - name: Build, sign, upload
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          DIST_CERT_ID: ${{ secrets.DIST_CERT_ID }}
+          DIST_P12: ${{ secrets.DIST_P12 }}
+          DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
+          DIST_P12_PATH: ${{ runner.temp }}/asc/dist.p12
           WHAT_TO_TEST: ${{ inputs.notes }}
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           LC_ALL: en_US.UTF-8
-        run: fastlane beta
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 DIST_CERT_ID DIST_P12 DIST_P12_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::the environment testflight has no secret $v"; exit 1; }
+          done
+          umask 077
+          mkdir -p "$RUNNER_TEMP/asc"
+          base64 -d <<< "$DIST_P12" > "$DIST_P12_PATH"
+          fastlane beta
       - name: Wipe the key
         if: ${{ always() }}
-        run: rm -rf "$RUNNER_TEMP/asc"
+        run: rm -rf "$RUNNER_TEMP/asc" build/signed
