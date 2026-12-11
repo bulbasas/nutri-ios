@@ -1,0 +1,109 @@
+# Every push and every pull request that touches the iPhone app. No secrets here: pull requests from forks run the same checks.
+# ios-testflight.yml calls it before a build goes out.
+name: ios
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["ios-app/**", "apps-shared/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios-app/**", "apps-shared/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # A branch of this repository has been checked at its push already.
+  texts:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node ios-app/scripts/static-check.mjs
+
+  # All the logic, without a Mac.
+  logic:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-24.04
+    container: swift:6.2-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift test
+        working-directory: ios-app/NutriKit
+
+  simulator:
+    needs: [texts, logic]
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios-app
+        shell: bash -eo pipefail {0}
+    env:
+      # The compiler keeps its results by content, so files with a new date are not compiled again.
+      CACHE: COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=${{ github.workspace }}/ios-app/build/compiled
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The newest stable Xcode of the image is its default one. xcbeautify and Node are in the image too.
+      - id: xcode
+        run: xcodebuild -version && echo "version=$(xcodebuild -version | tail -1 | tr -d ' ')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ios-app/build/compiled
+          key: ios-${{ steps.xcode.outputs.version }}-${{ hashFiles('ios-app/**/*.swift', 'ios-app/project.yml') }}
+          restore-keys: ios-${{ steps.xcode.outputs.version }}-
+      - run: bash scripts/ci-xcodegen.sh
+      - run: xcodegen generate
+      - name: Release build without signing, with the widgets inside
+        run: |
+          xcodebuild -project Nutri.xcodeproj -scheme Nutri -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO $CACHE build | tee release.log | xcbeautify --renderer github-actions
+          app=build/dd/Build/Products/Release-iphonesimulator/Nutri.app
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test -f "$app/PlugIns/NutriWidgets.appex/PrivacyInfo.xcprivacy"
+          test -f "$app/ru.lproj/InfoPlist.strings"
+          test -f "$app/lt.lproj/Localizable.strings"
+      - name: Choose an iPhone
+        run: |
+          xcrun simctl list devices available --json | node -e '
+            const all = Object.entries(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flatMap(([runtime, devices]) => {
+              const v = /\.iOS-(\d+)-(\d+)/.exec(runtime);
+              return v ? devices.filter((d) => /^iPhone \d+( Pro)?$/.test(d.name)).map((d) => ({ ...d, v: v[1] * 100 + +v[2] })) : [];
+            }).sort((a, b) => b.v - a.v);
+            if (!all.length) throw Error("no iPhone simulator");
+            console.error(all[0].name, all[0].v);
+            console.log("SIMULATOR_ID=" + all[0].udid);' >> "$GITHUB_ENV"
+      - name: Unit and UI tests
+        # Signed for the simulator: the App Group and the Keychain need the entitlements.
+        run: |
+          xcodebuild -project Nutri.xcodeproj -scheme Nutri -configuration Debug -destination "id=$SIMULATOR_ID" \
+            -derivedDataPath build/dd -parallel-testing-enabled NO -resultBundlePath build/tests.xcresult $CACHE test \
+            | tee test.log | xcbeautify --renderer github-actions
+      - name: Texts the compiler found
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild -exportLocalizations -project Nutri.xcodeproj -localizationPath build/l10n -exportLanguage en > l10n.log
+          node scripts/l10n.mjs --extracted build/l10n
+      - name: Keep the logs and the screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-logs
+          path: |
+            ios-app/*.log
+            ios-app/build/tests.xcresult
+          retention-days: 7

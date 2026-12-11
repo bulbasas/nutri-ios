@@ -1,0 +1,258 @@
+{
+  "to Breakfast": { "ru": "в завтрак", "lt": "į pusryčius" },
+  "to Lunch": { "ru": "в обед", "lt": "į pietus" },
+  "to Dinner": { "ru": "в ужин", "lt": "į vakarienę" },
+  "to Snack": { "ru": "в перекус", "lt": "į užkandį" },
+  "Log to Breakfast": { "ru": "Записать в завтрак", "lt": "Įrašyti į pusryčius" },
+  "Log to Lunch": { "ru": "Записать в обед", "lt": "Įrašyti į pietus" },
+  "Log to Dinner": { "ru": "Записать в ужин", "lt": "Įrašyti į vakarienę" },
+  "Log to Snack": { "ru": "Записать в перекус", "lt": "Įrašyti į užkandį" },
+  "today": { "ru": "сегодня", "lt": "šiandien" },
+  "yesterday": { "ru": "вчера", "lt": "vakar" },
+  "tomorrow": { "ru": "завтра", "lt": "rytoj" },
+  "Day: %@": { "ru": "День: %@", "lt": "Diena: %@" },
+  "Meal: %@": { "ru": "Приём пищи: %@", "lt": "Valgis: %@" },
+
+  "kcal per 100 ml": { "ru": "ккал на 100 мл", "lt": "kcal 100 ml" },
+  "%@ kcal per 100 g": { "ru": "%@ ккал на 100 г", "lt": "%@ kcal 100 g" },
+  "%@ kcal per 100 ml": { "ru": "%@ ккал на 100 мл", "lt": "%@ kcal 100 ml" },
+  "%@ per 100 grams": { "ru": "%@ на 100 граммов", "lt": "%@ 100 gramų" },
+  "%@ per 100 millilitres": { "ru": "%@ на 100 миллилитров", "lt": "%@ 100 mililitrų" },
+  "own food": { "ru": "свой продукт", "lt": "savas produktas" },
+  "from the database": { "ru": "из базы", "lt": "iš bazės" },
+
+  "Product or barcode": { "ru": "Продукт или штрихкод", "lt": "Produktas arba brūkšninis kodas" },
+  "Recent · per 100 g": { "ru": "Недавние · на 100 г", "lt": "Neseniai · 100 g" },
+  "Found · per 100 g": { "ru": "Найдено · на 100 г", "lt": "Rasta · 100 g" },
+  "Recent foods will be here": { "ru": "Здесь будут недавние продукты", "lt": "Čia bus neseniai valgyti produktai" },
+  "Find a product by its name or barcode, describe the meal in words or log only the calories.": {
+    "ru": "Найдите продукт по названию или штрихкоду, опишите еду фразой или запишите только калории.",
+    "lt": "Raskite produktą pagal pavadinimą ar brūkšninį kodą, aprašykite maistą žodžiais arba įrašykite tik kalorijas."
+  },
+  "These are the foods this iPhone knows. The shared database is available with a connection.": {
+    "ru": "Это продукты, которые знает этот iPhone. Общая база доступна при наличии сети.",
+    "lt": "Tai produktai, kuriuos žino šis „iPhone“. Bendra bazė pasiekiama prisijungus prie tinklo."
+  },
+  "Nothing found": { "ru": "Ничего не найдено", "lt": "Nieko nerasta" },
+  "No connection: only the foods this iPhone knows were looked through.": {
+    "ru": "Нет сети: поиск шёл только по продуктам, которые знает этот iPhone.",
+    "lt": "Nėra ryšio: ieškota tik tarp produktų, kuriuos žino šis „iPhone“."
+  },
+  "Nothing was found for “%@”. Try a shorter name.": {
+    "ru": "По запросу «%@» ничего нет. Попробуйте название короче.",
+    "lt": "Pagal užklausą „%@“ nieko nėra. Pabandykite trumpesnį pavadinimą."
+  },
+  "This product is not in the database": { "ru": "Продукта нет в базе", "lt": "Produkto bazėje nėra" },
+  "Photograph the label": { "ru": "Снять этикетку", "lt": "Nufotografuoti etiketę" },
+  "Enter by hand": { "ru": "Ввести вручную", "lt": "Įvesti ranka" },
+  "Opens the amount": { "ru": "Открывает выбор количества", "lt": "Atidaro kiekio pasirinkimą" },
+  "Log %@, %@": { "ru": "Записать %@, %@", "lt": "Įrašyti %@, %@" },
+
+  "Scanner": { "ru": "Сканер", "lt": "Skeneris" },
+  "Label": { "ru": "Этикетка", "lt": "Etiketė" },
+  "In words": { "ru": "Фразой", "lt": "Žodžiais" },
+  "Quick": { "ru": "Быстро", "lt": "Greitai" },
+  "Own food": { "ru": "Свой продукт", "lt": "Savas produktas" },
+  "Describe the meal in words": { "ru": "Описать еду фразой", "lt": "Aprašyti maistą žodžiais" },
+  "Quick entry: only calories": { "ru": "Быстрая запись: только калории", "lt": "Greitas įrašas: tik kalorijos" },
+  "Create your own food": { "ru": "Создать свой продукт", "lt": "Sukurti savo produktą" },
+
+  "Add to a list": { "ru": "Добавить в список", "lt": "Pridėti į sąrašą" },
+  "Add to the list": { "ru": "Добавить в список", "lt": "Pridėti į sąrašą" },
+  "Add %@ to the list, %@": { "ru": "Добавить в список: %@, %@", "lt": "Pridėti į sąrašą: %@, %@" },
+  "Add another food": { "ru": "Добавить ещё продукт", "lt": "Pridėti dar vieną produktą" },
+  "Logged together": { "ru": "Одной записью", "lt": "Vienu įrašu" },
+  "%lld foods": {
+    "en": { "one": "%lld food", "other": "%lld foods" },
+    "ru": { "one": "%lld позиция", "few": "%lld позиции", "many": "%lld позиций", "other": "%lld позиции" },
+    "lt": { "one": "%lld produktas", "few": "%lld produktai", "many": "%lld produkto", "other": "%lld produktų" }
+  },
+
+  "Amount in grams": { "ru": "Количество в граммах", "lt": "Kiekis gramais" },
+  "Amount in millilitres": { "ru": "Количество в миллилитрах", "lt": "Kiekis mililitrais" },
+  "Amount: %@": { "ru": "Количество: %@", "lt": "Kiekis: %@" },
+  "Source: %@": { "ru": "Источник: %@", "lt": "Šaltinis: %@" },
+  "With it: %@": { "ru": "С этим: %@", "lt": "Su tuo: %@" },
+  "Enter a number above zero": { "ru": "Введите число больше нуля", "lt": "Įveskite skaičių, didesnį už nulį" },
+  "No more than %@": { "ru": "Не больше %@", "lt": "Ne daugiau kaip %@" },
+
+  "Quick entry": { "ru": "Быстрая запись", "lt": "Greitas įrašas" },
+  "Name, optional": { "ru": "Название, необязательно", "lt": "Pavadinimas, nebūtina" },
+  "An empty field means “unknown”, not zero.": { "ru": "Пустое поле значит «неизвестно», а не ноль.", "lt": "Tuščias laukas reiškia „nežinoma“, o ne nulį." },
+
+  "Close": { "ru": "Закрыть", "lt": "Uždaryti" },
+  "Name": { "ru": "Название", "lt": "Pavadinimas" },
+  "Brand, optional": { "ru": "Бренд, необязательно", "lt": "Prekės ženklas, nebūtina" },
+  "Barcode, optional": { "ru": "Штрихкод, необязательно", "lt": "Brūkšninis kodas, nebūtina" },
+  "A barcode has 8 to 14 digits.": { "ru": "В штрихкоде от 8 до 14 цифр.", "lt": "Brūkšniniame kode yra nuo 8 iki 14 skaitmenų." },
+  "Values per": { "ru": "Значения на", "lt": "Vertės nurodytos" },
+  "per 100 g": { "ru": "на 100 г", "lt": "100 g" },
+  "per 100 ml": { "ru": "на 100 мл", "lt": "100 ml" },
+  "per portion": { "ru": "на порцию", "lt": "porcijai" },
+  "Weight of one portion": { "ru": "Вес одной порции", "lt": "Vienos porcijos svoris" },
+  "Save as it is": { "ru": "Сохранить как есть", "lt": "Išsaugoti, kaip yra" },
+  "Give the product a name.": { "ru": "Назовите продукт.", "lt": "Įrašykite produkto pavadinimą." },
+  "Enter the calories.": { "ru": "Укажите калории.", "lt": "Nurodykite kalorijas." },
+  "Check the marked fields.": { "ru": "Проверьте отмеченные поля.", "lt": "Patikrinkite pažymėtus laukus." },
+  "%@ kcal is entered, but the protein, fat and carbs give %@ kcal. Check whether the values are per 100 g and whether it is kcal, not kJ.": {
+    "ru": "Введено %@ ккал, а по белкам, жирам и углеводам выходит %@ ккал. Проверьте, что значения на 100 г и что это ккал, а не кДж.",
+    "lt": "Įvesta %@ kcal, o pagal baltymus, riebalus ir angliavandenius išeina %@ kcal. Patikrinkite, ar vertės nurodytos 100 g ir ar tai kcal, o ne kJ."
+  },
+  "Protein, fat and carbs together are more than 100 g per 100 g.": {
+    "ru": "Белков, жиров и углеводов вместе больше 100 г на 100 г.",
+    "lt": "Baltymų, riebalų ir angliavandenių kartu daugiau kaip 100 g 100 gramų produkto."
+  },
+  "There is more sugar than carbs.": { "ru": "Сахаров больше, чем углеводов.", "lt": "Cukrų daugiau nei angliavandenių." },
+  "There is more saturated fat than fat.": { "ru": "Насыщенных жиров больше, чем жиров.", "lt": "Sočiųjų riebalų daugiau nei riebalų." },
+  "More than 900 kcal per 100 g is impossible: probably these are kJ.": {
+    "ru": "Больше 900 ккал на 100 г не бывает: вероятно, это кДж.",
+    "lt": "Daugiau kaip 900 kcal 100 g nebūna: tikriausiai tai kJ."
+  },
+  "Close without saving?": { "ru": "Закрыть без сохранения?", "lt": "Uždaryti neišsaugojus?" },
+  "Discard changes": { "ru": "Не сохранять", "lt": "Neišsaugoti" },
+
+  "Product from a label": { "ru": "Продукт с этикетки", "lt": "Produktas iš etiketės" },
+  "Read on this iPhone. The photo was not sent anywhere.": {
+    "ru": "Распознано на этом iPhone. Фото никуда не отправлено.",
+    "lt": "Nuskaityta šiame „iPhone“. Nuotrauka niekur neišsiųsta."
+  },
+  "Take the photo again": { "ru": "Снять ещё раз", "lt": "Fotografuoti dar kartą" },
+  "Reading the label": { "ru": "Читаем этикетку", "lt": "Skaitoma etiketė" },
+  "The whole nutrition table": { "ru": "Таблица целиком в кадре", "lt": "Visa maistingumo lentelė kadre" },
+  "The table could not be read. Enter the values by hand or take the photo again.": {
+    "ru": "Не удалось прочитать таблицу. Введите значения вручную или снимите ещё раз.",
+    "lt": "Nepavyko perskaityti lentelės. Įveskite vertes ranka arba fotografuokite dar kartą."
+  },
+  "The label gives the values per portion of %@ g. They are counted over to 100 g.": {
+    "ru": "На этикетке значения на порцию %@ г. Они пересчитаны на 100 г.",
+    "lt": "Etiketėje vertės nurodytos %@ g porcijai. Jos perskaičiuotos 100 g."
+  },
+  "The calories are counted from kilojoules.": { "ru": "Калории пересчитаны из килоджоулей.", "lt": "Kalorijos perskaičiuotos iš kilodžaulių." },
+  "The salt is counted from sodium.": { "ru": "Соль пересчитана из натрия.", "lt": "Druska perskaičiuota iš natrio." },
+  "from the label": { "ru": "с этикетки", "lt": "iš etiketės" },
+  "from the label: less than this": { "ru": "с этикетки: меньше этого", "lt": "iš etiketės: mažiau nei tiek" },
+  "could not be read": { "ru": "не удалось прочитать", "lt": "nepavyko perskaityti" },
+  "On the label": { "ru": "На этикетке", "lt": "Etiketėje" },
+  "These values are": { "ru": "Это значения", "lt": "Šios vertės" },
+  "Unit": { "ru": "Единица", "lt": "Vienetas" },
+  "The label does not say it clearly. Look at the package.": {
+    "ru": "На снимке этого не видно. Посмотрите на упаковке.",
+    "lt": "Nuotraukoje to nematyti. Pažiūrėkite ant pakuotės."
+  },
+  "Values for how much?": { "ru": "На сколько эти значения?", "lt": "Kokiam kiekiui šios vertės?" },
+
+  "Point the camera at the barcode": { "ru": "Наведите камеру на штрихкод", "lt": "Nukreipkite kamerą į brūkšninį kodą" },
+  "Enter the digits": { "ru": "Ввести цифры", "lt": "Įvesti skaičius" },
+  "Digits under the barcode": { "ru": "Цифры под штрихкодом", "lt": "Skaičiai po brūkšniniu kodu" },
+  "Check the digits: there is no such barcode.": { "ru": "Проверьте цифры: такого штрихкода не бывает.", "lt": "Patikrinkite skaičius: tokio brūkšninio kodo nebūna." },
+  "Find": { "ru": "Найти", "lt": "Rasti" },
+  "Turn the light on": { "ru": "Включить свет", "lt": "Įjungti šviesą" },
+  "Turn the light off": { "ru": "Выключить свет", "lt": "Išjungti šviesą" },
+  "This iPhone cannot read barcodes with the camera. Enter the digits under the barcode.": {
+    "ru": "Этот iPhone не умеет читать штрихкоды камерой. Введите цифры под штрихкодом.",
+    "lt": "Šis „iPhone“ nemoka skaityti brūkšninių kodų kamera. Įveskite skaičius po brūkšniniu kodu."
+  },
+  "The product was not looked up": { "ru": "Продукт не удалось проверить", "lt": "Produkto patikrinti nepavyko" },
+  "%@ Try again later, or log only the calories now.": {
+    "ru": "%@ Повторите позже или запишите сейчас только калории.",
+    "lt": "%@ Pabandykite vėliau arba dabar įrašykite tik kalorijas."
+  },
+
+  "What did you eat?": { "ru": "Что вы съели?", "lt": "Ką suvalgėte?" },
+  "Check it": { "ru": "Проверьте черновик", "lt": "Patikrinkite juodraštį" },
+  "For example: 200 g of curd, two eggs and a cup of coffee with milk. You can dictate with the keyboard.": {
+    "ru": "Например: 200 г творога, два яйца и чашка кофе с молоком. Можно диктовать с клавиатуры.",
+    "lt": "Pavyzdžiui: 200 g varškės, du kiaušiniai ir puodelis kavos su pienu. Galite diktuoti klaviatūra."
+  },
+  "No food was found in these words. Try to write it another way.": {
+    "ru": "В этих словах не нашлось еды. Попробуйте написать иначе.",
+    "lt": "Šiuose žodžiuose maisto nerasta. Pabandykite parašyti kitaip."
+  },
+  "Take apart": { "ru": "Разобрать", "lt": "Išanalizuoti" },
+  "Taken apart on this iPhone. The names of the foods are looked for in the nutri database.": {
+    "ru": "Разобрано на этом iPhone. Названия продуктов ищем в базе nutri.",
+    "lt": "Išanalizuota šiame „iPhone“. Produktų pavadinimų ieškome „nutri“ bazėje."
+  },
+  "Change the words": { "ru": "Изменить фразу", "lt": "Keisti tekstą" },
+  "Choose the food and the amount of every ticked item, or untick it.": {
+    "ru": "Выберите продукт и количество для каждой отмеченной позиции или снимите отметку.",
+    "lt": "Kiekvienai pažymėtai eilutei pasirinkite produktą ir kiekį arba nuimkite žymą."
+  },
+  "This food was not found. Look for it by another name.": { "ru": "Продукт не найден. Поищите по другому названию.", "lt": "Produktas nerastas. Paieškokite kitu pavadinimu." },
+  "Choose which food it is.": { "ru": "Выберите, какой это продукт.", "lt": "Pasirinkite, koks tai produktas." },
+  "The amount was not said. Enter it.": { "ru": "Количество не названо. Укажите его.", "lt": "Kiekis nenurodytas. Įveskite jį." },
+  "The calories are unknown. Choose a food.": { "ru": "Калории неизвестны. Выберите продукт.", "lt": "Kalorijos nežinomos. Pasirinkite produktą." },
+  "There are similar foods with other calories. Check the choice.": {
+    "ru": "Есть похожие продукты с другой калорийностью. Проверьте выбор.",
+    "lt": "Yra panašių produktų su kitokiu kaloringumu. Patikrinkite pasirinkimą."
+  },
+  "The weight was not said, the usual %@ is taken. Check it.": { "ru": "Вес не назван, взято обычное: %@. Проверьте.", "lt": "Svoris nenurodytas, paimta įprastai: %@. Patikrinkite." },
+  "The amount is approximate. Check it.": { "ru": "Количество примерное. Проверьте.", "lt": "Kiekis apytikslis. Patikrinkite." },
+  "will be logged": { "ru": "будет записано", "lt": "bus įrašyta" },
+  "will not be logged": { "ru": "не будет записано", "lt": "nebus įrašyta" },
+  "Find another food": { "ru": "Найти другой продукт", "lt": "Rasti kitą produktą" },
+  "Choose the food": { "ru": "Выберите продукт", "lt": "Pasirinkite produktą" },
+  "Another food": { "ru": "Другой продукт", "lt": "Kitas produktas" },
+  "Choose %@, %@": { "ru": "Выбрать %@, %@", "lt": "Pasirinkti %@, %@" },
+
+  "Find a recipe": { "ru": "Найти рецепт", "lt": "Rasti receptą" },
+  "New recipe": { "ru": "Новый рецепт", "lt": "Naujas receptas" },
+  "Edit the recipe": { "ru": "Изменить рецепт", "lt": "Keisti receptą" },
+  "No recipes yet": { "ru": "Рецептов пока нет", "lt": "Receptų dar nėra" },
+  "Create the first one or tell your AI: “save a recipe…”.": {
+    "ru": "Создайте первый или попросите свой ИИ: «сохрани рецепт…».",
+    "lt": "Sukurkite pirmą arba paprašykite savo DI: „išsaugok receptą…“."
+  },
+  "kcal per portion": { "ru": "ккал на порцию", "lt": "kcal porcijai" },
+  "%@ per portion": { "ru": "%@ на порцию", "lt": "%@ porcijai" },
+  "%lld portions": {
+    "en": { "one": "%lld portion", "other": "%lld portions" },
+    "ru": { "one": "%lld порция", "few": "%lld порции", "many": "%lld порций", "other": "%lld порции" },
+    "lt": { "one": "%lld porcija", "few": "%lld porcijos", "many": "%lld porcijos", "other": "%lld porcijų" }
+  },
+  "%@ portions": { "ru": "%@ порции", "lt": "%@ porcijos" },
+  "%@, %@ each": { "ru": "%@ по %@", "lt": "%@ po %@" },
+  "Saved by %@": { "ru": "%@ сохранил", "lt": "%@ išsaugojo" },
+  "Log one portion, %@": { "ru": "Записать одну порцию, %@", "lt": "Įrašyti vieną porciją, %@" },
+  "Log · %@ kcal": { "ru": "Записать · %@ ккал", "lt": "Įrašyti · %@ kcal" },
+  "Portions": { "ru": "Порций", "lt": "Porcijų" },
+  "One portion": { "ru": "Одна порция", "lt": "Viena porcija" },
+  "Ingredients": { "ru": "Ингредиенты", "lt": "Ingredientai" },
+  "Ingredients for %@": { "ru": "Ингредиенты · %@", "lt": "Ingredientai · %@" },
+  "g · kcal": { "ru": "г · ккал", "lt": "g · kcal" },
+  "How to cook": { "ru": "Как готовить", "lt": "Kaip gaminti" },
+  "More": { "ru": "Ещё", "lt": "Daugiau" },
+  "Share a link": { "ru": "Поделиться ссылкой", "lt": "Bendrinti nuorodą" },
+  "Delete the recipe?": { "ru": "Удалить рецепт?", "lt": "Ištrinti receptą?" },
+  "What is already in the diary stays.": { "ru": "Записи в дневнике останутся.", "lt": "Dienoraščio įrašai liks." },
+  "“%@” will be deleted. What is already in the diary stays.": { "ru": "«%@» будет удалён. Записи в дневнике останутся.", "lt": "„%@“ bus ištrintas. Dienoraščio įrašai liks." },
+  "This recipe is not there any more": { "ru": "Этого рецепта больше нет", "lt": "Šio recepto nebėra" },
+  "The calories of an ingredient are unknown, so the sum is unknown too.": {
+    "ru": "Калории одного из ингредиентов неизвестны, поэтому неизвестна и сумма.",
+    "lt": "Vieno ingrediento kalorijos nežinomos, todėl nežinoma ir suma."
+  },
+  "The ingredients are not on this iPhone yet. %@": { "ru": "Ингредиентов ещё нет на этом iPhone. %@", "lt": "Ingredientų šiame „iPhone“ dar nėra. %@" },
+  "Weight of the finished dish": { "ru": "Вес готового блюда", "lt": "Paruošto patiekalo svoris" },
+  "An empty weight means the sum of the ingredients. Enter it when the dish boils down or takes up water.": {
+    "ru": "Пустой вес значит сумму ингредиентов. Укажите его, если блюдо уварилось или впитало воду.",
+    "lt": "Tuščias svoris reiškia ingredientų sumą. Nurodykite jį, jei patiekalas nugaravo arba sugėrė vandens."
+  },
+  "Add an ingredient": { "ru": "Добавить ингредиент", "lt": "Pridėti ingredientą" },
+  "An ingredient with ≈ is an estimate of an AI, not a food of the database. Only its weight can be changed.": {
+    "ru": "Ингредиент со знаком ≈ — оценка ИИ, а не продукт из базы. У него можно изменить только вес.",
+    "lt": "Ingredientas su ženklu ≈ yra DI įvertinimas, o ne produktas iš bazės. Galima keisti tik jo svorį."
+  },
+  "Steps, time, temperature": { "ru": "Шаги, время, температура", "lt": "Žingsniai, laikas, temperatūra" },
+  "Only the first 5000 characters will be saved.": { "ru": "Сохранятся только первые 5000 знаков.", "lt": "Bus išsaugoti tik pirmi 5000 ženklų." },
+  "Everything you entered stays here.": { "ru": "Всё введённое осталось здесь.", "lt": "Viskas, ką įvedėte, liko čia." },
+  "Added: %lld": { "ru": "Добавлено: %lld", "lt": "Pridėta: %lld" },
+  "Logged: %lld": { "ru": "Записано: %lld", "lt": "Įrašyta: %lld" },
+  "Add to the recipe": { "ru": "Добавить в рецепт", "lt": "Pridėti į receptą" },
+  "Add %@ to the recipe, %@": { "ru": "Добавить в рецепт: %@, %@", "lt": "Pridėti į receptą: %@, %@" },
+  "Give the recipe a name.": { "ru": "Назовите рецепт.", "lt": "Įrašykite recepto pavadinimą." },
+  "Say how many portions it makes.": { "ru": "Укажите, сколько выходит порций.", "lt": "Nurodykite, kiek išeina porcijų." },
+  "Check the weight of the finished dish.": { "ru": "Проверьте вес готового блюда.", "lt": "Patikrinkite paruošto patiekalo svorį." },
+  "Add at least one ingredient.": { "ru": "Добавьте хотя бы один ингредиент.", "lt": "Pridėkite bent vieną ingredientą." },
+  "Enter the weight: %@.": { "ru": "Укажите вес: %@.", "lt": "Nurodykite svorį: %@." },
+  "A recipe has at most 40 ingredients.": { "ru": "В рецепте не больше 40 ингредиентов.", "lt": "Recepte gali būti ne daugiau kaip 40 ingredientų." }
+}

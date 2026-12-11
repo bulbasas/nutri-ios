@@ -1,0 +1,16 @@
+# Made by XcodeGen from project.yml
+*.xcodeproj/
+Nutri/Info.plist
+Nutri/Nutri.entitlements
+NutriWidgets/Info.plist
+NutriWidgets/NutriWidgets.entitlements
+# The team that signs: Signing.xcconfig
+*.local.*
+# Builds
+build/
+DerivedData/
+*.log
+xcuserdata/
+.DS_Store
+# Made by fastlane
+fastlane/report.xml

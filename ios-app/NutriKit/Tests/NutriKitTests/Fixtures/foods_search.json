@@ -1,0 +1,5 @@
+{"foods":[
+{"id":"ffffffff-0000-4000-8000-000000000001","name":"Творог 5%","source":"user","mine":true,"barcode":"4770000000017","basis":"g","per100":{"kcal":121,"protein_g":17,"fat_g":5,"sat_fat_g":3,"carbs_g":2.7,"sugars_g":2.7,"fiber_g":0,"salt_g":0.1},"portions":[{"name":"1 пачка","g":180}],"estimated":false,"attribution":null},
+{"id":"ffffffff-0000-4000-8000-000000000002","name":"Pienas 2,5% (Rokiškio)","source":"off","mine":false,"barcode":"4770000000024","basis":"ml","per100":{"kcal":52,"protein_g":3.3,"fat_g":2.5,"sat_fat_g":null,"carbs_g":4.8,"sugars_g":null,"fiber_g":null,"salt_g":null},"portions":[],"estimated":false,"attribution":"Open Food Facts (ODbL)"},
+{"name":"broken row without an id"},
+{"id":"ffffffff-0000-4000-8000-000000000003","name":"Egg, whole, raw","source":"a_new_source","mine":false,"barcode":null,"basis":"portion","per100":{"kcal":"143","protein_g":12.6},"portions":[{"name":"1 large","g":50},{"name":"broken","g":0}],"estimated":false}]}

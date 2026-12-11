@@ -1,0 +1,86 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Log food in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Log food in ${applicationName}",
+              "Log a meal in ${applicationName}",
+              "Add food to ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Записать еду в ${applicationName}",
+              "Запиши еду в ${applicationName}",
+              "Добавь еду в ${applicationName}",
+              "Добавить еду в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Scan with ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scan with ${applicationName}",
+              "Scan a barcode with ${applicationName}",
+              "Scan food with ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сканировать в ${applicationName}",
+              "Сканируй в ${applicationName}",
+              "Сканировать штрихкод в ${applicationName}",
+              "Отсканируй штрихкод в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What is left in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "What is left in ${applicationName}",
+              "What is left today in ${applicationName}",
+              "How many calories are left in ${applicationName}",
+              "How much can I still eat in ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сколько осталось в ${applicationName}",
+              "Сколько осталось сегодня в ${applicationName}",
+              "Сколько калорий осталось в ${applicationName}",
+              "Сколько ещё можно съесть в ${applicationName}",
+              "${applicationName} сколько осталось"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

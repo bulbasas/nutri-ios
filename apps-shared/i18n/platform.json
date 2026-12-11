@@ -1,0 +1,18 @@
+{
+  "The camera is unavailable": { "ru": "Камера недоступна", "lt": "Kamera nepasiekiama" },
+  "nutri has no access to the camera. You can allow it in Settings.": {
+    "ru": "У nutri нет доступа к камере. Его можно разрешить в Настройках.",
+    "lt": "„nutri“ neturi prieigos prie kameros. Ją galite leisti Nustatymuose."
+  },
+  "The camera is turned off by Screen Time or by a profile on this iPhone.": {
+    "ru": "Камеру отключили Экранное время или профиль на этом iPhone.",
+    "lt": "Kamerą išjungė „Ekrano laikas“ arba šio „iPhone“ profilis."
+  },
+  "The camera cannot be used right now.": { "ru": "Камеру сейчас нельзя использовать.", "lt": "Kameros dabar naudoti negalima." },
+  "Open Settings": { "ru": "Открыть Настройки", "lt": "Atidaryti Nustatymus" },
+  "Log it?": { "ru": "Записать?", "lt": "Įrašyti?" },
+  "Log": { "ru": "Записать", "lt": "Įrašyti" },
+  "Scan": { "ru": "Сканировать", "lt": "Skenuoti" },
+  "Weight": { "ru": "Вес", "lt": "Svoris" },
+  "Time to weigh yourself.": { "ru": "Пора взвеситься.", "lt": "Laikas pasisverti." }
+}

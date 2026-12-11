@@ -1,0 +1,27 @@
+# What .github/workflows/ios-testflight.yml runs: `cd ios-app && fastlane beta`. On your own Mac use scripts/testflight.sh.
+# The build and the signature are made by scripts/testflight.sh, so a Mac at home and the cloud do the same. Not build_app: it passes the settings
+# of the archive to the export as well, and the two are signed in different ways.
+# Needs APPLE_TEAM_ID, ASC_KEY_PATH, ASC_KEY_ID and ASC_ISSUER_ID: a team key of the App Store Connect API with the role Admin.
+# WHAT_TO_TEST is optional.
+min_fastlane_version("2.242.0")
+opt_out_usage
+skip_docs
+
+lane :beta do
+  key = app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_filepath: ENV.fetch("ASC_KEY_PATH")
+  )
+  sh("zsh", "../scripts/testflight.sh", "--ipa")
+  notes = ENV["WHAT_TO_TEST"].to_s.strip
+  upload_to_testflight(
+    api_key: key,
+    app_identifier: "lt.impulsera.nutri",
+    ipa: "build/testflight/Nutri.ipa",
+    changelog: notes.empty? ? nil : notes,
+    # Internal testers get the build by themselves when Apple has processed it; nobody outside gets it.
+    skip_waiting_for_build_processing: true,
+    distribute_external: false
+  )
+end

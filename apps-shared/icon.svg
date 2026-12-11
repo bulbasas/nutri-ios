@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The nutri icon: the dial of the day with two meals on it, and a leaf. All pictures of the icon are made from this file. -->
+  <defs><linearGradient id="ground" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#1E8A4A"/><stop offset="1" stop-color="#115E30"/></linearGradient></defs>
+  <rect id="field" width="1024" height="1024" fill="url(#ground)"/>
+  <path id="track" d="M251.5 714.4A318 318 0 1 1 772.5 714.4" fill="none" stroke-width="96" stroke-linecap="round" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <path id="arc" d="M251.5 714.4A318 318 0 0 1 736.9 307.1" fill="none" stroke-width="96" stroke-linecap="round" stroke="#FFC933"/>
+  <path id="cuts" d="M262 441L164.3 405.5M443.2 275.1L416.2 174.6" fill="none" stroke-width="16" stroke="#17753D"/>
+  <g transform="translate(512 554) rotate(38) scale(1.16)">
+    <path id="leaf" d="M0 -205C120 -120 130 60 0 170C-130 60 -120 -120 0 -205Z" fill="#FFFFFF"/>
+    <path id="stem" d="M0 -110V190" fill="none" stroke-width="22" stroke-linecap="round" stroke="#15703A"/>
+    <path id="veins" d="M0 -10L52 -62M0 70L60 12M0 -10L-52 -62M0 70L-60 12" fill="none" stroke-width="16" stroke-linecap="round" stroke="#15703A"/>
+  </g>
+</svg>

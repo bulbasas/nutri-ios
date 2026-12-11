@@ -1,0 +1,6 @@
+{"today":"2026-12-10","score":{"from":"2026-12-04","to":"2026-12-10","value":71,"zone":"good","logged_days":5,"parts":[{"key":"logging","points":17.9,"max":25,"known":true},{"key":"calories","points":24.1,"max":30,"known":true},{"key":"protein","points":16,"max":20,"known":true},{"key":"fiber","points":5,"max":10,"known":false},{"key":"balance","points":7.5,"max":15,"known":false}],"prev":64},
+"weeks":[{"week_start":"2026-11-30","value":66,"logged_days":6},{"week_start":"2026-12-07","value":null,"logged_days":0}],
+"streak":{"current":3,"longest":21,"last_logged":"2026-12-09"},
+"weight":{"latest":{"date":"2026-12-09","kg":64.2,"trend":64.5},"first":{"date":"2026-11-01","kg":68.5},"goal_kg":60.5,"weekly_change_kg":-0.4},
+"body":{"bodyfat_pct":{"date":"2026-12-01","value":27.5},"waist_cm":null,"chest_cm":null,"arm_cm":null},
+"exercise":{"week_kcal":540,"week_minutes":135,"week_sessions":3},"totals":{"first_date":"2026-11-01","logged_days":33,"entries":214}}

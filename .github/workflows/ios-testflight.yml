@@ -1,0 +1,69 @@
+# Puts the iPhone app into TestFlight: by hand (Actions > ios-testflight > Run workflow) or by a tag ios-v<version>, e.g. ios-v1.0.
+# The secrets lie in the environment "testflight" and not in the repository. Its owner approves every run there, and until then the job has not
+# started. A fork has neither the environment nor the secrets. The job that has them takes no cache and leaves no artifacts: a log may name the key.
+name: ios-testflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "What to test (testers see it)"
+        default: ""
+  push:
+    tags: ["ios-v*"]
+
+permissions: {}
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios.yml
+
+  upload:
+    needs: checks
+    if: ${{ !github.event.repository.fork }}
+    runs-on: macos-26
+    environment: testflight
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ios-app
+        shell: bash -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag names the version of project.yml
+        if: ${{ github.ref_type == 'tag' }}
+        run: |
+          version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          [ "$GITHUB_REF_NAME" = "ios-v$version" ] || { echo "::error::the tag is $GITHUB_REF_NAME, project.yml has $version"; exit 1; }
+      - run: bash scripts/ci-xcodegen.sh
+      - name: The key of App Store Connect, for this job only
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "::error::the environment testflight has no secret ASC_KEY_P8"; exit 1; }
+          umask 077
+          mkdir "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey.p8" >> "$GITHUB_ENV"
+      - name: Build, sign, upload
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          WHAT_TO_TEST: ${{ inputs.notes }}
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
+          LC_ALL: en_US.UTF-8
+        run: fastlane beta
+      - name: Wipe the key
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP/asc"

@@ -1,0 +1,159 @@
+# XcodeGen spec. On a Mac: `brew install xcodegen && cd ios-app && xcodegen generate && open Nutri.xcodeproj`; or scripts/phone.sh.
+# Needs Xcode 26 or newer: App Store Connect takes only builds with the iOS 26 SDK, and Foundation Models live there.
+# The project, the Info.plist files and the entitlements are generated; nothing of that is stored in git.
+name: Nutri
+options:
+  bundleIdPrefix: lt.impulsera
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+# The team comes from here, so it is not in the project.
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+settings:
+  base:
+    # The app is in Swift 5 mode, NutriKit in Swift 6 mode: the language mode is per module.
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # English source texts; ru and lt come from ../apps-shared/i18n and i18n (scripts/l10n.mjs).
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ink
+    NUTRI_SERVER: "https://nutri.impulsera.lt"
+    # The number of the app's page in the App Store ("Apple ID" in App Store Connect). Empty until the app is registered.
+    APP_STORE_ID: ""
+packages:
+  NutriKit:
+    path: NutriKit
+targets:
+  Nutri:
+    type: application
+    platform: iOS
+    sources:
+      - path: Nutri
+        excludes: [Resources/PrivacyInfo.xcprivacy, Platform/README.md]
+      - path: Nutri/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lt.impulsera.nutri
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone only: not offered on Macs and Vision Pro, where there is no Health to write to.
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        CODE_SIGN_ENTITLEMENTS: Nutri/Nutri.entitlements
+    info:
+      path: Nutri/Info.plist
+      properties:
+        CFBundleDisplayName: nutri
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, lt]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: bg
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: lt.impulsera.nutri
+            CFBundleURLSchemes: [nutri]
+        # Permission texts in English; ru and lt in i18n/InfoPlist.json.
+        # App Store Connect refuses a HealthKit build without both Health texts.
+        NSHealthShareUsageDescription: "nutri reads your weight, active energy and steps to show them next to your food diary, for example today's steps beside today's calories. Active energy and steps stay on this iPhone; weight goes to your nutri account only if you turn that on."
+        NSHealthUpdateUsageDescription: "nutri saves the food and weight you log to Health, for example the calories and protein of your lunch. If you edit or delete an entry in nutri, its copy in Health changes too."
+        NSCameraUsageDescription: "nutri uses the camera to scan barcodes, read nutrition labels and take photos of food, for example to find a product by the code on its package. Barcodes and labels are recognized on this iPhone; a photo goes to your nutri account only when you attach it."
+        # Nutri/Platform/BackgroundRefresh.swift: sends the offline queue and refreshes the widgets.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [lt.impulsera.nutri.refresh]
+        ITSAppUsesNonExemptEncryption: false
+        NutriServer: "$(NUTRI_SERVER)"
+        AppStoreID: "$(APP_STORE_ID)"
+    entitlements:
+      path: Nutri/Nutri.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains: ["applinks:nutri.impulsera.lt", "webcredentials:nutri.impulsera.lt"]
+        com.apple.security.application-groups: [group.lt.impulsera.nutri]
+    dependencies:
+      - package: NutriKit
+      - target: NutriWidgets
+      - sdk: HealthKit.framework
+  NutriWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NutriWidgets
+      - path: Shared
+      # Where the snapshot for the widgets is.
+      - path: Nutri/Platform/StorageFolders.swift
+      # One set of texts and colors for the app and the widgets.
+      - path: Nutri/Resources/Localizable.xcstrings
+      - path: Nutri/Resources/Theme.xcassets
+      - path: Nutri/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lt.impulsera.nutri.widgets
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: surface
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: NutriWidgets/NutriWidgets.entitlements
+    info:
+      path: NutriWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: nutri
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, lt]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: NutriWidgets/NutriWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.lt.impulsera.nutri]
+    dependencies:
+      - package: NutriKit
+  NutriTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NutriTests
+    # NutriKit comes with the app the tests run in; linking it here again would give every type twice.
+    dependencies:
+      - target: Nutri
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  NutriUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NutriUITests
+    dependencies:
+      - target: Nutri
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Nutri:
+    build:
+      targets:
+        Nutri: all
+        NutriTests: [test]
+        NutriUITests: [test]
+    test:
+      targets:
+        - NutriTests
+        - NutriUITests
+        - package: NutriKit/NutriKitTests

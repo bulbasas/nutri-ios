@@ -1,0 +1,46 @@
+{
+  "What is left today": {"ru": "Сколько осталось сегодня", "lt": "Kiek liko šiandien"},
+  "Calories of today against your target.": {"ru": "Калории за сегодня и ваша цель.", "lt": "Šios dienos kalorijos ir jūsų tikslas."},
+  "Opens the barcode scanner of nutri.": {"ru": "Открывает сканер штрихкодов nutri.", "lt": "Atidaro „nutri“ brūkšninių kodų skaitytuvą."},
+
+  "widget.scan": {"en": "Scan", "ru": "Скан", "lt": "Skenuoti"},
+  "New day": {"ru": "Новый день", "lt": "Nauja diena"},
+  "Open nutri": {"ru": "Откройте nutri", "lt": "Atidarykite „nutri“"},
+  "kcal of %@": {"ru": "ккал из %@", "lt": "kcal iš %@"},
+  "kcal, target %@": {"ru": "ккал, цель %@", "lt": "kcal, tikslas %@"},
+  "kcal, the target": {"ru": "ккал, цель на день", "lt": "kcal, dienos tikslas"},
+  "Calories of the entries are unknown": {"ru": "Калории записей неизвестны", "lt": "Įrašų kalorijos nežinomos"},
+  "kcal unknown": {"ru": "ккал неизвестны", "lt": "kcal nežinomos"},
+  "as of %@": {"ru": "на %@", "lt": "%@ duomenys"},
+  "over": {"ru": "сверх", "lt": "virš"},
+  "%@ %@ kcal": {"ru": "%@ %@ ккал", "lt": "%@ %@ kcal"},
+  "Target %@ kcal": {"ru": "Цель %@ ккал", "lt": "Tikslas %@ kcal"},
+  "The numbers are hidden until the iPhone is unlocked.": {
+    "ru": "Числа скрыты, пока iPhone заблокирован.",
+    "lt": "Skaičiai paslėpti, kol „iPhone“ užrakintas."
+  },
+
+  "The calories of today's entries are unknown": {"ru": "Калории сегодняшних записей неизвестны", "lt": "Šiandienos įrašų kalorijos nežinomos"},
+  "A new day has begun. The target is %@. Open nutri to update.": {
+    "ru": "Начался новый день. Цель: %@. Откройте nutri, чтобы обновить данные.",
+    "lt": "Prasidėjo nauja diena. Tikslas: %@. Atidarykite „nutri“, kad duomenys atsinaujintų."
+  },
+  "A new day has begun. Open nutri to update.": {
+    "ru": "Начался новый день. Откройте nutri, чтобы обновить данные.",
+    "lt": "Prasidėjo nauja diena. Atidarykite „nutri“, kad duomenys atsinaujintų."
+  },
+  "Open nutri to see your day.": {"ru": "Откройте nutri, чтобы увидеть свой день.", "lt": "Atidarykite „nutri“, kad pamatytumėte savo dieną."},
+  "Data as of %@.": {"ru": "Данные на %@.", "lt": "Duomenys %@."},
+
+  "Says how many calories are left today, or that it is not known. Takes the last data on this iPhone.": {
+    "ru": "Говорит, сколько калорий осталось сегодня или что это неизвестно. Берёт последние данные на этом iPhone.",
+    "lt": "Pasako, kiek kalorijų liko šiandien, arba kad tai nežinoma. Ima paskutinius šiame „iPhone“ esančius duomenis."
+  },
+  "Opens the diary, the food search or the barcode scanner.": {
+    "ru": "Открывает дневник, поиск еды или сканер штрихкодов.",
+    "lt": "Atidaro dienoraštį, maisto paiešką arba brūkšninių kodų skaitytuvą."
+  },
+  "Screen": {"ru": "Экран", "lt": "Ekranas"},
+  "Diary": {"ru": "Дневник", "lt": "Dienoraštis"},
+  "Log food": {"ru": "Записать еду", "lt": "Įrašyti maistą"}
+}

@@ -1,0 +1,14 @@
+{
+  "What is left in ${applicationName}": {
+    "en": ["What is left in ${applicationName}", "What is left today in ${applicationName}", "How many calories are left in ${applicationName}", "How much can I still eat in ${applicationName}"],
+    "ru": ["Сколько осталось в ${applicationName}", "Сколько осталось сегодня в ${applicationName}", "Сколько калорий осталось в ${applicationName}", "Сколько ещё можно съесть в ${applicationName}", "${applicationName} сколько осталось"]
+  },
+  "Log food in ${applicationName}": {
+    "en": ["Log food in ${applicationName}", "Log a meal in ${applicationName}", "Add food to ${applicationName}"],
+    "ru": ["Записать еду в ${applicationName}", "Запиши еду в ${applicationName}", "Добавь еду в ${applicationName}", "Добавить еду в ${applicationName}"]
+  },
+  "Scan with ${applicationName}": {
+    "en": ["Scan with ${applicationName}", "Scan a barcode with ${applicationName}", "Scan food with ${applicationName}"],
+    "ru": ["Сканировать в ${applicationName}", "Сканируй в ${applicationName}", "Сканировать штрихкод в ${applicationName}", "Отсканируй штрихкод в ${applicationName}"]
+  }
+}

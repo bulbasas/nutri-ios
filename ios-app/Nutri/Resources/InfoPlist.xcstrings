@@ -1,0 +1,75 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri uses the camera to scan barcodes, read nutrition labels and take photos of food, for example to find a product by the code on its package. Barcodes and labels are recognized on this iPhone; a photo goes to your nutri account only when you attach it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri использует камеру, чтобы сканировать штрихкоды, читать этикетки и фотографировать еду, например чтобы найти продукт по коду на упаковке. Штрихкоды и этикетки распознаются на этом iPhone; фото попадает в ваш аккаунт nutri, только когда вы его прикрепляете."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„nutri“ naudoja kamerą brūkšniniams kodams skenuoti, etiketėms skaityti ir maistui fotografuoti, pavyzdžiui, kad rastų produktą pagal kodą ant pakuotės. Kodai ir etiketės atpažįstami šiame „iPhone“; nuotrauka patenka į jūsų „nutri“ paskyrą tik tada, kai ją pridedate."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri reads your weight, active energy and steps to show them next to your food diary, for example today's steps beside today's calories. Active energy and steps stay on this iPhone; weight goes to your nutri account only if you turn that on."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri читает вес, активную энергию и шаги, чтобы показывать их рядом с дневником питания, например сегодняшние шаги рядом с калориями. Активная энергия и шаги остаются на этом iPhone; вес попадает в ваш аккаунт nutri, только если вы это включите."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„nutri“ skaito svorį, aktyviąją energiją ir žingsnius, kad rodytų juos šalia mitybos dienoraščio, pavyzdžiui, šiandienos žingsnius prie kalorijų. Aktyvioji energija ir žingsniai lieka šiame „iPhone“; svoris patenka į jūsų „nutri“ paskyrą tik jums tai įjungus."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri saves the food and weight you log to Health, for example the calories and protein of your lunch. If you edit or delete an entry in nutri, its copy in Health changes too."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri сохраняет в «Здоровье» записанную вами еду и вес, например калории и белки обеда. Если изменить или удалить запись в nutri, изменится и её копия в «Здоровье»."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„nutri“ įrašo į „Sveikatą“ jūsų užregistruotą maistą ir svorį, pavyzdžiui, pietų kalorijas ir baltymus. Pakeitus ar ištrynus įrašą „nutri“, pasikeičia ir jo kopija „Sveikatoje“."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,0 +1,2 @@
+# Shell scripts run on a Mac and in Linux containers: never CRLF, also in a checkout on Windows.
+*.sh text eol=lf
