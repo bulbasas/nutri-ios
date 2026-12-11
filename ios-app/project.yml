@@ -26,7 +26,10 @@ settings:
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ink
     NUTRI_SERVER: "https://nutri.impulsera.lt"
     # The number of the app's page in the App Store ("Apple ID" in App Store Connect). Empty until the app is registered.
-    APP_STORE_ID: ""
+    APP_STORE_ID: "6846188854"
+    # YES only in builds for TestFlight testers (fastlane/Fastfile): Google without Apple beside it while the server does not take Apple.
+    # App Store 4.8 asks for Apple beside Google, so a build for the App Store keeps NO.
+    GOOGLE_WITHOUT_APPLE: "NO"
 packages:
   NutriKit:
     path: NutriKit
@@ -77,6 +80,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NutriServer: "$(NUTRI_SERVER)"
         AppStoreID: "$(APP_STORE_ID)"
+        NutriGoogleWithoutApple: "$(GOOGLE_WITHOUT_APPLE)"
     entitlements:
       path: Nutri/Nutri.entitlements
       properties:

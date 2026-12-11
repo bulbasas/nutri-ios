@@ -191,10 +191,15 @@ final class AccountTests: XCTestCase {
     /// App Store 4.8.
     func testGoogleNeedsAppleBesideIt() async {
         func config(google: Bool, apple: Bool) -> ServerConfig { ServerConfig(version: "1", mcpURL: "", google: google, apple: apple) }
-        XCTAssertFalse(GoogleOffer.isShown(config(google: true, apple: false), isRelease: true))
-        XCTAssertTrue(GoogleOffer.isShown(config(google: true, apple: false), isRelease: false))
-        XCTAssertTrue(GoogleOffer.isShown(config(google: true, apple: true), isRelease: true))
-        XCTAssertFalse(GoogleOffer.isShown(config(google: false, apple: true), isRelease: true))
+        XCTAssertFalse(GoogleOffer.isShown(config(google: true, apple: false), isRelease: true, isTestBuild: false))
+        XCTAssertTrue(GoogleOffer.isShown(config(google: true, apple: false), isRelease: false, isTestBuild: false))
+        XCTAssertTrue(GoogleOffer.isShown(config(google: true, apple: true), isRelease: true, isTestBuild: false))
+        XCTAssertFalse(GoogleOffer.isShown(config(google: false, apple: true), isRelease: true, isTestBuild: false))
+        // A build for TestFlight testers: Google even without Apple, but not when the server has no Google.
+        XCTAssertTrue(GoogleOffer.isShown(config(google: true, apple: false), isRelease: true, isTestBuild: true))
+        XCTAssertFalse(GoogleOffer.isShown(config(google: false, apple: false), isRelease: true, isTestBuild: true))
+        // This test runs in a build that is not for testers.
+        XCTAssertFalse(GoogleOffer.isTestBuild)
     }
 
     func testGoogleIsLinkedAndUnlinked() async throws {

@@ -1,6 +1,6 @@
 # Puts the iPhone app into TestFlight: by hand (Actions > ios-testflight > Run workflow) or by a tag ios-v<version>, e.g. ios-v1.0.
-# The secrets lie in the environment "testflight" and not in the repository. Its owner approves every run there, and until then the job has not
-# started. A fork has neither the environment nor the secrets. The job that has them takes no cache and leaves no artifacts: a log may name the key.
+# The secrets lie in the environment "testflight" and not in the repository; only main and the tags ios-v* may use it. A fork has neither
+# the environment nor the secrets. The job that has them takes no cache and leaves no artifacts: a log may name the key.
 name: ios-testflight
 
 on:
@@ -9,6 +9,10 @@ on:
       notes:
         description: "What to test (testers see it)"
         default: ""
+      app_store:
+        description: "A build that may go to the App Store (without Google until the server takes Apple). Otherwise for testers only"
+        type: boolean
+        default: false
   push:
     tags: ["ios-v*"]
 
@@ -57,6 +61,8 @@ jobs:
           DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
           DIST_P12_PATH: ${{ runner.temp }}/asc/dist.p12
           WHAT_TO_TEST: ${{ inputs.notes }}
+          # A tag makes a release; a run by hand makes a build for testers unless app_store is ticked.
+          FOR_APP_STORE: ${{ github.ref_type == 'tag' || inputs.app_store }}
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           LC_ALL: en_US.UTF-8
         run: |

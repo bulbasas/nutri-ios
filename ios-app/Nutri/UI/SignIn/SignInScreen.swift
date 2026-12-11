@@ -208,11 +208,14 @@ enum GoogleOffer {
     #else
     static let isRelease = true
     #endif
+    /// A build for TestFlight testers (GOOGLE_WITHOUT_APPLE in project.yml): Apple does not review it for internal testers. Never in a build for
+    /// the App Store.
+    static let isTestBuild = (Bundle.main.object(forInfoDictionaryKey: "NutriGoogleWithoutApple") as? String) == "YES"
     /// App Store Review Guidelines, 4.8: an app that offers Google has to offer an equal way that keeps the email private, here "Sign in with
-    /// Apple". While the server does not take Apple, the released app has only the email. A developer still sees Google.
-    static func isShown(_ config: ServerConfig?, isRelease: Bool = isRelease) -> Bool {
+    /// Apple". While the server does not take Apple, the released app has only the email. A developer and a tester still see Google.
+    static func isShown(_ config: ServerConfig?, isRelease: Bool = isRelease, isTestBuild: Bool = isTestBuild) -> Bool {
         guard let config else { return true }
-        return config.google && (config.apple || !isRelease)
+        return config.google && (config.apple || !isRelease || isTestBuild)
     }
 }
 

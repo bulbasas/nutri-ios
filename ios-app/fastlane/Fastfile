@@ -2,7 +2,8 @@
 # distribution certificate of the team and sends the build to TestFlight. On your own Mac scripts/testflight.sh does the same with Xcode's account.
 # Needs, from the GitHub environment "testflight": APPLE_TEAM_ID; ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (an App Store Connect API key, role App
 # Manager is enough); DIST_P12_PATH, DIST_P12_PASSWORD, DIST_CERT_ID (the certificate "Apple Distribution" with its private key, and its id).
-# WHAT_TO_TEST is optional.
+# WHAT_TO_TEST is optional. FOR_APP_STORE=true makes a build that may go to the App Store; any other build is for testers only and shows
+# Google sign-in without Apple beside it (GOOGLE_WITHOUT_APPLE in project.yml, App Store 4.8).
 min_fastlane_version("2.228.0")
 opt_out_usage
 skip_docs
@@ -37,10 +38,13 @@ platform :ios do
     end
     # Every upload needs a build number of its own: the time in UTC, as scripts/testflight.sh takes it.
     build = Time.now.utc.strftime("%Y%m%d%H%M")
+    for_store = ENV["FOR_APP_STORE"] == "true"
+    google_without_apple = for_store ? "NO" : "YES"
+    UI.important(for_store ? "A build that may go to the App Store" : "A build for testers only: Google without Apple")
     build_app(
       project: "Nutri.xcodeproj", scheme: "Nutri", configuration: "Release",
       output_directory: "build/testflight", output_name: "Nutri.ipa",
-      xcargs: "CURRENT_PROJECT_VERSION=#{build}",
+      xcargs: "CURRENT_PROJECT_VERSION=#{build} GOOGLE_WITHOUT_APPLE=#{google_without_apple}",
       export_method: "app-store",
       export_options: { signingStyle: "manual", provisioningProfiles: profiles, manageAppVersionAndBuildNumber: false },
     )
@@ -56,8 +60,10 @@ platform :ios do
         [[ $rights == *$r* ]] || { echo "the app is signed without $r"; exit 1; }
       done
       [[ $(codesign -d --entitlements - --xml "$app/PlugIns/NutriWidgets.appex") == *group.lt.impulsera.nutri* ]] || { echo "the widgets have no App Group"; exit 1; }
+      [[ $(plutil -extract NutriGoogleWithoutApple raw "$app/Info.plist") == #{google_without_apple} ]] || { echo "Google without Apple is not #{google_without_apple}"; exit 1; }
     CHECK
     notes = ENV["WHAT_TO_TEST"].to_s.strip
+    notes = [notes, "Test build: Google sign-in without Apple. Not for the App Store."].reject(&:empty?).join("\n\n") unless for_store
     # Waits until Apple has processed the build: after that the internal testers get it by themselves.
     upload_to_testflight(
       api_key: key, app_identifier: APP, ipa: "build/testflight/Nutri.ipa",
