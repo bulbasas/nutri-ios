@@ -6220,6 +6220,23 @@
         }
       }
     },
+    "Next day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующий день"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kita diena"
+          }
+        }
+      }
+    },
     "No connection": {
       "extractionState": "manual",
       "localizations": {
@@ -7185,6 +7202,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Porcijų"
+          }
+        }
+      }
+    },
+    "Previous day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущий день"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ankstesnė diena"
           }
         }
       }

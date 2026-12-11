@@ -16,8 +16,8 @@ struct DayPicker: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
 
-    /// Tomorrow's food can be written down today.
-    static func latest(_ app: AppModel) -> Date { app.today.adding(days: 1).moment(hour: 23, in: app.clock.timeZone) }
+    /// Tomorrow's food can be written down today: the same edge as the arrows of the diary.
+    static func latest(_ app: AppModel) -> Date { app.latestDate.moment(hour: 23, in: app.clock.timeZone) }
 
     var body: some View {
         NavigationStack {

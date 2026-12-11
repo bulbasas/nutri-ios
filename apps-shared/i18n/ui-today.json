@@ -55,6 +55,8 @@
   "Logged: %@": {"ru": "Записано: %@", "lt": "Įrašyta: %@"},
   "Day in detail": {"ru": "День подробно", "lt": "Diena išsamiai"},
   "Choose a day": {"ru": "Выберите день", "lt": "Pasirinkite dieną"},
+  "Previous day": {"ru": "Предыдущий день", "lt": "Ankstesnė diena"},
+  "Next day": {"ru": "Следующий день", "lt": "Kita diena"},
   "Not saved": {"ru": "Не сохранено", "lt": "Neišsaugota"},
   "Set password": {"ru": "Задать пароль", "lt": "Nustatyti slaptažodį"},
   "Your data": {"ru": "Ваши данные", "lt": "Jūsų duomenys"},

@@ -77,7 +77,7 @@ final class AppModel {
     private(set) var phoneZone: TimeZone
     /// The day on the screen. Change it with `show`.
     private(set) var date: DiaryDate
-    /// nil for a moment while another day is being read from the phone.
+    /// nil before the phone has read it, and for a moment after the midnight. A day the person opens replaces it whole (see `turn`).
     private(set) var day: DayState?
     /// Why the last refresh of the day failed; nil after a good one.
     private(set) var dayFailure: String?
@@ -103,6 +103,8 @@ final class AppModel {
     @ObservationIgnored private let readPhoneZone: @Sendable () -> TimeZone
     /// A meal is being copied: a second tap would copy it twice. See AppModel+Day.swift.
     @ObservationIgnored var isCopying = false
+    /// The day being read for the screen after a tap; the arrows count from it, so a quick second tap is not lost. See `turnDay`.
+    @ObservationIgnored var opening: DiaryDate?
     @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private var listeners: [Task<Void, Never>] = []
     @ObservationIgnored private var storeListener: Task<Void, Never>?
@@ -324,11 +326,20 @@ final class AppModel {
     /// Opens a day: from the phone at once, then from the server.
     func show(_ date: DiaryDate) async {
         await turn(to: date)
-        await refresh()
+        // A later tap may have asked for another day meanwhile.
+        if date == self.date { await refresh() }
     }
+    /// The date and its day change together, once the phone has read the day: the list changes in place instead of blinking empty.
     private func turn(to date: DiaryDate) async {
-        leaf(to: date)
-        await readDay()
+        guard date != (opening ?? self.date) else { return }
+        guard let store else { return leaf(to: date) }
+        opening = date
+        let state = await store.day(date)
+        guard opening == date else { return }
+        opening = nil
+        self.date = date
+        dayFailure = nil
+        day = state
     }
     private func leaf(to date: DiaryDate) {
         guard date != self.date else { return }
@@ -399,6 +410,7 @@ final class AppModel {
         hasAIConnection = nil
         store = nil
         day = nil
+        opening = nil
         dayFailure = nil
         pendingCount = 0
         rejected = []

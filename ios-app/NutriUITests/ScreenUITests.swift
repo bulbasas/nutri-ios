@@ -8,7 +8,7 @@ import XCTest
 final class ScreenUITests: XCTestCase {
     /// The values of `DemoScreen`, but for "scan" (no camera in the simulator) and "diary-refused" (it is behind "rejected").
     private static let screens = [
-        "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
+        "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-yesterday", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
         "add", "scan-product", "recipes", "recipe", "progress", "profile",
     ]
     /// Those that open over another screen and take longer.
@@ -21,9 +21,9 @@ final class ScreenUITests: XCTestCase {
     @MainActor func testScreensInRussian() { shootAll(Self.screens) }
     @MainActor func testSheetsInRussian() { shootAll(Self.sheets + ["widgets"], settling: 2) }
     @MainActor func testMainScreensInTheDark() { shootAll(Self.main, look: "dark", ["-UITestDark"]) }
-    /// `accessibility3`. The card of the first day has fields that must not be cut.
+    /// `accessibility3`. The card of the first day has fields that must not be cut; the title of another day shares the bar with "Today".
     @MainActor func testMainScreensWithLargeText() {
-        shootAll(Self.main + ["diary-begin"], look: "large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+        shootAll(Self.main + ["diary-begin", "diary-yesterday"], look: "large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
     }
     @MainActor func testLongestWordsInLithuanian() { shootAll(["consent", "diary", "diary-begin", "add", "profile"], "lt", locale: "lt_LT") }
 
@@ -121,6 +121,25 @@ final class ScreenUITests: XCTestCase {
         press(app.buttons["7 days"])
         XCTAssertTrue(head.waitForExistence(timeout: 10), "no average of the week")
         shoot(app, "flow-nutrients-week")
+    }
+    /// A day back and forth: the arrows at the top and a swipe on the card. Forward stops at tomorrow, as the calendar; "Today" comes back.
+    @MainActor func testTurnsTheDays() {
+        continueAfterFailure = false
+        let app = open("diary")
+        let head = app.buttons["day-head"], title = app.navigationBars.staticTexts
+        XCTAssertTrue(head.waitForExistence(timeout: 15))
+        press(app.buttons["day-before"])
+        XCTAssertTrue(title["Yesterday"].waitForExistence(timeout: 5), "the arrow did not open yesterday")
+        head.swipeRight()
+        XCTAssertTrue(title["Yesterday"].waitForNonExistence(timeout: 5), "the swipe on the card did not turn the day")
+        XCTAssertFalse(app.buttons["Done"].waitForExistence(timeout: 2), "the swipe has opened the day in detail")
+        shoot(app, "flow-day-before")
+        press(app.buttons["today"])
+        XCTAssertTrue(title["Today"].waitForExistence(timeout: 5), "no way back to today")
+        XCTAssertTrue(app.buttons["today"].waitForNonExistence(timeout: 5))
+        head.swipeLeft()
+        XCTAssertTrue(title["Tomorrow"].waitForExistence(timeout: 10), "the swipe did not open tomorrow")
+        XCTAssertFalse(app.buttons["day-after"].isEnabled, "further than the calendar")
     }
     private static func says(_ word: String) -> NSPredicate { NSPredicate(format: "label CONTAINS[c] %@", word) }
 

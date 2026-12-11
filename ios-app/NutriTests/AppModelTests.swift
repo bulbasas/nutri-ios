@@ -221,6 +221,52 @@ final class AppModelTests: XCTestCase {
         app.go(.add(meal: nil))
         XCTAssertEqual(app.addTarget, AddTarget(date: app.today, meal: .dinner), "a link means today")
     }
+    /// The arrows: from today to yesterday and back in one tap each; forward no further than tomorrow, as the calendar; "Today" from anywhere.
+    func testTurnsTheDays() async throws {
+        let app = await open().app
+        let today = try XCTUnwrap(DiaryDate("2026-12-10")), tomorrow = try XCTUnwrap(DiaryDate("2026-12-11"))
+        XCTAssertEqual(app.latestDate, tomorrow)
+        await app.turnDay(by: -1)
+        XCTAssertEqual(app.date, today.adding(days: -1))
+        XCTAssertEqual(app.day?.day.date, app.date, "the title and the list change together")
+        XCTAssertEqual(app.day?.day.isIncomplete(.kcal), true, "the jam of yesterday")
+        XCTAssertEqual(app.nextDate, today)
+        await app.turnDay(by: 1)
+        XCTAssertTrue(app.isToday)
+        XCTAssertEqual(app.day?.day.entries.count, 8)
+
+        await app.turnDay(by: 1)
+        XCTAssertEqual(app.date, tomorrow)
+        XCTAssertNil(app.nextDate, "the arrow is off")
+        await app.turnDay(by: 1)
+        XCTAssertEqual(app.date, tomorrow, "no further than the calendar")
+        XCTAssertEqual(DayPicker.latest(app), tomorrow.moment(hour: 23, in: app.clock.timeZone), "the calendar has the same edge")
+
+        for _ in 0..<5 { await app.turnDay(by: -1) }
+        XCTAssertEqual(app.date, today.adding(days: -4))
+        await app.showToday()
+        XCTAssertTrue(app.isToday)
+        XCTAssertEqual(app.day?.day.date, today)
+    }
+    /// Two quick taps are two days, though the first day is still being read when the second tap comes.
+    func testQuickTapsAreNotLost() async {
+        let app = await open().app
+        async let first: Void = app.turnDay(by: -1)
+        async let second: Void = app.turnDay(by: -1)
+        _ = await (first, second)
+        XCTAssertEqual(app.date, app.today.adding(days: -2))
+        XCTAssertEqual(app.day?.day.date, app.date)
+    }
+    /// Without a network the days the phone has seen are there as before, and so is the saved copy of today.
+    func testTurnsTheDaysOffline() async {
+        let app = await open(.offline).app
+        await app.turnDay(by: -1)
+        XCTAssertEqual(app.day?.day.date, app.today.adding(days: -1))
+        await app.turnDay(by: 1)
+        XCTAssertTrue(app.isToday)
+        XCTAssertEqual(app.day?.day.entries.count, 9, "the saved copy, with the entry that waits")
+        XCTAssertNotNil(app.dayFailure)
+    }
     func testPlaces() async throws {
         let app = await open().app
         app.open(try XCTUnwrap(URL(string: "nutri://scan?meal=lunch")))
@@ -344,6 +390,7 @@ final class AppModelTests: XCTestCase {
                 XCTAssertEqual(app.currentMeal, .breakfast)
             case .diaryPlans: XCTAssertEqual(app.day?.day.goals?.lacksMacros, true)
             case .diaryBegin: XCTAssertTrue(app.offersBegin)
+            case .diaryYesterday: XCTAssertEqual(app.day?.day.date, app.today.adding(days: -1))
             case .diary, .diaryOffline, .signIn, .consent, .update, .widgets: XCTAssertNil(app.router.sheet)
             }
         }

@@ -13,6 +13,30 @@ final class JournalTests: XCTestCase {
         XCTAssertGreaterThan(DayText.title(day, today: today).count, short.count)
         XCTAssertEqual(DayText.title(today, today: today, isShort: true), DayText.title(today, today: today))
     }
+    /// VoiceOver names the day that has opened: a near one by its word and its date, a farther one by the date.
+    func testTheNewDayIsSpoken() async {
+        let today = DiaryDate("2026-12-10")!
+        let yesterday = DayText.spoken(today.adding(days: -1), today: today)
+        XCTAssertTrue(yesterday.hasPrefix(DayText.title(today.adding(days: -1), today: today) + ", "), yesterday)
+        XCTAssertTrue(yesterday.hasSuffix(DayText.long(today.adding(days: -1), today: today)), yesterday)
+        XCTAssertEqual(DayText.spoken(today.adding(days: -3), today: today), DayText.long(today.adding(days: -3), today: today))
+    }
+
+    /// The card turns the day only for a finger that goes sideways far enough, or flicks; up and down is the list's.
+    func testTheSideSwipe() async {
+        XCTAssertEqual(DaySwipe.step(CGSize(width: 90, height: 10), predicted: CGSize(width: 120, height: 10)), -1, "to the right: the day before")
+        XCTAssertEqual(DaySwipe.step(CGSize(width: -90, height: 10), predicted: CGSize(width: -120, height: 10)), 1, "to the left: the day after")
+        XCTAssertEqual(DaySwipe.step(CGSize(width: -30, height: 0), predicted: CGSize(width: -200, height: 0)), 1, "a quick flick")
+        XCTAssertNil(DaySwipe.step(CGSize(width: 30, height: 0), predicted: CGSize(width: 35, height: 0)), "too short")
+        XCTAssertNil(DaySwipe.step(CGSize(width: 70, height: 0), predicted: CGSize(width: -40, height: 0)), "brought back")
+        XCTAssertNil(DaySwipe.step(CGSize(width: 80, height: 120), predicted: CGSize(width: 100, height: 300)), "a scroll")
+
+        XCTAssertEqual(DaySwipe.pull(CGSize(width: 10, height: 200), canGoForward: true), 0, "the card stays while the list scrolls")
+        XCTAssertEqual(DaySwipe.pull(CGSize(width: 60, height: 0), canGoForward: true), 18, accuracy: 0.01)
+        XCTAssertEqual(DaySwipe.pull(CGSize(width: 400, height: 0), canGoForward: true), Space.s8, "not far")
+        XCTAssertLessThan(abs(DaySwipe.pull(CGSize(width: -100, height: 0), canGoForward: false)), abs(DaySwipe.pull(CGSize(width: -100, height: 0), canGoForward: true)),
+                          "hardly towards a day the diary does not open")
+    }
 
     private func open(_ state: DemoState = .usual) async -> AppModel {
         let demo = Demo(state)

@@ -45,7 +45,7 @@ public protocol DynamicProperty {}
 public struct Transaction { public init() {}; public init(animation: Animation?) {}; public var disablesAnimations: Bool { get { false } set {} } }
 public func withTransaction<R>(_ t: Transaction, _ body: () throws -> R) rethrows -> R { try body() }
 @propertyWrapper public struct Namespace: DynamicProperty { public init() {}; public struct ID: Hashable, Sendable {}; public var wrappedValue: ID { ID() } }
-@propertyWrapper public struct GestureState<Value>: DynamicProperty { public init(wrappedValue: Value) {}; public var wrappedValue: Value { fatalError() } }
+@propertyWrapper public struct GestureState<Value>: DynamicProperty { public init(wrappedValue: Value) {}; public var wrappedValue: Value { fatalError() }; public var projectedValue: GestureState<Value> { self } }
 @dynamicMemberLookup @propertyWrapper public struct Binding<Value> {
     public subscript<S>(dynamicMember k: WritableKeyPath<Value, S>) -> Binding<S> { fatalError() }
     public var wrappedValue: Value { get { fatalError() } nonmutating set {} }
@@ -513,7 +513,14 @@ public struct TabBarMinimizeBehavior: Hashable, Sendable { public static let onS
 public struct ToolbarItemPlacement { public static let bottomBar = ToolbarItemPlacement(), primaryAction = ToolbarItemPlacement(), destructiveAction = ToolbarItemPlacement(), status = ToolbarItemPlacement(), navigation = ToolbarItemPlacement(); public static let topBarTrailing = ToolbarItemPlacement(), topBarLeading = ToolbarItemPlacement(), cancellationAction = ToolbarItemPlacement(), confirmationAction = ToolbarItemPlacement(), principal = ToolbarItemPlacement(), keyboard = ToolbarItemPlacement(), automatic = ToolbarItemPlacement() }
 public struct ToolbarPlacement { public static var navigationBar: ToolbarPlacement { .init() }; public static var tabBar: ToolbarPlacement { .init() } }
 @MainActor @preconcurrency public protocol ToolbarContent {}
-public struct ToolbarItem<C: View>: ToolbarContent { public init(placement: ToolbarItemPlacement = .automatic, @ViewBuilder content: () -> C) {} }
+@MainActor @preconcurrency public protocol CustomizableToolbarContent: ToolbarContent {}
+public struct ToolbarItem<ID, C: View>: ToolbarContent {}
+extension ToolbarItem where ID == () { public init(placement: ToolbarItemPlacement = .automatic, @ViewBuilder content: () -> C) {} }
+extension ToolbarItem where ID == String { public init(id: String, placement: ToolbarItemPlacement = .automatic, @ViewBuilder content: () -> C) {} }
+extension ToolbarItem: CustomizableToolbarContent where ID == String {}
+// DOUBT: the documentation lists no Optional among the conforming types, but `buildIf` gives one back.
+extension Optional: ToolbarContent where Wrapped: ToolbarContent {}
+extension Optional: CustomizableToolbarContent where Wrapped: CustomizableToolbarContent {}
 public struct ToolbarItemGroup<C: View>: ToolbarContent { public init(placement: ToolbarItemPlacement = .automatic, @ViewBuilder content: () -> C) {} }
 public struct _TBC: ToolbarContent {}
 public struct ToolbarSpacer: ToolbarContent { @available(*, deprecated, message: "iOS 26.0") public init(_ sizing: SpacerSizing = .flexible, placement: ToolbarItemPlacement = .automatic) {} }
@@ -523,7 +530,8 @@ public struct SpacerSizing: Hashable, Sendable { public static var flexible: Spa
     public static func buildBlock<C: ToolbarContent>(_ c: C) -> C { c }
     public static func buildBlock<A: ToolbarContent, B: ToolbarContent>(_ a: A, _ b: B) -> _TBC { _TBC() }
     public static func buildBlock<A: ToolbarContent, B: ToolbarContent, C: ToolbarContent>(_ a: A, _ b: B, _ c: C) -> _TBC { _TBC() }
-    public static func buildIf<C: ToolbarContent>(_ c: C?) -> _TBC { _TBC() }
+    /// Only items with an id: a `ToolbarItem(placement:)` under `if` does not compile.
+    public static func buildIf<C: CustomizableToolbarContent>(_ c: C?) -> C? { c }
     public static func buildEither<A: ToolbarContent>(first: A) -> _TBC { _TBC() }
     public static func buildEither<B: ToolbarContent>(second: B) -> _TBC { _TBC() }
     public static func buildLimitedAvailability<C: ToolbarContent>(_ c: C) -> _TBC { _TBC() }
@@ -587,9 +595,15 @@ public struct SearchFieldPlacement: Sendable { public static let automatic = Sea
     public struct NavigationBarDrawerDisplayMode: Sendable { public static let automatic = NavigationBarDrawerDisplayMode(), always = NavigationBarDrawerDisplayMode() } }
 public struct PresentationBackgroundInteraction: Sendable { public static var automatic: Self { .init() }; public static var enabled: Self { .init() }; public static var disabled: Self { .init() }; public static func enabled(upThrough: PresentationDetent) -> Self { .init() } }
 public struct NavigationTransitionStub { public static var automatic: Self { .init() }; public static func zoom(sourceID: some Hashable, in: Namespace.ID) -> Self { .init() } }
-public struct DragGesture { public struct Value: Equatable, Sendable { public var translation: CGSize, location: CGPoint, startLocation: CGPoint }
+// DOUBT: SwiftUI wraps every step of a chain in its own type (GestureStateGesture, _ChangedGesture, _EndedGesture); here the chain stays a
+// DragGesture, which is enough for names, labels and closures.
+public protocol Gesture<Value> { associatedtype Value }
+public struct DragGesture: Gesture { public struct Value: Equatable, Sendable { public var translation: CGSize, location: CGPoint, startLocation: CGPoint, predictedEndTranslation: CGSize }
     public init(minimumDistance: CGFloat = 10, coordinateSpace: some CoordinateSpaceProtocol = .local) {}
-    public func onChanged(_ a: @escaping (Value) -> Void) -> DragGesture { self }; public func onEnded(_ a: @escaping (Value) -> Void) -> DragGesture { self } }
+    public func onChanged(_ a: @escaping (Value) -> Void) -> DragGesture { self }; public func onEnded(_ a: @escaping (Value) -> Void) -> DragGesture { self }
+    public func updating<State>(_ state: GestureState<State>, body: @escaping (Value, inout State, inout Transaction) -> Void) -> DragGesture { self } }
+@frozen public struct GestureMask: OptionSet, Sendable { public let rawValue: UInt8; public init(rawValue: UInt8) { self.rawValue = rawValue }
+    public static let none = GestureMask([]), gesture = GestureMask(rawValue: 1), subviews = GestureMask(rawValue: 2), all = GestureMask(rawValue: 3) }
 public struct AccessibilityActionKind: Equatable, Sendable { public static let `default` = AccessibilityActionKind(), escape = AccessibilityActionKind(), magicTap = AccessibilityActionKind() }
 public enum AccessibilityAdjustmentDirection: Sendable { case increment, decrement }
 public enum AccessibilityHeadingLevel: UInt { case unspecified, h1, h2, h3, h4, h5, h6 }
@@ -660,6 +674,7 @@ extension View {
     public func coordinateSpace(_ n: NamedCoordinateSpace) -> some View { out }
     public func matchedGeometryEffect<ID: Hashable>(id: ID, in: Namespace.ID, isSource: Bool = true) -> some View { out }
     public func gesture(_ g: DragGesture) -> some View { out }
+    public func simultaneousGesture<T: Gesture>(_ gesture: T, including mask: GestureMask = .all) -> some View { out }
     public func onLongPressGesture(minimumDuration: Double = 0.5, maximumDistance: CGFloat = 10, perform: @escaping () -> Void, onPressingChanged: ((Bool) -> Void)? = nil) -> some View { out }
     public func overlay<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { out }
     public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View { out }

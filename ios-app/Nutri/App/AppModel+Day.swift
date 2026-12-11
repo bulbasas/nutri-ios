@@ -2,8 +2,25 @@ import NutriKit
 import SwiftUI
 import UIKit
 
-// What the diary asks for besides logging, changing and deleting: repeating a meal, photos, the marks of the AI.
+// What the diary asks for besides logging, changing and deleting: paging the days, repeating a meal, photos, the marks of the AI.
 extension AppModel {
+    // MARK: Paging
+
+    /// The last day the diary opens: tomorrow's food can be written down today. The calendar and the arrows stop here.
+    var latestDate: DiaryDate { today.adding(days: 1) }
+    /// The day the arrow "Next day" opens; nil on `latestDate`.
+    var nextDate: DiaryDate? { date < latestDate ? date.adding(days: 1) : nil }
+
+    /// The arrows and the side swipe of the diary: one day back (-1) or forward (1), never past `latestDate`. Counts from the day still being
+    /// read after a quick tap, so every tap is a day.
+    func turnDay(by days: Int) async {
+        let target = (opening ?? date).adding(days: days)
+        guard target <= latestDate else { return }
+        await show(target)
+    }
+    /// "Today" at the top of another day.
+    func showToday() async { await show(today) }
+
     /// "Like yesterday": copies a meal of another day to the day on the screen, with "Undo". It needs the network: sent twice, it would
     /// double the meal. The capsule says why when it fails.
     @discardableResult

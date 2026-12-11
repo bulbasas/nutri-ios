@@ -1,26 +1,104 @@
 import NutriKit
 import SwiftUI
 
-/// The top of the diary, one card: the dial with what is left, the macros. A tap on the dial opens the day in detail.
+/// The top of the diary, one card: the dial with what is left, the macros. A tap on the dial opens the day in detail; a swipe to the side
+/// turns the day, as the arrows at the top do. Only here: across the list a side swipe belongs to the rows (delete, move).
 struct DayHead: View {
     let state: DayState
+    let turns: DayTurns?
     let openDetails: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How far the card follows the finger. Back to zero by itself when the finger is lifted or the list takes the touch.
+    @GestureState private var pull: CGFloat = 0
+    @State private var swipe = SwipeMemory()
+
+    /// - Parameter turns: nil: the card does not move (a preview).
+    init(state: DayState, turns: DayTurns? = nil, openDetails: @escaping () -> Void) {
+        self.state = state
+        self.turns = turns
+        self.openDetails = openDetails
+    }
 
     var body: some View {
         VStack(spacing: Space.s4) {
-            Button(action: openDetails) {
+            Button(action: tap) {
                 Dial(DayRulerLayout(day), eaten: day.totals.kcal, isIncomplete: day.isIncomplete(.kcal))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Opens the day in detail"))
+            .accessibilityActions {
+                if let turns {
+                    Button("Previous day", action: turns.back)
+                    if let forward = turns.forward { Button("Next day", action: forward) }
+                }
+            }
             .accessibilityIdentifier("day-head")
             MacroBars(values: MacroValue.all(totals: day.totals, goals: day.goals, incomplete: day.incomplete))
         }
         .card()
+        .offset(x: pull)
+        .animation(Motion.of(Motion.fill, reduce: reduceMotion), value: pull)
+        .simultaneousGesture(sideSwipe, including: turns == nil ? .subviews : .all)
     }
 
     private var day: DiaryDay { state.counted }
+
+    /// With the list: it scrolls on, the card only answers a finger that goes sideways.
+    private var sideSwipe: some Gesture {
+        DragGesture(minimumDistance: Space.s5)
+            .updating($pull) { value, pull, _ in
+                pull = reduceMotion ? 0 : DaySwipe.pull(value.translation, canGoForward: turns?.forward != nil)
+            }
+            .onChanged { value in
+                if DaySwipe.isSideways(value.translation) { swipe.movedAt = .now }
+            }
+            .onEnded { value in
+                guard let turns, let step = DaySwipe.step(value.translation, predicted: value.predictedEndTranslation) else { return }
+                swipe.movedAt = .now
+                if step < 0 { turns.back() } else { turns.forward?() }
+            }
+    }
+    /// A swipe that ends on the dial is no tap on it.
+    private func tap() { if !swipe.isRecent { openDetails() } }
+}
+
+/// The day before and the day after, for the side swipe on the card and VoiceOver's actions on it.
+struct DayTurns {
+    let back: () -> Void
+    /// nil on the last day the diary opens.
+    let forward: (() -> Void)?
+}
+
+/// When a side swipe last moved. A class: the card is not drawn again at every move of the finger.
+private final class SwipeMemory {
+    var movedAt: Date?
+    var isRecent: Bool { movedAt.map { Date.now.timeIntervalSince($0) < 0.5 } ?? false }
+}
+
+/// The side swipe on the card of the day, in numbers.
+enum DaySwipe {
+    /// Shorter is no swipe. A quick flick counts by where it would stop.
+    static let distance: CGFloat = 60
+
+    /// Mostly sideways: a finger that goes up or down scrolls the list.
+    static func isSideways(_ move: CGSize) -> Bool { abs(move.width) > 1.5 * abs(move.height) }
+
+    /// -1: the day before (the finger goes right), 1: the day after; nil: no swipe.
+    static func step(_ move: CGSize, predicted: CGSize) -> Int? {
+        guard isSideways(move) else { return nil }
+        // A finger brought back, or flicked the other way, has changed its mind.
+        let reach = move.width * predicted.width > 0 ? max(abs(move.width), abs(predicted.width)) : 0
+        guard reach >= distance else { return nil }
+        return move.width > 0 ? -1 : 1
+    }
+
+    /// How far the card follows the finger: a third of the way, at most `Space.s8`; hardly at all towards a day the diary does not open.
+    static func pull(_ move: CGSize, canGoForward: Bool) -> CGFloat {
+        guard isSideways(move) else { return 0 }
+        let share: CGFloat = move.width < 0 && !canGoForward ? 0.08 : 0.3
+        return min(Space.s8, max(-Space.s8, move.width * share))
+    }
 }
 
 /// What the numbers do not say, under the card of the day: at most two lines.

@@ -38,6 +38,8 @@ enum DemoScreen: String, CaseIterable {
     case diaryPlans = "diary-plans"
     /// A new account: the card "Your daily target".
     case diaryBegin = "diary-begin"
+    /// Yesterday, one tap on the arrow away: "Today" at the top, the arrows next to the calendar.
+    case diaryYesterday = "diary-yesterday"
     case dayDetails = "day-details"
     /// No network, one entry waits for it.
     case diaryOffline = "diary-offline"
@@ -134,6 +136,7 @@ struct Demo {
         if state == .refused { await beRefused() }
         switch screen {
         case .diary, .diaryEmpty, .diaryPlans, .diaryBegin, .diaryOffline, .signIn, .consent, .update, .widgets: break
+        case .diaryYesterday: await app.turnDay(by: -1)
         case .diaryLunch: app.router.mealToShow = .lunch
         case .dayDetails: app.router.sheet = .dayDetails
         case .diaryRefused: app.router.mealToShow = .dinner

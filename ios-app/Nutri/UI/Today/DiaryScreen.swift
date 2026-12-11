@@ -20,6 +20,8 @@ struct DiaryScreen: View {
                 .toolbar { buttons }
         }
         .task(id: app.date) { await loadPrevious() }
+        // The arrows keep the focus of VoiceOver where it is, and the title of the bar is not read again.
+        .onChange(of: app.date) { _, date in AccessibilityNotification.Announcement(DayText.spoken(date, today: app.today)).post() }
         .sheet(item: $movingToDay) { entry in
             DayPicker(title: "To another day", date: entry.date) { date in Task { await app.update(entry, EntryChange(date: date)) } }
         }
@@ -30,7 +32,7 @@ struct DiaryScreen: View {
     @ViewBuilder
     private var content: some View {
         if let state = app.day, state.loadedAt != nil || !state.day.entries.isEmpty || !state.rejected.isEmpty {
-            DayList(state: state, previous: previous, actions: actions)
+            DayList(state: state, previous: previous, actions: actions, turns: turns)
         } else if let failure = app.dayFailure {
             LoadFailure("This day is not loaded", reason: failure) { Task { await app.refresh() } }
         } else {
@@ -38,12 +40,30 @@ struct DiaryScreen: View {
         }
     }
 
+    /// The arrows next to the calendar, as on the site. Another day shows the way back to today at the other end of the bar: the large title
+    /// of the system cannot be pressed.
     @ToolbarContentBuilder
     private var buttons: some ToolbarContent {
+        // With an id: `if` takes only items that have one.
+        if !app.isToday {
+            ToolbarItem(id: "today", placement: .topBarLeading) {
+                Button("Today") { Task { await app.showToday() } }
+                    .accessibilityIdentifier("today")
+            }
+        }
         ToolbarItemGroup(placement: .topBarTrailing) {
+            Button("Previous day", systemImage: "chevron.backward", action: turns.back)
+                .accessibilityIdentifier("day-before")
+            Button("Next day", systemImage: "chevron.forward") { turns.forward?() }
+                .disabled(turns.forward == nil)
+                .accessibilityIdentifier("day-after")
             Button("Choose a day", systemImage: "calendar") { app.router.sheet = .calendar }
             Button("Profile", systemImage: "person.crop.circle") { app.openProfile() }
         }
+    }
+    /// The arrows and the side swipe on the card of the day.
+    private var turns: DayTurns {
+        DayTurns(back: { Task { await app.turnDay(by: -1) } }, forward: app.nextDate == nil ? nil : { Task { await app.turnDay(by: 1) } })
     }
 
     private var actions: JournalActions {
@@ -71,6 +91,7 @@ private struct DayList: View {
     let state: DayState
     let previous: DayState?
     let actions: JournalActions
+    let turns: DayTurns
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -118,7 +139,7 @@ private struct DayList: View {
     }
 
     private var head: some View {
-        DayHead(state: state) { app.router.sheet = .dayDetails }
+        DayHead(state: state, turns: turns) { app.router.sheet = .dayDetails }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             .journalRow(top: Space.s2, bottom: Space.s4)
     }

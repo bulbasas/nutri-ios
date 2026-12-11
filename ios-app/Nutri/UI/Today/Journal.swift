@@ -180,6 +180,10 @@ enum DayText {
         let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         return format(date, date.year == today.year ? style : style.year())
     }
+    /// What VoiceOver says when another day opens: "Yesterday, Wednesday, 9 December"; a farther day only by its date.
+    static func spoken(_ date: DiaryDate, today: DiaryDate) -> String {
+        abs(date.days(since: today)) <= 1 ? title(date, today: today) + ", " + long(date, today: today) : long(date, today: today)
+    }
     private static func format(_ date: DiaryDate, _ style: Date.FormatStyle) -> String {
         var style = style.locale(AppLanguage.app.locale)
         let zone = TimeZone(secondsFromGMT: 0) ?? .current
