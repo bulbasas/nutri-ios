@@ -1,0 +1,35 @@
+[
+  { "id": "01-today", "screen": "diary", "theme": "light", "text": {
+    "en": { "title": "What is left today", "sub": "Calories on a dial, protein, fat and carbs below it" },
+    "ru": { "title": "Сколько осталось сегодня", "sub": "Калории на циферблате, под ним белки, жиры и углеводы" },
+    "lt": { "title": "Kiek liko šiandien", "sub": "Kalorijos ciferblate, po juo baltymai, riebalai ir angliavandeniai" } } },
+  { "id": "02-ai", "screen": "diary-lunch", "theme": "light", "text": {
+    "en": { "title": "Your own AI can log it too", "sub": "You approve the access. Its entries are always marked" },
+    "ru": { "title": "Записать может и ваш ИИ", "sub": "Доступ даёте вы, его записи всегда помечены" },
+    "lt": { "title": "Įrašyti gali ir jūsų DI", "sub": "Prieigą suteikiate jūs, jo įrašai visada pažymėti" } } },
+  { "id": "03-unknown", "screen": "day-details", "theme": "light", "text": {
+    "en": { "title": "Unknown is not zero", "sub": "A dash, “at least” or an estimate. No invented numbers" },
+    "ru": { "title": "Неизвестно — это не ноль", "sub": "Прочерк, «не меньше» или оценка, а не выдуманная цифра" },
+    "lt": { "title": "Nežinoma nėra nulis", "sub": "Brūkšnys, „ne mažiau“ arba įvertis, o ne išgalvotas skaičius" } } },
+  { "id": "04-scan", "screen": "scan-product", "theme": "light", "text": {
+    "en": { "title": "Scan, check, log", "sub": "The barcode is read right on the phone" },
+    "ru": { "title": "Навели, сверили, записали", "sub": "Штрихкод читается прямо на телефоне" },
+    "lt": { "title": "Nuskaitote, patikrinate, įrašote", "sub": "Brūkšninis kodas nuskaitomas pačiame telefone" } } },
+  { "id": "05-vitamins", "screen": "nutrients", "theme": "light", "text": {
+    "en": { "title": "Vitamins and minerals too", "sub": "27 added up, and you see how much is really known" },
+    "ru": { "title": "Витамины и минералы тоже", "sub": "Посчитаны 27, и видно, какая часть известна" },
+    "lt": { "title": "Ir vitaminai, ir mineralai", "sub": "Suskaičiuoti 27, ir matyti, kuri dalis žinoma" } } },
+  { "id": "06-plans", "screen": "diary-plans", "theme": "light", "text": {
+    "en": { "title": "Targets you choose yourself", "sub": "A plan, or your own grams of protein, fat and carbs" },
+    "ru": { "title": "Цели выбираете вы", "sub": "Готовый план или свои граммы белков, жиров и углеводов" },
+    "lt": { "title": "Tikslus renkatės jūs", "sub": "Planas arba savi baltymų, riebalų ir angliavandenių gramai" } } },
+  { "id": "07-progress", "screen": "progress", "theme": "light", "text": {
+    "en": { "title": "Your week, day by day", "sub": "Calories, weight, and how many days met the target" },
+    "ru": { "title": "Неделя по дням", "sub": "Калории, вес и сколько дней попало в цель" },
+    "lt": { "title": "Savaitė diena po dienos", "sub": "Kalorijos, svoris ir kiek dienų atitiko tikslą" } } },
+  { "id": "08-dark", "screen": "diary-offline", "theme": "dark", "ui": { "en-GB": "lt" }, "text": {
+    "en": { "title": "In the dark and offline", "sub": "Entries wait on the phone and go out later" },
+    "en-GB": { "title": "Lietuviškai, по-русски,\nin English", "sub": "The whole app, the widgets and the privacy policy" },
+    "ru": { "title": "В темноте и без сети", "sub": "Записи подождут на телефоне и уйдут позже" },
+    "lt": { "title": "Tamsoje ir be ryšio", "sub": "Įrašai palauks telefone ir bus išsiųsti vėliau" } } }
+]
