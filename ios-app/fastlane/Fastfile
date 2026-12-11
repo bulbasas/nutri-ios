@@ -64,10 +64,12 @@ platform :ios do
     CHECK
     notes = ENV["WHAT_TO_TEST"].to_s.strip
     notes = [notes, "Test build: Google sign-in without Apple. Not for the App Store."].reject(&:empty?).join("\n\n") unless for_store
-    # Waits until Apple has processed the build: after that the internal testers get it by themselves.
+    # Waits until Apple has processed the build: after that the internal testers get it by themselves. A build Apple refuses never shows up:
+    # the reason comes by email to the account holder (ITMS-…), so the wait has an end.
     upload_to_testflight(
       api_key: key, app_identifier: APP, ipa: "build/testflight/Nutri.ipa",
       changelog: notes.empty? ? nil : notes, distribute_external: false,
+      wait_processing_timeout_duration: 1800,
     )
   end
 end

@@ -8,7 +8,7 @@ actor DemoServer: HTTPTransport {
     private let data: DemoData
     private let minIOSVersion: String?
     private var me: Me
-    private var goals: Goals
+    private var goals: Goals?
     private var entries: [DiaryEntry]
     private var deleted: [String: DiaryEntry] = [:]
     private var foods: [Food]
@@ -20,21 +20,30 @@ actor DemoServer: HTTPTransport {
     private let isNewDay: Bool
     private let vitamins: DemoNutrients
 
-    init(_ data: DemoData, needsConsent: Bool = false, isNewDay: Bool = false, hasMacroGoals: Bool = true, minIOSVersion: String? = nil) {
+    /// - Parameter isNewAccount: nothing is known about the person yet: no targets, no weight, an empty profile, nothing logged.
+    init(_ data: DemoData, needsConsent: Bool = false, isNewDay: Bool = false, isNewAccount: Bool = false, hasMacroGoals: Bool = true,
+         minIOSVersion: String? = nil) {
         self.data = data
         self.minIOSVersion = minIOSVersion
         vitamins = DemoNutrients(data.language)
-        self.isNewDay = isNewDay
+        self.isNewDay = isNewDay || isNewAccount
         var me = data.me
         me.consentRequired = needsConsent
         if !needsConsent { Self.consent(&me, data.now.addingTimeInterval(-90 * 86_400)) }
+        if isNewAccount {
+            me.user.sex = nil
+            me.user.birthYear = nil
+            me.user.heightCm = nil
+            me.user.activity = nil
+            me.user.goalWeightKg = nil
+        }
         self.me = me
-        goals = hasMacroGoals ? data.goals : Goals(kcal: data.goals.kcal, fiber: data.goals.fiber)
-        entries = isNewDay ? data.entries.filter { $0.date != data.today } : data.entries
+        goals = isNewAccount ? nil : hasMacroGoals ? data.goals : Goals(kcal: data.goals.kcal, fiber: data.goals.fiber)
+        entries = isNewAccount ? [] : isNewDay ? data.entries.filter { $0.date != data.today } : data.entries
         foods = data.foods
         recipes = data.recipes
-        weights = data.weights
-        connections = isNewDay ? [] : [data.connection]
+        weights = isNewAccount ? [] : data.weights
+        connections = isNewDay || isNewAccount ? [] : [data.connection]
     }
 
     func setOffline(_ offline: Bool) { isOffline = offline }
@@ -132,9 +141,11 @@ actor DemoServer: HTTPTransport {
         guard let kg = number(body["weight_kg"]), let height = number(body["height_cm"]), let born = number(body["birth_year"]) else { return nil }
         let rate = number(body["rate_pct"]) ?? 0, age = Double(data.today.year) - born
         let bmr = 10 * kg + 6.25 * height - 5 * age + (body["sex"] as? String == "m" ? 5 : -161), tdee = bmr * (number(body["activity"]) ?? 1.4)
-        let kcal = max(1200, ((tdee + rate / 100 * kg * 1100) / 10).rounded() * 10), protein = (kg * 1.6).rounded(), fat = (kcal * 0.3 / 9).rounded()
+        let raw = ((tdee + rate / 100 * kg * 1100) / 10).rounded() * 10
+        let kcal = max(1200, raw), protein = (kg * 1.6).rounded(), fat = (kcal * 0.3 / 9).rounded()
         let goals = Goals(kcal: kcal, protein: protein, fat: fat, carbs: max(0, ((kcal - protein * 4 - fat * 9) / 4).rounded()), fiber: 30)
-        return try json(object: ["bmr": bmr.rounded(), "tdee": tdee.rounded(), "goals": try object(goals), "warnings": [String]()])
+        let warnings = raw < 1200 ? ["The calculated target was below 1200 kcal and was raised to 1200."] : []
+        return try json(object: ["bmr": bmr.rounded(), "tdee": tdee.rounded(), "goals": try object(goals), "warnings": warnings])
     }
     private func setGoals(_ body: [String: Any]) throws -> Data {
         goals = Goals(kcal: number(body["kcal"]), protein: number(body["protein_g"]), fat: number(body["fat_g"]), carbs: number(body["carbs_g"]),
@@ -340,13 +351,15 @@ actor DemoServer: HTTPTransport {
             row["incomplete"] = d.incomplete.map(\.rawValue)
             return row
         }
+        var target: Any = NSNull()
+        if let goals { target = try object(goals) }
         func average(_ n: Nutrient) -> Double? {
             let known = days.filter { !$0.isIncomplete(n) }.compactMap { $0.totals[n] }
             return known.isEmpty ? nil : NutritionMath.round(known.reduce(0, +) / Double(known.count), digits: 1)
         }
         let averages = Nutrients(kcal: average(.kcal), protein: average(.protein), fat: average(.fat), carbs: average(.carbs))
         let report: [String: Any] = ["from": t.adding(days: 1 - count).description, "to": t.description, "today": t.description, "days": rows,
-                                     "logged_days": days.count, "average": try object(averages), "goals": try object(goals),
+                                     "logged_days": days.count, "average": try object(averages), "goals": target,
                                      "nutrients": try object(vitamins.average(days.map(vitamins.complete))), "norms": try object(vitamins.norms)]
         return try JSONSerialization.data(withJSONObject: report)
     }

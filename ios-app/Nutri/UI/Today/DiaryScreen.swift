@@ -83,6 +83,7 @@ private struct DayList: View {
             List {
                 longDate
                 head
+                begin
                 plans
                 notes(scroll)
                 queue
@@ -94,6 +95,8 @@ private struct DayList: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 0)
+            // The fields of "Your daily target" have a number pad without a return key.
+            .scrollDismissesKeyboard(.interactively)
             .animation(Motion.of(Motion.row, reduce: reduceMotion), value: journal.rowIDs)
             .refreshable { await app.refresh() }
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > headHeight } action: { _, isAway in
@@ -119,6 +122,15 @@ private struct DayList: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             .journalRow(top: Space.s2, bottom: Space.s4)
     }
+    /// A new person: five questions, the number, then the plans just below. As on the site (Begin.tsx).
+    @ViewBuilder
+    private var begin: some View {
+        if app.offersBegin {
+            BeginCard()
+                .journalRow(bottom: Space.s4)
+                .id("begin")
+        }
+    }
     /// Only today: a target does not change the days before.
     @ViewBuilder
     private var plans: some View {
@@ -130,7 +142,7 @@ private struct DayList: View {
     }
     @ViewBuilder
     private func notes(_ scroll: ScrollViewProxy) -> some View {
-        let notes = DayNote.all(state, failure: app.dayFailure, timeZone: app.clock.timeZone)
+        let notes = DayNote.all(state, failure: app.dayFailure, timeZone: app.clock.timeZone, offersBegin: app.offersBegin)
         if !notes.isEmpty {
             DayNotes(notes: notes, openAI: { show($0, scroll) }, setTarget: { app.openProfile(.targets) })
                 .journalRow(bottom: Space.s3)

@@ -85,8 +85,8 @@ struct ProfileGoalsScreen: View {
     }
 }
 
-/// Always next to the calculation: what it is and what it is not.
-private struct FormulaNote: View {
+/// Always next to the calculation, here and on the card of the first day: what it is and what it is not.
+struct FormulaNote: View {
     var body: some View {
         Text("Calculated with the Mifflin–St Jeor equation (1990), adjusted for activity and pace. This is a guide, not a prescription: check with a doctor before you change your diet.")
     }
@@ -183,7 +183,7 @@ private struct ProfileCalculatorScreen: View {
             Text("Estimate")
         } footer: {
             VStack(alignment: .leading, spacing: Space.s1) {
-                if answer.goals.kcal == 1200 { Text("nutri does not suggest less than 1200 kcal a day, so the estimate was raised to it.") }
+                if answer.isRaisedToTheFloor { Text("nutri does not suggest less than 1200 kcal a day, so the estimate was raised to it.") }
                 Text("Nothing is saved yet: you can change the numbers before you save them.")
             }
         }

@@ -4,8 +4,9 @@ import Foundation
 /// "What is left today": the answer comes from the last snapshot, without the network and without opening the app.
 struct LeftToday: AppIntent {
     static let title: LocalizedStringResource = "What is left today"
+    // App Store Connect refuses an intent description that names the device (ITMS-90626).
     static let description: IntentDescription? = IntentDescription(
-        "Says how many calories are left today, or that it is not known. Takes the last data on this iPhone.")
+        "Says how many calories are left today, or that it is not known. Takes the last data nutri has saved.")
     /// What a person has eaten is not for whoever picks up a locked phone.
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 

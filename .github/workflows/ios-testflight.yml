@@ -33,7 +33,7 @@ jobs:
     if: ${{ !github.event.repository.fork }}
     runs-on: macos-26
     environment: testflight
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: read
     defaults:

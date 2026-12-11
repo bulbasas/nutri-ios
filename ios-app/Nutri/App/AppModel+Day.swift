@@ -35,6 +35,35 @@ extension AppModel {
         }
     }
 
+    // MARK: The first target
+
+    /// "Your daily target" on the page of today (BeginCard.swift): while there is no target, until the person closes it. Only for a day the
+    /// server has answered for: a copy it has never seen has no target either.
+    var offersBegin: Bool {
+        guard isToday, let day, day.loadedAt != nil, !settings.isBeginClosed else { return false }
+        return (day.day.goals?.kcal ?? 0) <= 0
+    }
+    /// "Set a target" under the dial stays.
+    func closeBegin() { settings.isBeginClosed = true }
+
+    /// The number of the card. The calculation goes first, so what it refuses is not saved; then the data go to the profile and a new weight
+    /// to today, as on the site. nil while a field is missing or wrong. Throws what the server or the network says: the card shows it in place.
+    func calculateTarget(_ draft: BeginDraft) async throws -> GoalSuggestion? {
+        guard let calculation = draft.calculation(thisYear: today.year) else { return nil }
+        let suggestion = try await session.api.calculateGoals(calculation)
+        if let user = me?.user, let change = draft.person.change(from: user) { _ = try await session.updateProfile(change) }
+        if let kg = draft.weightToLog { await logWeight(kg) }
+        return suggestion
+    }
+    /// Only the calories: how to share them is the next question, on the same page (`PlanOffer`). Needs the network.
+    func takeTarget(kcal: Double) async throws {
+        guard let store else { return }
+        _ = try await store.setGoals(Goals(kcal: kcal))
+        await readDay()
+        play(.saved)
+        notice = UndoNotice(String(localized: "Saved"))
+    }
+
     /// Sends the photo and puts it on the entry at once. `jpeg` comes from `CameraCaptureView` or `preparedPhoto()`.
     @discardableResult
     func setPhoto(_ jpeg: Data, of entry: DiaryEntry) async -> Bool {

@@ -18,6 +18,8 @@ enum DemoState: Hashable {
     case emptyDay
     /// Calories have a target, protein, fat and carbs have none.
     case noMacros
+    /// Just after the consent: no target, nothing in the profile, no weight, nothing logged. The morning.
+    case newAccount
     case offline
     /// The server has refused an entry.
     case refused
@@ -34,6 +36,8 @@ enum DemoScreen: String, CaseIterable {
     case diaryLunch = "diary-lunch"
     /// The offer of the four plans.
     case diaryPlans = "diary-plans"
+    /// A new account: the card "Your daily target".
+    case diaryBegin = "diary-begin"
     case dayDetails = "day-details"
     /// No network, one entry waits for it.
     case diaryOffline = "diary-offline"
@@ -70,6 +74,7 @@ enum DemoScreen: String, CaseIterable {
         case .signIn: .newcomer
         case .diaryEmpty: .emptyDay
         case .diaryPlans: .noMacros
+        case .diaryBegin: .newAccount
         case .diaryRefused, .rejected: .refused
         case .consent: .consent
         case .update: .oldVersion
@@ -98,9 +103,11 @@ struct Demo {
     init(_ state: DemoState = .usual, now: Date? = nil, clock: (@Sendable () -> Date)? = nil, phoneZone: (@Sendable () -> TimeZone)? = nil,
          settings: AppSettings? = nil, configure: (inout PlatformServices) -> Void = { _ in }) {
         self.state = state
-        let moment = now ?? clock?() ?? (state == .emptyDay ? Self.morning : Self.evening), zone = TimeZone(identifier: "Europe/Vilnius") ?? .current
+        let isMorning = state == .emptyDay || state == .newAccount
+        let moment = now ?? clock?() ?? (isMorning ? Self.morning : Self.evening), zone = TimeZone(identifier: "Europe/Vilnius") ?? .current
         server = DemoServer(DemoData(language: .app, today: DiaryDate(moment, in: zone)), needsConsent: state == .consent || state == .newcomer,
-                            isNewDay: state == .emptyDay, hasMacroGoals: state != .noMacros, minIOSVersion: state == .oldVersion ? "99.0" : nil)
+                            isNewDay: state == .emptyDay, isNewAccount: state == .newAccount, hasMacroGoals: state != .noMacros,
+                            minIOSVersion: state == .oldVersion ? "99.0" : nil)
         let tokens = MemoryTokenStore(state == .signedOut || state == .newcomer ? nil : "demo")
         var platform = PlatformServices.preview
         platform.tokens = tokens
@@ -126,7 +133,7 @@ struct Demo {
         if state == .offline { await goOffline() }
         if state == .refused { await beRefused() }
         switch screen {
-        case .diary, .diaryEmpty, .diaryPlans, .diaryOffline, .signIn, .consent, .update, .widgets: break
+        case .diary, .diaryEmpty, .diaryPlans, .diaryBegin, .diaryOffline, .signIn, .consent, .update, .widgets: break
         case .diaryLunch: app.router.mealToShow = .lunch
         case .dayDetails: app.router.sheet = .dayDetails
         case .diaryRefused: app.router.mealToShow = .dinner
@@ -222,7 +229,7 @@ private struct DemoHost<Content: View>: View {
 import SwiftUI
 
 // Xcode compiles `#Preview` in the release build too, so the names of the previews have to exist there.
-enum DemoState: Hashable { case usual, emptyDay, noMacros, offline, refused, signedOut, newcomer, consent, oldVersion }
+enum DemoState: Hashable { case usual, emptyDay, noMacros, newAccount, offline, refused, signedOut, newcomer, consent, oldVersion }
 extension View {
     func demo(_ state: DemoState = .usual) -> some View { self }
 }

@@ -87,6 +87,59 @@ final class ProfileFormTests: XCTestCase {
         XCTAssertFalse(ActivityLevel.choices(current: nil).contains(.sedentary))
         XCTAssertTrue(ActivityLevel.choices(current: 1.2).contains(.sedentary))
     }
+
+    /// The card of the first day: every field is needed, and what is wrong is named.
+    func testTheFirstTargetSaysWhatIsWrong() throws {
+        var draft = BeginDraft(nil, weight: nil)
+        XCTAssertEqual(draft.person.activity, ActivityLevel.light.rawValue, "light, as in the profile")
+        for field in BeginDraft.Field.allCases {
+            XCTAssertEqual(draft.problem(field, thisYear: 2026), .missing, "\(field)")
+            XCTAssertNotNil(draft.message(field, thisYear: 2026))
+        }
+        XCTAssertNil(draft.calculation(thisYear: 2026))
+        draft.person.sex = .female
+        XCTAssertNil(draft.problem(.sex, thisYear: 2026))
+
+        draft.person.height = "1,75"
+        XCTAssertEqual(draft.problem(.height, thisYear: 2026), .metres)
+        draft.person.height = "1.75"
+        XCTAssertEqual(draft.problem(.height, thisYear: 2026), .metres)
+        draft.person.height = "17"
+        XCTAssertEqual(draft.problem(.height, thisYear: 2026), .outOfRange)
+        draft.person.height = "abc"
+        XCTAssertEqual(draft.problem(.height, thisYear: 2026), .notANumber)
+        draft.person.height = "175,5"
+        XCTAssertNil(draft.problem(.height, thisYear: 2026))
+
+        let years: [String: BeginDraft.Problem?] = ["2027": .futureYear, "2009": .underAge, "2008": nil, "85": .notAYear, "1985,5": .notAYear,
+                                                     "1899": .notAYear, "year": .notAYear, "1985": nil]
+        for (year, problem) in years {
+            draft.person.birthYear = year
+            XCTAssertEqual(draft.problem(.birthYear, thisYear: 2026), problem, year)
+        }
+        draft.person.birthYear = "2027"
+        let future = draft.message(.birthYear, thisYear: 2026)
+        draft.person.birthYear = "2010"
+        XCTAssertNotEqual(draft.message(.birthYear, thisYear: 2026), future, "a child and a year to come are told apart")
+        draft.person.birthYear = "1985"
+
+        draft.weight = "650"
+        XCTAssertEqual(draft.problem(.weight, thisYear: 2026), .outOfRange)
+        XCTAssertNil(draft.calculation(thisYear: 2026))
+        draft.weight = "65,5"
+        let calculation = try XCTUnwrap(draft.calculation(thisYear: 2026))
+        XCTAssertEqual(calculation.weightKg, 65.5)
+        XCTAssertEqual(calculation.heightCm, 175.5)
+        XCTAssertEqual(calculation.weeklyRatePercent, 0, "keeping the weight")
+        XCTAssertEqual(draft.weightToLog, 65.5)
+    }
+    /// The same data give the profile and the card the same calculation, so the same number.
+    func testTheCardCalculatesAsTheProfile() throws {
+        let user = DemoData(language: .en, today: DiaryDate("2026-12-10")!).me.user
+        let card = BeginDraft(user, weight: 66)
+        XCTAssertNil(card.weightToLog, "the diary has this weight already")
+        XCTAssertEqual(card.calculation(thisYear: 2026), PersonDraft(user).calculation(weight: 66, pace: .keep))
+    }
 }
 
 /// The forms against the account of the demo.

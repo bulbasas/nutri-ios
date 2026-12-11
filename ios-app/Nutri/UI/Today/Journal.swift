@@ -114,11 +114,12 @@ enum DayNote: Hashable {
         var firstMeal: Meal
     }
 
-    static func all(_ state: DayState, failure: String?, timeZone: TimeZone = .current) -> [DayNote] {
+    /// - Parameter offersBegin: the card "Your daily target" is on the page; "Set a target" comes back when it is closed.
+    static func all(_ state: DayState, failure: String?, timeZone: TimeZone = .current, offersBegin: Bool = false) -> [DayNote] {
         let day = state.day
         var notes: [DayNote] = []
         if let failure, state.loadedAt != nil { notes.append(.savedCopy(reason: failure)) }
-        if (day.goals?.kcal ?? 0) <= 0 { notes.append(.noTarget) }
+        if (day.goals?.kcal ?? 0) <= 0, !offersBegin { notes.append(.noTarget) }
         if let share = aiShare(day.entries, timeZone) { notes.append(.ai(share)) }
         let noCalories = day.entries.filter { $0.nutrients.kcal == nil }.count
         let noMacros = day.entries.filter { entry in [Nutrient.protein, .fat, .carbs].contains { entry.nutrients[$0] == nil } }.count

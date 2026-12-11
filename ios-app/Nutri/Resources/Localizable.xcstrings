@@ -4771,6 +4771,23 @@
         }
       }
     },
+    "From these nutri works out roughly how many calories you use in a day. You can close this card and just log food.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По этим данным nutri посчитает, сколько калорий примерно уходит за день. Карточку можно закрыть и просто записывать еду."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagal šiuos duomenis nutri apskaičiuos, kiek maždaug kalorijų sunaudojate per dieną. Kortelę galite uždaryti ir tiesiog įrašinėti maistą."
+          }
+        }
+      }
+    },
     "Full composition from tables": {
       "extractionState": "manual",
       "localizations": {
@@ -5162,6 +5179,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aiškiai sutinku, kad būtų tvarkomi mano sveikatos duomenys — mitybos dienoraštis, svoris, tikslai ir maisto nuotraukos — dienoraščiui vesti ir suvestinėms skaičiuoti. Sutikimą galiu atšaukti nustatymuose."
+          }
+        }
+      }
+    },
+    "In centimetres, for example 175": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сантиметрах, например 175"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetrais, pavyzdžiui, 175"
           }
         }
       }
@@ -6118,6 +6152,23 @@
         }
       }
     },
+    "Needed for the calculation": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужно для расчёта"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reikia skaičiavimui"
+          }
+        }
+      }
+    },
     "New day": {
       "extractionState": "manual",
       "localizations": {
@@ -6883,6 +6934,23 @@
         }
       }
     },
+    "Opens the targets in the profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает цели в профиле"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atidaro tikslus profilyje"
+          }
+        }
+      }
+    },
     "Other devices will be signed out.": {
       "extractionState": "manual",
       "localizations": {
@@ -6947,6 +7015,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Savas produktas"
+          }
+        }
+      }
+    },
+    "Own numbers or another pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свои числа или другой темп"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savi skaičiai arba kitas tempas"
           }
         }
       }
@@ -7901,19 +7986,19 @@
         }
       }
     },
-    "Says how many calories are left today, or that it is not known. Takes the last data on this iPhone.": {
+    "Says how many calories are left today, or that it is not known. Takes the last data nutri has saved.": {
       "extractionState": "manual",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорит, сколько калорий осталось сегодня или что это неизвестно. Берёт последние данные на этом iPhone."
+            "value": "Говорит, сколько калорий осталось сегодня или что это неизвестно. Берёт последние данные, сохранённые в nutri."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pasako, kiek kalorijų liko šiandien, arba kad tai nežinoma. Ima paskutinius šiame „iPhone“ esančius duomenis."
+            "value": "Pasako, kiek kalorijų liko šiandien, arba kad tai nežinoma. Ima paskutinius nutri išsaugotus duomenis."
           }
         }
       }
@@ -8067,6 +8152,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nustatyti tikslinį svorį"
+          }
+        }
+      }
+    },
+    "Set as target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставить целью"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nustatyti kaip tikslą"
           }
         }
       }
@@ -9482,6 +9584,23 @@
         }
       }
     },
+    "The target can be set later in the profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель можно будет задать позже в профиле"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikslą galėsite nustatyti vėliau profilyje"
+          }
+        }
+      }
+    },
     "The target is %@ kcal. Pick a plan, and the targets for protein, fat and carbs appear here. You can change them in the profile.": {
       "extractionState": "manual",
       "localizations": {
@@ -9754,6 +9873,23 @@
         }
       }
     },
+    "These are saved in your profile, and the weight in the diary of today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эти данные сохранятся в профиле, а вес — в дневнике за сегодня."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šie duomenys bus išsaugoti profilyje, o svoris – šiandienos dienoraštyje."
+          }
+        }
+      }
+    },
     "These are the foods this iPhone knows. The shared database is available with a connection.": {
       "extractionState": "manual",
       "localizations": {
@@ -9975,6 +10111,23 @@
         }
       }
     },
+    "This is roughly what you use in a day. The target is for keeping your weight.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примерно столько вы тратите за день. Это цель, чтобы держать вес."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maždaug tiek sunaudojate per dieną. Tai tikslas svoriui išlaikyti."
+          }
+        }
+      }
+    },
     "This is self-tracking, not medical advice.": {
       "extractionState": "manual",
       "localizations": {
@@ -10090,6 +10243,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ši versija nebepalaikoma"
+          }
+        }
+      }
+    },
+    "This year has not come yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот год ещё не наступил"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šie metai dar neatėjo"
           }
         }
       }
@@ -11097,6 +11267,23 @@
         }
       }
     },
+    "Write the year in full, for example 1985": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Напишите год полностью, например 1985"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įrašykite visus metus, pavyzdžiui, 1985"
+          }
+        }
+      }
+    },
     "Write to Health": {
       "extractionState": "manual",
       "localizations": {
@@ -11246,6 +11433,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienoraštį gali pildyti ir jūsų DI"
+          }
+        }
+      }
+    },
+    "Your daily target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша цель на день"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų dienos tikslas"
           }
         }
       }
@@ -12120,6 +12324,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "„nutri“ neturi prieigos prie kameros. Ją galite leisti Nustatymuose."
+          }
+        }
+      }
+    },
+    "nutri is for people of 18 or older": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri — для тех, кому 18 лет или больше"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nutri skirta tiems, kuriems yra 18 metų arba daugiau"
           }
         }
       }

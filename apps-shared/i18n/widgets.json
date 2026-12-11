@@ -32,9 +32,9 @@
   "Open nutri to see your day.": {"ru": "Откройте nutri, чтобы увидеть свой день.", "lt": "Atidarykite „nutri“, kad pamatytumėte savo dieną."},
   "Data as of %@.": {"ru": "Данные на %@.", "lt": "Duomenys %@."},
 
-  "Says how many calories are left today, or that it is not known. Takes the last data on this iPhone.": {
-    "ru": "Говорит, сколько калорий осталось сегодня или что это неизвестно. Берёт последние данные на этом iPhone.",
-    "lt": "Pasako, kiek kalorijų liko šiandien, arba kad tai nežinoma. Ima paskutinius šiame „iPhone“ esančius duomenis."
+  "Says how many calories are left today, or that it is not known. Takes the last data nutri has saved.": {
+    "ru": "Говорит, сколько калорий осталось сегодня или что это неизвестно. Берёт последние данные, сохранённые в nutri.",
+    "lt": "Pasako, kiek kalorijų liko šiandien, arba kad tai nežinoma. Ima paskutinius nutri išsaugotus duomenis."
   },
   "Opens the diary, the food search or the barcode scanner.": {
     "ru": "Открывает дневник, поиск еды или сканер штрихкодов.",

@@ -107,6 +107,89 @@ struct PersonDraft: Hashable, Sendable {
     }
 }
 
+/// "Your daily target" on the page of today (BeginCard.swift) while it is filled in: the same `PersonDraft` and the same calculation as in the
+/// profile, with today's weight. Here every field is needed, and the year is that of an adult.
+struct BeginDraft: Hashable, Sendable {
+    enum Field: Hashable, CaseIterable, Sendable { case sex, birthYear, height, weight }
+    /// Why a field cannot be used.
+    enum Problem: Hashable, Sendable {
+        case missing, notANumber, outOfRange, futureYear, underAge, notAYear
+        /// "1,75": a height in metres.
+        case metres
+    }
+
+    static let weights: ClosedRange<Double> = 30...300
+    /// The service is for adults, as the consent says.
+    static let adultAge = 18
+
+    var person: PersonDraft
+    var weight: String
+    /// Only keeping the weight for now: the profile has the other paces. A choice here would set this.
+    var pace = GoalPace.keep
+    /// The weight the diary has already. Another one typed here is logged for today, as on the site.
+    let knownWeight: Double?
+
+    init(_ user: UserProfile?, weight: Double?) {
+        person = PersonDraft(user)
+        if person.activity == nil { person.activity = ActivityLevel.light.rawValue }
+        knownWeight = weight
+        self.weight = ProfileInput.text(weight, digits: 1)
+    }
+
+    var weightInput: ProfileInput { ProfileInput(weight, in: Self.weights) }
+
+    func problem(_ field: Field, thisYear: Int) -> Problem? {
+        switch field {
+        case .sex: person.sex == nil ? .missing : nil
+        case .birthYear: Self.yearProblem(person.birthYear, thisYear: thisYear)
+        case .height:
+            if let value = NumberText.parse(person.height), value > 0, value < 3 { .metres } else { Self.numberProblem(person.height, in: PersonDraft.heights) }
+        case .weight: Self.numberProblem(weight, in: Self.weights)
+        }
+    }
+    /// What to write under the field; nil: it can be used.
+    func message(_ field: Field, thisYear: Int) -> String? {
+        guard let problem = problem(field, thisYear: thisYear) else { return nil }
+        let range = field == .height ? PersonDraft.heights : Self.weights
+        return switch problem {
+        case .missing: String(localized: "Needed for the calculation")
+        case .notANumber: String(localized: "Enter a number")
+        case .outOfRange: String(localized: "From \(NumberText.app(range.lowerBound)) to \(NumberText.app(range.upperBound))")
+        case .metres: String(localized: "In centimetres, for example 175")
+        case .futureYear: String(localized: "This year has not come yet")
+        case .underAge: String(localized: "nutri is for people of 18 or older")
+        case .notAYear: String(localized: "Write the year in full, for example 1985")
+        }
+    }
+    /// The same as the profile sends for the same data. nil while a field is missing or wrong.
+    func calculation(thisYear: Int) -> GoalCalculation? {
+        guard !Field.allCases.contains(where: { problem($0, thisYear: thisYear) != nil }) else { return nil }
+        return person.calculation(weight: weightInput.value, pace: pace)
+    }
+    /// The weight to log for today; nil when the diary has it already.
+    var weightToLog: Double? { weightInput.value.flatMap { $0 == knownWeight ? nil : $0 } }
+
+    private static func yearProblem(_ text: String, thisYear: Int) -> Problem? {
+        if text.trimmingCharacters(in: .whitespaces).isEmpty { return .missing }
+        guard let value = NumberText.parse(text), value == value.rounded(), PersonDraft.years.lowerBound <= value else { return .notAYear }
+        if Int(value) > thisYear { return .futureYear }
+        if Int(value) > thisYear - adultAge { return .underAge }
+        return PersonDraft.years.contains(value) ? nil : .notAYear
+    }
+    private static func numberProblem(_ text: String, in allowed: ClosedRange<Double>) -> Problem? {
+        switch ProfileInput(text, in: allowed) {
+        case .empty: .missing
+        case .wrong: NumberText.parse(text) == nil ? .notANumber : .outOfRange
+        case .good: nil
+        }
+    }
+}
+
+extension GoalSuggestion {
+    /// nutri does not suggest less than 1200 kcal a day: an estimate under it comes raised to it.
+    var isRaisedToTheFloor: Bool { (goals.kcal ?? 0) <= 1200 }
+}
+
 enum ActivityLevel: Double, CaseIterable, Identifiable, Sendable {
     /// 1.2 is under what FAO/WHO/UNU give for everyday life (from 1.40): it is offered only to those who have it already.
     case sedentary = 1.2, light = 1.4, moderate = 1.55, high = 1.7

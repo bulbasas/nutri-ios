@@ -8,7 +8,7 @@ import XCTest
 final class ScreenUITests: XCTestCase {
     /// The values of `DemoScreen`, but for "scan" (no camera in the simulator) and "diary-refused" (it is behind "rejected").
     private static let screens = [
-        "sign-in", "consent", "update", "diary", "diary-empty", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
+        "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
         "add", "scan-product", "recipes", "recipe", "progress", "profile",
     ]
     /// Those that open over another screen and take longer.
@@ -21,11 +21,11 @@ final class ScreenUITests: XCTestCase {
     @MainActor func testScreensInRussian() { shootAll(Self.screens) }
     @MainActor func testSheetsInRussian() { shootAll(Self.sheets + ["widgets"], settling: 2) }
     @MainActor func testMainScreensInTheDark() { shootAll(Self.main, look: "dark", ["-UITestDark"]) }
-    /// `accessibility3`.
+    /// `accessibility3`. The card of the first day has fields that must not be cut.
     @MainActor func testMainScreensWithLargeText() {
-        shootAll(Self.main, look: "large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+        shootAll(Self.main + ["diary-begin"], look: "large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
     }
-    @MainActor func testLongestWordsInLithuanian() { shootAll(["consent", "diary", "add", "profile"], "lt", locale: "lt_LT") }
+    @MainActor func testLongestWordsInLithuanian() { shootAll(["consent", "diary", "diary-begin", "add", "profile"], "lt", locale: "lt_LT") }
 
     @MainActor func testSignInConsentDiary() {
         continueAfterFailure = false

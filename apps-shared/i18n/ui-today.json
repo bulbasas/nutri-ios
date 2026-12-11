@@ -209,5 +209,18 @@
   "Fewer carbs": {"ru": "Меньше углеводов", "lt": "Mažiau angliavandenių"},
   "Keto": {"ru": "Кето", "lt": "Keto"},
   "This is self-tracking, not medical advice.": {"ru": "Это самонаблюдение, а не медицинская рекомендация.", "lt": "Tai savistaba, o ne medicininė rekomendacija."},
-  "Saved": {"ru": "Сохранено", "lt": "Išsaugota"}
+  "Saved": {"ru": "Сохранено", "lt": "Išsaugota"},
+  "Your daily target": {"ru": "Ваша цель на день", "lt": "Jūsų dienos tikslas"},
+  "From these nutri works out roughly how many calories you use in a day. You can close this card and just log food.": {"ru": "По этим данным nutri посчитает, сколько калорий примерно уходит за день. Карточку можно закрыть и просто записывать еду.", "lt": "Pagal šiuos duomenis nutri apskaičiuos, kiek maždaug kalorijų sunaudojate per dieną. Kortelę galite uždaryti ir tiesiog įrašinėti maistą."},
+  "The target can be set later in the profile": {"ru": "Цель можно будет задать позже в профиле", "lt": "Tikslą galėsite nustatyti vėliau profilyje"},
+  "These are saved in your profile, and the weight in the diary of today.": {"ru": "Эти данные сохранятся в профиле, а вес — в дневнике за сегодня.", "lt": "Šie duomenys bus išsaugoti profilyje, o svoris – šiandienos dienoraštyje."},
+  "This is roughly what you use in a day. The target is for keeping your weight.": {"ru": "Примерно столько вы тратите за день. Это цель, чтобы держать вес.", "lt": "Maždaug tiek sunaudojate per dieną. Tai tikslas svoriui išlaikyti."},
+  "Set as target": {"ru": "Поставить целью", "lt": "Nustatyti kaip tikslą"},
+  "Own numbers or another pace": {"ru": "Свои числа или другой темп", "lt": "Savi skaičiai arba kitas tempas"},
+  "Opens the targets in the profile": {"ru": "Открывает цели в профиле", "lt": "Atidaro tikslus profilyje"},
+  "Needed for the calculation": {"ru": "Нужно для расчёта", "lt": "Reikia skaičiavimui"},
+  "In centimetres, for example 175": {"ru": "В сантиметрах, например 175", "lt": "Centimetrais, pavyzdžiui, 175"},
+  "This year has not come yet": {"ru": "Этот год ещё не наступил", "lt": "Šie metai dar neatėjo"},
+  "nutri is for people of 18 or older": {"ru": "nutri — для тех, кому 18 лет или больше", "lt": "nutri skirta tiems, kuriems yra 18 metų arba daugiau"},
+  "Write the year in full, for example 1985": {"ru": "Напишите год полностью, например 1985", "lt": "Įrašykite visus metus, pavyzdžiui, 1985"}
 }

@@ -56,6 +56,92 @@ final class AppModelTests: XCTestCase {
         XCTAssertNotNil(app.notice)
     }
 
+    /// A new account gets to a number on the dial without the profile: five fields, "Calculate", "Set as target", then the plans.
+    func testTheFirstTargetWithoutTheProfile() async throws {
+        let app = await open(.newAccount).app
+        let empty = try XCTUnwrap(app.day)
+        XCTAssertNil(empty.day.goals?.kcal)
+        XCTAssertTrue(app.offersBegin)
+        XCTAssertFalse(DayNote.all(empty, failure: nil, offersBegin: true).contains(.noTarget), "the card asks instead")
+
+        var draft = BeginDraft(app.me?.user, weight: nil)
+        let nothing = try await app.calculateTarget(draft)
+        XCTAssertNil(nothing, "nothing is asked while fields are empty")
+        draft.person.sex = .female
+        draft.person.birthYear = "1990"
+        draft.person.height = "170"
+        draft.weight = "65"
+        let answer = try await app.calculateTarget(draft)
+        let suggestion = try XCTUnwrap(answer)
+        let kcal = try XCTUnwrap(suggestion.goals.kcal)
+        XCTAssertFalse(suggestion.isRaisedToTheFloor)
+
+        // The data are in the profile now, and the profile would ask for the same number.
+        await wait(for: "the profile has the data") { app.me?.user.heightCm == 170 }
+        let profile = try XCTUnwrap(PersonDraft(app.me?.user).calculation(weight: 65, pace: .keep))
+        XCTAssertEqual(profile, draft.calculation(thisYear: app.today.year))
+        let again = try await app.session.api.calculateGoals(profile)
+        XCTAssertEqual(again.goals.kcal, kcal)
+        // The weight is logged for today, as on the site.
+        await wait(for: "the weight is sent") { app.pendingCount == 0 }
+        let report = try await XCTUnwrap(app.store).refreshProgress()
+        XCTAssertEqual(report.weight.latest?.kg, 65)
+        XCTAssertEqual(report.weight.latest?.date, app.today)
+
+        try await app.takeTarget(kcal: kcal)
+        XCTAssertEqual(app.day?.day.goals?.kcal, kcal, "the number is on the dial")
+        XCTAssertEqual(app.day?.day.goals?.lacksMacros, true, "the plans come next")
+        XCTAssertFalse(app.offersBegin)
+        await app.take(.balanced)
+        XCTAssertNotNil(app.day?.day.goals?.protein)
+    }
+    func testTheFirstTargetIsRaisedTo1200() async throws {
+        let app = await open(.newAccount).app
+        var draft = BeginDraft(app.me?.user, weight: nil)
+        draft.person.sex = .female
+        draft.person.birthYear = "1940"
+        draft.person.height = "150"
+        draft.weight = "40"
+        let answer = try await app.calculateTarget(draft)
+        XCTAssertEqual(answer?.goals.kcal, 1200)
+        XCTAssertEqual(answer?.isRaisedToTheFloor, true)
+    }
+    /// Without a network nothing is saved: the calculation goes first.
+    func testTheFirstTargetWithoutANetwork() async throws {
+        let demo = await open(.newAccount), app = demo.app
+        var draft = BeginDraft(app.me?.user, weight: nil)
+        draft.person.sex = .male
+        draft.person.birthYear = "1985"
+        draft.person.height = "180"
+        draft.weight = "82"
+        await demo.server.setOffline(true)
+        do {
+            _ = try await app.calculateTarget(draft)
+            XCTFail("calculated without a network")
+        } catch {
+            XCTAssertEqual(ErrorText.optional(error), String(localized: "No connection"))
+        }
+        XCTAssertNil(app.me?.user.heightCm)
+        XCTAssertEqual(app.pendingCount, 0, "no weight waits")
+        XCTAssertTrue(app.offersBegin)
+    }
+    /// Closed, the card stays closed; "Set a target" stays under the dial. A sign-out forgets it.
+    func testTheClosedCardDoesNotComeBack() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "begin-" + UUID().uuidString))
+        let demo = Demo(.newAccount, settings: AppSettings(defaults))
+        await demo.start(.diary)
+        let app = demo.app
+        XCTAssertTrue(app.offersBegin)
+        app.closeBegin()
+        XCTAssertFalse(app.offersBegin)
+        XCTAssertTrue(DayNote.all(try XCTUnwrap(app.day), failure: nil, offersBegin: app.offersBegin).contains(.noTarget))
+        await app.refresh()
+        XCTAssertFalse(app.offersBegin)
+        XCTAssertTrue(AppSettings(defaults).isBeginClosed, "kept on the phone")
+        app.settings.reset()
+        XCTAssertFalse(AppSettings(defaults).isBeginClosed)
+    }
+
     /// The norms of vitamins come with the day and follow the sex and the age.
     func testTheDayIsAskedAgainAfterTheYearOfBirth() async throws {
         let demo = Demo(clock: { Date() })
@@ -257,6 +343,7 @@ final class AppModelTests: XCTestCase {
                 XCTAssertEqual(app.day?.day.entries.count, 0)
                 XCTAssertEqual(app.currentMeal, .breakfast)
             case .diaryPlans: XCTAssertEqual(app.day?.day.goals?.lacksMacros, true)
+            case .diaryBegin: XCTAssertTrue(app.offersBegin)
             case .diary, .diaryOffline, .signIn, .consent, .update, .widgets: XCTAssertNil(app.router.sheet)
             }
         }

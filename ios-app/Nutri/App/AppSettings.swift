@@ -12,6 +12,8 @@ final class AppSettings {
     var personID: String? { didSet { save(personID, "personID") } }
     /// The time zone of the iPhone for which the person has hidden the offer to move the diary to it. See `AppModel.offeredTimeZone`.
     var hiddenTimeZone: String? { didSet { save(hiddenTimeZone, "hiddenTimeZone") } }
+    /// The person has closed "Your daily target" on the page of today: it does not come back by itself. See `AppModel.offersBegin`.
+    var isBeginClosed: Bool { didSet { save(isBeginClosed, "isBeginClosed") } }
     /// Light, dark or as the iPhone has it. `RootView` applies it. Stays on sign-out: it is about the phone, not about the account.
     var appearance: Appearance { didSet { save(appearance, "appearance") } }
     /// Apple Health. Everything is off until the person turns it on. Screens read it; to change it call the methods of AppModel+Health.swift,
@@ -43,6 +45,7 @@ final class AppSettings {
         aiSeenAt = Self.load(store, "aiSeenAt")
         personID = Self.load(store, "personID")
         hiddenTimeZone = Self.load(store, "hiddenTimeZone")
+        isBeginClosed = Self.load(store, "isBeginClosed") ?? false
         appearance = Self.load(store, "appearance") ?? .system
     }
 
@@ -52,6 +55,7 @@ final class AppSettings {
         aiSeenAt = nil
         personID = nil
         hiddenTimeZone = nil
+        isBeginClosed = false
     }
 
     private func save<T: Encodable>(_ value: T, _ key: String) {
