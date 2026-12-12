@@ -77,6 +77,8 @@ public struct UserProfile: Codable, Hashable, Sendable, Identifiable {
     public var email: String
     /// "owner" or "user".
     public var role: String
+    /// The server names the foods of its catalogue in it: in the day, the recent foods, the search and the recipes. The iPhone app keeps it
+    /// equal to its own language with `ProfileChange(language:)`; the site shows itself in it.
     public var language: AppLanguage
     /// Decides which day is today and which meal is on.
     public var timeZoneID: String

@@ -203,7 +203,7 @@ struct PinnedDay: View {
     private var caption: LocalizedStringKey {
         switch headline.kind {
         case .left: "kcal left"
-        case .over: "kcal over target"
+        case .onTarget, .over: "kcal over target"
         case .eaten: "kcal eaten"
         }
     }

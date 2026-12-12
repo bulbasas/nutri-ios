@@ -2,7 +2,8 @@ import NutriKit
 import SwiftUI
 
 /// The day as a dial: the ruler (DayRulerLayout, the same rules) bent into an arc. Yellow is eaten, the thin cuts are the meals, the paler end
-/// is what some entries do not know, red is over the target. What is left stands in the middle, "1 750 of 2 300 eaten" in the opening below.
+/// is what some entries do not know, red is over the target by more than 10 %; up to that the day is on target (`DayHeadline`), the arc
+/// stays yellow and a cut marks the target. What is left stands in the middle, "1 750 of 2 300 eaten" in the opening below.
 ///
 ///     Dial(DayRulerLayout(day), eaten: day.totals.kcal, isIncomplete: day.isIncomplete(.kcal))
 ///
@@ -67,7 +68,8 @@ struct Dial: View {
             .foregroundStyle(Theme.ink2)
     }
     private var unit: some View {
-        Text("kcal")
+        // On target the number is how much over it the day is: the unit says so, the title does not.
+        Text(headline.kind == .onTarget ? "kcal over target" : "kcal")
             .font(Typo.rowSub.weight(.semibold))
             .foregroundStyle(Theme.ink2)
     }
@@ -142,9 +144,12 @@ private struct DialPainter {
             return
         }
         if hatch > fill { drawPale(context, scale, to: hatch) }
-        if fill > goal { drawArc(context, scale, to: fill, color: Theme.overFill) }
-        drawArc(context, scale, to: min(fill, goal), color: Theme.yolk)
-        for cut in DayRulerLayout.cuts(meals, fill: fill) {
+        // Red only over the target by more than 10 %; up to that the day is on target, as in Progress.
+        if fill > goal, layout.isOver { drawArc(context, scale, to: fill, color: Theme.overFill) }
+        drawArc(context, scale, to: layout.isOver ? min(fill, goal) : fill, color: Theme.yolk)
+        var cuts = DayRulerLayout.cuts(meals, fill: fill)
+        if fill > goal, !layout.isOver { cuts.append(goal) }
+        for cut in cuts {
             let line = radial(at: cut, from: Self.radius - Self.width / 2, to: Self.radius + Self.width / 2, scale)
             context.stroke(line, with: .color(Theme.surface), style: StrokeStyle(lineWidth: 2.5 * scale))
         }
@@ -184,6 +189,7 @@ private struct DialPainter {
         VStack(spacing: Space.s4) {
             Dial(DayRulerLayout.Sample.usual, eaten: 1750, isIncomplete: false).card()
             Dial(DayRulerLayout.Sample.unknown, eaten: 1750, isIncomplete: true).card()
+            Dial(DayRulerLayout.Sample.onTarget, eaten: 2400, isIncomplete: false).card()
             Dial(DayRulerLayout.Sample.over, eaten: 2640, isIncomplete: false).card()
             Dial(DayRulerLayout.Sample.noGoal, eaten: 1750, isIncomplete: false).card()
             Dial(DayRulerLayout.Sample.empty, eaten: 0, isIncomplete: false).card()

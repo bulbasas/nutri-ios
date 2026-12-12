@@ -594,6 +594,7 @@ public struct SearchFieldPlacement: Sendable { public static let automatic = Sea
     public static func navigationBarDrawer(displayMode: NavigationBarDrawerDisplayMode) -> SearchFieldPlacement { .automatic }
     public struct NavigationBarDrawerDisplayMode: Sendable { public static let automatic = NavigationBarDrawerDisplayMode(), always = NavigationBarDrawerDisplayMode() } }
 public struct PresentationBackgroundInteraction: Sendable { public static var automatic: Self { .init() }; public static var enabled: Self { .init() }; public static var disabled: Self { .init() }; public static func enabled(upThrough: PresentationDetent) -> Self { .init() } }
+public struct PresentationAdaptation: Sendable { public static var automatic: PresentationAdaptation { .init() }; public static var none: PresentationAdaptation { .init() }; public static var popover: PresentationAdaptation { .init() }; public static var sheet: PresentationAdaptation { .init() }; public static var fullScreenCover: PresentationAdaptation { .init() } }
 public struct NavigationTransitionStub { public static var automatic: Self { .init() }; public static func zoom(sourceID: some Hashable, in: Namespace.ID) -> Self { .init() } }
 // DOUBT: SwiftUI wraps every step of a chain in its own type (GestureStateGesture, _ChangedGesture, _EndedGesture); here the chain stays a
 // DragGesture, which is enough for names, labels and closures.
@@ -766,6 +767,7 @@ extension View {
     public func presentationBackground<S: ShapeStyle>(_ s: S) -> some View { out }
     public func presentationCornerRadius(_ r: CGFloat?) -> some View { out }
     public func presentationBackgroundInteraction(_ i: PresentationBackgroundInteraction) -> some View { out }
+    public func presentationCompactAdaptation(_ adaptation: PresentationAdaptation) -> some View { out }
     public func matchedTransitionSource(id: some Hashable, in: Namespace.ID) -> some View { out }
     public func navigationTransition(_ t: NavigationTransitionStub) -> some View { out }
     public func presentationDragIndicator(_ v: Visibility) -> some View { out }

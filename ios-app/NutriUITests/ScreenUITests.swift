@@ -8,7 +8,8 @@ import XCTest
 final class ScreenUITests: XCTestCase {
     /// The values of `DemoScreen`, but for "scan" (no camera in the simulator) and "diary-refused" (it is behind "rejected").
     private static let screens = [
-        "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-yesterday", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
+        "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-yesterday", "diary-signs", "diary-plans", "diary-lunch", "diary-offline", "day-details",
+        "calendar", "entry", "rejected",
         "add", "scan-product", "recipes", "recipe", "recipe-facts", "progress", "progress-body", "profile",
     ]
     /// Those that open over another screen and take longer.
@@ -25,7 +26,7 @@ final class ScreenUITests: XCTestCase {
     @MainActor func testMainScreensWithLargeText() {
         shootAll(Self.main + ["diary-begin", "diary-yesterday"], look: "large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
     }
-    @MainActor func testLongestWordsInLithuanian() { shootAll(["consent", "diary", "diary-begin", "add", "profile"], "lt", locale: "lt_LT") }
+    @MainActor func testLongestWordsInLithuanian() { shootAll(["consent", "diary", "diary-begin", "diary-signs", "add", "profile"], "lt", locale: "lt_LT") }
 
     @MainActor func testSignInConsentDiary() {
         continueAfterFailure = false

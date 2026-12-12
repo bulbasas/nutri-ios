@@ -6,18 +6,23 @@ import WidgetKit
 
 /// The same short words in all the widgets.
 enum WidgetWords {
-    /// "kcal of 2 300"; over the target "kcal, target 2 300"; "kcal" without a target.
+    /// "kcal of 2 300"; over the target "kcal, target 2 300", on target (up to 10 % over it) "kcal over target 2 300"; "kcal" without a target.
     static func unit(_ today: DiaryFace.Today) -> String {
         guard let goal = today.goal else { return Wording.kcal }
         let number = NumberText.app(goal)
-        return today.headline.kind == .over ? String(localized: "kcal, target \(number)") : String(localized: "kcal of \(number)")
+        return switch today.headline.kind {
+        case .over: String(localized: "kcal, target \(number)")
+        case .onTarget: String(localized: "kcal over target \(number)")
+        case .left, .eaten: String(localized: "kcal of \(number)")
+        }
     }
     /// "Left today ≤ 550 kcal".
     static func line(_ face: DiaryFace) -> String {
         switch face {
         case .today(let today):
             let h = today.headline
-            return h.value == nil ? h.kind.title + " " + h.number.text : String(localized: "\(h.kind.title) \(h.number.text) kcal")
+            if h.value == nil { return h.kind.title + " " + h.number.text }
+            return h.kind == .onTarget ? h.onTargetLine : String(localized: "\(h.kind.title) \(h.number.text) kcal")
         case .newDay(let goal?): return String(localized: "Target \(NumberText.app(goal)) kcal")
         case .newDay, .none: return String(localized: "Open nutri")
         }
@@ -47,7 +52,8 @@ struct CircleDay: View {
     private func word(_ kind: DayHeadline.Kind) -> String {
         switch kind {
         case .left: Wording.kcal
-        case .over: String(localized: "over")
+        // The number is how much over the target the day is; the Lock Screen has no red to tell the two apart anyway.
+        case .onTarget, .over: String(localized: "over")
         case .eaten: String(localized: "eaten")
         }
     }

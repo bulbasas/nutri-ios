@@ -377,5 +377,8 @@ final class BodyTests: XCTestCase {
         let week = try XCTUnwrap(ActivityText.numbers(some.exercise))
         XCTAssertEqual([week.sessions, week.minutes, week.kcal], ["3", "145\u{A0}min", "860\u{A0}kcal"])
         XCTAssertNil(ActivityText.numbers(try report(body: "{}").exercise), "a server without workouts: no card")
+        let part = try report(body: "{}", exercise: #"{"week_kcal":300,"week_minutes":30,"week_sessions":3,"week_kcal_known":0,"week_minutes_known":1}"#)
+        let partWeek = try XCTUnwrap(ActivityText.numbers(part.exercise))
+        XCTAssertEqual([partWeek.minutes, partWeek.kcal], ["≥\u{A0}30\u{A0}min", "—"], "a session without its time is not 0 minutes")
     }
 }

@@ -47,6 +47,9 @@ final class AppModel {
     let router = Router()
     /// In previews, UI tests and screenshots: nothing of the system is touched.
     let isDemo: Bool
+    /// The language the app is shown in; the account follows it (`followLanguage`). The system starts the app anew when the person picks
+    /// another one in Settings > Apps > nutri, so only tests change it.
+    @ObservationIgnored var language: AppLanguage
 
     private(set) var phase: Phase = .starting
     /// Why the account could not be opened yet; the starting screen shows it with "Retry".
@@ -114,13 +117,16 @@ final class AppModel {
     @ObservationIgnored private var waitingRoute: Route?
     @ObservationIgnored private var profileCheckedAt: Date?
     @ObservationIgnored private var reminderCenter: ReminderCenter?
+    /// The language is on its way to the account: a second call would send it twice.
+    @ObservationIgnored private var isSendingLanguage = false
 
-    init(session: NutriSession, platform: PlatformServices, settings: AppSettings, isDemo: Bool = false, now: @escaping @Sendable () -> Date = { Date() },
-         phoneZone: @escaping @Sendable () -> TimeZone = { .current }) {
+    init(session: NutriSession, platform: PlatformServices, settings: AppSettings, isDemo: Bool = false, language: AppLanguage = .app,
+         now: @escaping @Sendable () -> Date = { Date() }, phoneZone: @escaping @Sendable () -> TimeZone = { .current }) {
         self.session = session
         self.platform = platform
         self.settings = settings
         self.isDemo = isDemo
+        self.language = language
         self.now = now
         readPhoneZone = phoneZone
         self.phoneZone = phoneZone()
@@ -222,6 +228,7 @@ final class AppModel {
             guard phase != .updateRequired, self.me != nil else { return }
             phase = .ready
             if hasOtherNorms { Task { await refresh() } }
+            if me.user.language != language { Task { await followLanguage() } }
             if let route = waitingRoute {
                 waitingRoute = nil
                 go(route)
@@ -242,6 +249,18 @@ final class AppModel {
         profileCheckedAt = now()
     }
 
+    /// The account speaks the language of the app: the server names the foods of its catalogue in it, in the day, the recent foods and the search.
+    /// Another language in Settings > Apps > nutri, or on another device, is put back quietly: at the start, on the return to the app and when the
+    /// network comes back. Without a network nothing changes until then. Afterwards the day and the recent foods are read again, with the new names.
+    func followLanguage() async {
+        guard phase == .ready, let me, me.user.language != language, !isSendingLanguage else { return }
+        isSendingLanguage = true
+        defer { isSendingLanguage = false }
+        guard (try? await session.updateProfile(ProfileChange(language: language))) != nil else { return }
+        await refresh()
+        _ = try? await store?.refreshRecentFoods()
+    }
+
     // MARK: Life of the app
 
     /// The app has come to the front.
@@ -250,6 +269,7 @@ final class AppModel {
         if phase == .starting { return await start() }
         await moveToToday()
         if profileCheckedAt.map({ now().timeIntervalSince($0) > 3600 }) ?? true { Task { await refreshAccount() } }
+        Task { await followLanguage() }
         await sync()
         await refresh()
         await planReminders()
@@ -312,6 +332,7 @@ final class AppModel {
         guard returned else { return }
         if phase == .starting { return await start() }
         isSending = pendingCount > 0
+        Task { await followLanguage() }
         await sync()
         await refresh()
     }
@@ -653,7 +674,7 @@ final class AppModel {
         profileCheckedAt = now()
     }
     func giveConsent(_ marks: ConsentMarks) async throws {
-        await follow(try await session.giveConsent(marks, language: .app, timeZone: readPhoneZone()))
+        await follow(try await session.giveConsent(marks, language: language, timeZone: readPhoneZone()))
     }
 
     /// Changes a sign-out would lose: say how many before asking "Sign out?".

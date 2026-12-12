@@ -224,5 +224,12 @@
   "In centimetres, for example 175": {"ru": "В сантиметрах, например 175", "lt": "Centimetrais, pavyzdžiui, 175"},
   "This year has not come yet": {"ru": "Этот год ещё не наступил", "lt": "Šie metai dar neatėjo"},
   "nutri is for people of 18 or older": {"ru": "nutri — для тех, кому 18 лет или больше", "lt": "nutri skirta tiems, kuriems yra 18 metų arba daugiau"},
-  "Write the year in full, for example 1985": {"ru": "Напишите год полностью, например 1985", "lt": "Įrašykite visus metus, pavyzdžiui, 1985"}
+  "Write the year in full, for example 1985": {"ru": "Напишите год полностью, например 1985", "lt": "Įrašykite visus metus, pavyzdžiui, 1985"},
+  "≈ means about: it is an estimate, not a number from a table or a label.": {"ru": "≈ значит «примерно»: это оценка, а не число из таблицы или с этикетки.", "lt": "≈ reiškia „maždaug“: tai įvertinimas, o ne skaičius iš lentelės ar etiketės."},
+  "≥ means at least: some of the food does not know this value, so there is this much or more.": {"ru": "≥ значит «не меньше»: часть еды не знает это значение, поэтому его столько или больше.", "lt": "≥ reiškia „ne mažiau kaip“: dalies maisto ši reikšmė nežinoma, todėl jos yra tiek arba daugiau."},
+  "≤ means at most: some of the food does not know its calories, so this much or less is left.": {"ru": "≤ значит «не больше»: часть еды не знает калорий, поэтому осталось столько или меньше.", "lt": "≤ reiškia „ne daugiau kaip“: dalies maisto kalorijos nežinomos, todėl liko tiek arba mažiau."},
+  "≥ means at least: some of the food does not know the value. ≈ means about. Tap a sign to read more.": {"ru": "≥ значит «не меньше»: часть еды не знает это значение. ≈ — «примерно». Нажмите на знак, чтобы узнать больше.", "lt": "≥ reiškia „ne mažiau kaip“: dalies maisto ši reikšmė nežinoma. ≈ – „maždaug“. Paspauskite ženklą, kad sužinotumėte daugiau."},
+  "On target": {"ru": "В цели", "lt": "Atitinka tikslą"},
+  "On target, over by %@": {"ru": "В цели, сверх цели %@", "lt": "Atitinka tikslą, virš tikslo %@"},
+  "On target: %@ kcal over": {"ru": "В цели: %@ ккал сверх цели", "lt": "Atitinka tikslą: %@ kcal virš tikslo"}
 }

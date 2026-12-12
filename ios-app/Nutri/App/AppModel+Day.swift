@@ -81,6 +81,18 @@ extension AppModel {
         notice = UndoNotice(String(localized: "Saved"))
     }
 
+    // MARK: The signs
+
+    /// The line under the head of the day that says what "≥" and "≈" mean (MarksHint): on the first day a sign is on the page, once on this
+    /// iPhone, until it is closed. A tap on a sign says the same any time.
+    var offersMarksHint: Bool {
+        guard let day, day.counted.showsSigns, !settings.isMarksHintClosed else { return false }
+        return settings.marksHintDay.map { $0 == today } ?? true
+    }
+    /// The line has been on the screen: after today it is not offered again.
+    func sawMarksHint() { if settings.marksHintDay == nil { settings.marksHintDay = today } }
+    func closeMarksHint() { settings.isMarksHintClosed = true }
+
     /// Sends the photo and puts it on the entry at once. `jpeg` comes from `CameraCaptureView` or `preparedPhoto()`.
     @discardableResult
     func setPhoto(_ jpeg: Data, of entry: DiaryEntry) async -> Bool {

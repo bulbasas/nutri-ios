@@ -6,6 +6,7 @@ import SwiftUI
 ///     MarkedText(NumberText.app.marked(entry.nutrients.kcal, .entry(isEstimated: entry.isEstimated)), .m)
 ///
 /// Give the row or the block around it an accessibility label with `Wording.spoken`: VoiceOver reads the signs as words there.
+/// In the app a tap on "≈", "≥" or "≤" says what the sign means (`markTap`, MarkHelp.swift); in the widgets the sign is only drawn.
 struct MarkedText: View {
     private let number: MarkedNumber
     private let style: NumberStyle
@@ -22,6 +23,7 @@ struct MarkedText: View {
             if let mark = number.mark {
                 Text(verbatim: mark.rawValue)
                     .foregroundStyle(number.isUnknown ? color : Theme.ink2)
+                    .markTap(mark)
             }
             if !number.digits.isEmpty {
                 Text(verbatim: number.digits)

@@ -1,9 +1,10 @@
 import Foundation
 
-/// How many full days of a period met the calorie target. The rule is the same on the web (Progress.tsx); change both together.
+/// How many full days of a period met the calorie target. The rule is the same on the site and on Android; change them together.
 ///
 /// A full day is over, every entry of it knows its calories, and there are enough of them for a day that was logged: 40 % of the target, or
-/// 800 kcal without one. It is on target within 10 % of the target, above or below.
+/// 800 kcal without one. It is on target within 10 % of the target, above or below. The dial of today uses the same border: up to 10 % over
+/// the target it says "On target", red only beyond (`isOver`).
 public struct TargetDays: Hashable, Sendable {
     /// Calories; nil: there is no target, and no day can meet it.
     public let goal: Double?
@@ -50,7 +51,9 @@ public struct TargetDays: Hashable, Sendable {
     private static func enough(goal: Double?) -> Double { goal.map { 0.4 * $0 } ?? 800 }
     /// Enough calories for a day that was logged to its end.
     public static func isEnough(_ kcal: Double, goal: Double?) -> Bool { kcal >= enough(goal: goal) - hair }
+    /// Within 10 % of the target, above or below: 2 070 to 2 530 for 2 300.
     public static func isOnTarget(_ kcal: Double, goal: Double) -> Bool { abs(kcal - goal) <= 0.1 * goal + hair }
+    /// Over the target by more than 10 %: red in Progress, on the dial and on the day ruler. 2 400 of 2 300 is not, 2 600 is.
     public static func isOver(_ kcal: Double, goal: Double) -> Bool { kcal > goal && !isOnTarget(kcal, goal: goal) }
     /// 10 % of a round target is not exact in binary: a day right on the border counts.
     private static let hair = 1e-6

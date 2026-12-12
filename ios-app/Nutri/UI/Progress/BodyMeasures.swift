@@ -78,7 +78,12 @@ enum ActivityText {
     /// nil: no workout, the card says so in words.
     static func numbers(_ week: ProgressReport.WeekExercise?) -> (sessions: String, minutes: String, kcal: String)? {
         guard let week, week.sessions > 0 else { return nil }
-        return (NumberText.app(Double(week.sessions)), NumberText.app(week.minutes) + "\u{A0}" + String(localized: "min"),
-                NumberText.app(week.kcal) + "\u{A0}" + Wording.kcal)
+        return (NumberText.app(Double(week.sessions)), sum(week.minutes, known: week.minutesKnown, of: week.sessions, unit: String(localized: "min")),
+                sum(week.kcal, known: week.kcalKnown, of: week.sessions, unit: Wording.kcal))
+    }
+    /// "—" when no session knows it, "≥" when only some do: a workout without its time is not 0 minutes.
+    private static func sum(_ value: Double, known: Int, of sessions: Int, unit: String) -> String {
+        guard known > 0 else { return Mark.unknown.rawValue }
+        return (known < sessions ? Mark.atLeast.rawValue + "\u{A0}" : "") + NumberText.app(value) + "\u{A0}" + unit
     }
 }

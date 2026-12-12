@@ -81,6 +81,13 @@ struct Journal: Hashable {
     }
 }
 
+extension DiaryDay {
+    /// The page of the day shows "≥", "≤" or "≈": in the dial, the macros, a sum of a meal or a row. Pass `DayState.counted`.
+    var showsSigns: Bool {
+        incomplete.contains { [.kcal, .protein, .fat, .carbs].contains($0) } || entries.contains(where: \.isEstimated)
+    }
+}
+
 extension DayState {
     /// The day for its totals. The server was never asked about it: only what was logged on this phone is here, and every total is at least this
     /// much, the macros too. The widgets say the same (`DiaryFace.Today`).

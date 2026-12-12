@@ -59,11 +59,12 @@ enum FoodText {
     static func amount(_ grams: Double, of food: Food) -> String { Wording.amount(grams, unit: food.basis.rawValue) }
     static func spokenAmount(_ grams: Double, of food: Food) -> String { Wording.spokenAmount(grams, unit: food.basis.rawValue) }
 
-    /// "Chicken breast, own food, 165 kilocalories per 100 grams, Protein: 31 grams, Fat: 3.6 grams, Carbs: unknown"
+    /// "Chicken breast, my food, 165 kilocalories per 100 grams, Protein: 31 grams, Fat: 3.6 grams, Carbs: unknown". "My food" is what the
+    /// figure in front of the name says.
     static func spoken(_ food: Food) -> String {
         let kcal = Wording.spoken(kcal(food), Wording.spokenKcal)
         var parts = [food.name]
-        if food.isMine { parts.append(String(localized: "own food")) }
+        if food.isMine { parts.append(String(localized: "my food")) }
         parts.append(food.basis == .ml ? String(localized: "\(kcal) per 100 millilitres") : String(localized: "\(kcal) per 100 grams"))
         parts += spokenMacros(food.per100)
         return parts.joined(separator: ", ")
@@ -91,8 +92,11 @@ enum FoodText {
 }
 
 extension DayHeadline {
-    /// "Left today 550 kcal"; nil when nobody knows the calories.
-    var line: String? { value == nil ? nil : kind.title + " " + number.text + "\u{A0}" + Wording.kcal }
+    /// "Left today 550 kcal", "On target: 100 kcal over"; nil when nobody knows the calories.
+    var line: String? {
+        guard value != nil else { return nil }
+        return kind == .onTarget ? onTargetLine : kind.title + " " + number.text + "\u{A0}" + Wording.kcal
+    }
 }
 
 extension DiaryDay {

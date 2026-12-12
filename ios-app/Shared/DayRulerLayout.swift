@@ -111,7 +111,8 @@ struct DayRulerLayout: Hashable, Sendable {
     }
 
     var hasUnknown: Bool { hatchEnd > fillEnd }
-    var isOver: Bool { goalKcal.map { eatenKcal > $0 } ?? false }
+    /// Over the target by more than 10 %: red. Up to that the day is on target, the same rule as in Progress (`TargetDays`).
+    var isOver: Bool { goalKcal.map { TargetDays.isOver(eatenKcal, goal: $0) } ?? false }
 
     /// Every 100 kcal, long ones every 500; a very long ruler takes bigger steps.
     var ticks: [Tick] {

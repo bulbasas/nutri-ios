@@ -87,12 +87,14 @@ struct RulerPositions: VectorArithmetic {
 private struct RulerBar: View, Animatable {
     private var positions: RulerPositions
     private let hasGoal: Bool
+    private let isOver: Bool
     private let size: DayRuler.Size
     private let look: DayRuler.Look
 
     init(layout: DayRulerLayout, size: DayRuler.Size, look: DayRuler.Look) {
         positions = RulerPositions(values: [layout.fillEnd, layout.hatchEnd, layout.goal ?? 1] + layout.mealEnds)
         hasGoal = layout.goal != nil
+        isOver = layout.isOver
         self.size = size
         self.look = look
     }
@@ -103,7 +105,7 @@ private struct RulerBar: View, Animatable {
     }
 
     var body: some View {
-        let painter = RulerPainter(positions: positions.values, hasGoal: hasGoal, size: size, look: look)
+        let painter = RulerPainter(positions: positions.values, hasGoal: hasGoal, isOver: isOver, size: size, look: look)
         Canvas { context, box in painter.draw(context, box) }
     }
 }
@@ -115,15 +117,18 @@ private struct RulerPainter {
     let goal: Double
     let meals: [Double]
     let hasGoal: Bool
+    /// Over the target by more than 10 % (`DayRulerLayout.isOver`): only then the part over it is red.
+    let isOver: Bool
     let size: DayRuler.Size
     let look: DayRuler.Look
 
-    init(positions: [Double], hasGoal: Bool, size: DayRuler.Size, look: DayRuler.Look) {
+    init(positions: [Double], hasGoal: Bool, isOver: Bool, size: DayRuler.Size, look: DayRuler.Look) {
         fill = positions.count > 0 ? positions[0] : 0
         hatch = positions.count > 1 ? positions[1] : 0
         goal = positions.count > 2 ? positions[2] : 1
         meals = Array(positions.dropFirst(3))
         self.hasGoal = hasGoal
+        self.isOver = isOver
         self.size = size
         self.look = look
     }
@@ -158,7 +163,8 @@ private struct RulerPainter {
     }
 
     private func drawColorFill(_ context: GraphicsContext, _ box: CGSize) {
-        let normal = hasGoal ? min(fill, goal) : fill
+        // Up to 10 % over the target the day is on target: yellow on both sides of the target's line.
+        let normal = hasGoal && isOver ? min(fill, goal) : fill
         context.fill(piece(0, normal, box), with: .color(Theme.yolk))
         if fill > normal { context.fill(piece(normal, fill, box), with: .color(Theme.overFill)) }
         for x in DayRulerLayout.dividers(meals, width: box.width) {
@@ -281,9 +287,11 @@ extension DayRulerLayout {
         static let usual = DayRulerLayout(meals: meals, goal: 2300, hasUnknown: false)
         static let unknown = DayRulerLayout(meals: meals, goal: 2300, hasUnknown: true)
         static let over = DayRulerLayout(meals: [[Part(484)], [Part(766)], [Part(430)], [Part(960)]], goal: 2300, hasUnknown: false)
+        /// 2 400 of 2 300: over the target, but within 10 % of it.
+        static let onTarget = DayRulerLayout(meals: [[Part(484)], [Part(766)], [Part(430)], [Part(720)]], goal: 2300, hasUnknown: false)
         static let noGoal = DayRulerLayout(meals: meals, goal: nil, hasUnknown: false)
         static let empty = DayRulerLayout(meals: [[], [], [], []], goal: 2300, hasUnknown: false)
-        static let all = [usual, unknown, over, noGoal, empty]
+        static let all = [usual, unknown, onTarget, over, noGoal, empty]
     }
 }
 

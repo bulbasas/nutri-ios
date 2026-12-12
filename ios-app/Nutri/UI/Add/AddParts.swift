@@ -114,9 +114,11 @@ struct FoodRow: View {
         .accessibilityHint(Text("Opens the amount"))
         .accessibilityIdentifier("food")
     }
-    /// A star marks the person's own food.
+    /// A small figure marks the person's own food: a star would read as "favourite". VoiceOver hears "my food" in the label of the row
+    /// (`FoodText.spoken`).
     private var name: Text {
-        food.isMine ? Text(Image(systemName: "star.fill")).font(Typo.micro) + Text(verbatim: "\u{A0}" + food.name) : Text(verbatim: food.name)
+        guard food.isMine else { return Text(verbatim: food.name) }
+        return Text(Image(systemName: "person.fill")).font(Typo.micro).foregroundStyle(Theme.ink2) + Text(verbatim: "\u{A0}" + food.name)
     }
     private var capsule: some View {
         AmountCapsule(FoodText.amount(quick.grams, of: food), name: quick.name, isAdding: true, spoken: spokenCapsule, action: onCapsule)

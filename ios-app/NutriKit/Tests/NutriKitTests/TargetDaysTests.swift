@@ -41,6 +41,13 @@ import Testing
             #expect(!TargetDays.isOver(goal / 10 * 11, goal: goal) && TargetDays.isOver(goal / 10 * 11 + 1, goal: goal) && !TargetDays.isOver(goal / 2, goal: goal))
         }
     }
+    /// The dial and the day ruler use the same rule: 2 400 of 2 300 is on target, not red; 2 600 is over.
+    @Test func theDialAndProgressAgree() {
+        #expect(TargetDays.isOnTarget(2400, goal: 2300) && !TargetDays.isOver(2400, goal: 2300))
+        #expect(TargetDays.isOnTarget(2530, goal: 2300) && !TargetDays.isOver(2530, goal: 2300), "exactly 10 % over")
+        #expect(!TargetDays.isOnTarget(2600, goal: 2300) && TargetDays.isOver(2600, goal: 2300))
+        #expect(TargetDays.isOnTarget(2100, goal: 2300) && !TargetDays.isOver(2100, goal: 2300), "under the target is never over")
+    }
     @Test func aDayUnderFortyPercentIsNotFull() throws {
         let days = TargetDays(try stats([7: 800, 8: 799, 9: 2000]), days: 7, today: today, goal: 2000)
         #expect(numbers(days.full) == [7, 9] && numbers(days.partly) == [8] && numbers(days.onTarget) == [9])

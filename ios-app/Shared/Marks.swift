@@ -66,8 +66,17 @@ extension NumberText {
 }
 
 /// The main number of a day: what is left, what is over the target, or what was eaten when there is no target.
+///
+/// Up to 10 % over the target the day is still on target, as in Progress (`TargetDays.isOnTarget`): the number is calm, how much over the
+/// target it is. Red and "Over target" only beyond that (`TargetDays.isOver`).
 struct DayHeadline: Hashable, Sendable {
-    enum Kind: Hashable, Sendable { case left, over, eaten }
+    enum Kind: Hashable, Sendable {
+        case left
+        /// Over the target, but within 10 % of it.
+        case onTarget
+        case over
+        case eaten
+    }
 
     let kind: Kind
     /// Never negative. nil: nothing can be said.
@@ -84,7 +93,7 @@ struct DayHeadline: Hashable, Sendable {
             return
         }
         let left = target - eaten
-        kind = left < 0 ? .over : .left
+        kind = left >= 0 ? .left : TargetDays.isOver(eaten, goal: target) ? .over : .onTarget
         value = abs(left)
         certainty = left < 0 ? .sum(isIncomplete: isIncomplete) : .remainder(isIncomplete: isIncomplete)
     }

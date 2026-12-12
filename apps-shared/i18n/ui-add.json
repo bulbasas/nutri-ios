@@ -19,6 +19,7 @@
   "%@ per 100 grams": { "ru": "%@ на 100 граммов", "lt": "%@ 100 gramų" },
   "%@ per 100 millilitres": { "ru": "%@ на 100 миллилитров", "lt": "%@ 100 mililitrų" },
   "own food": { "ru": "свой продукт", "lt": "savas produktas" },
+  "my food": { "ru": "мой продукт", "lt": "mano produktas" },
   "from the database": { "ru": "из базы", "lt": "iš bazės" },
 
   "Product or barcode": { "ru": "Продукт или штрихкод", "lt": "Produktas arba brūkšninis kodas" },

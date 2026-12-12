@@ -38,13 +38,21 @@ public struct ProgressReport: Codable, Hashable, Sendable {
         public var kcal: Double
         public var minutes: Double
         public var sessions: Int
+        /// How many sessions know their calories and their time: the sums count only those (server 0.8.8). An older server does not say,
+        /// and then every session is taken as knowing.
+        public var kcalKnown: Int
+        public var minutesKnown: Int
 
-        enum CodingKeys: String, CodingKey { case kcal = "week_kcal", minutes = "week_minutes", sessions = "week_sessions" }
+        enum CodingKeys: String, CodingKey {
+            case kcal = "week_kcal", minutes = "week_minutes", sessions = "week_sessions", kcalKnown = "week_kcal_known", minutesKnown = "week_minutes_known"
+        }
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             kcal = c.number(.kcal) ?? 0
             minutes = c.number(.minutes) ?? 0
             sessions = c.int(.sessions) ?? 0
+            kcalKnown = c.int(.kcalKnown) ?? sessions
+            minutesKnown = c.int(.minutesKnown) ?? sessions
         }
     }
     public struct Totals: Codable, Hashable, Sendable {

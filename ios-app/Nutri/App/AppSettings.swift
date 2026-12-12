@@ -2,7 +2,8 @@ import Foundation
 import NutriKit
 import Observation
 
-/// What the person has chosen on this phone. It is not part of the account and, except the appearance, goes away on sign-out.
+/// What the person has chosen on this phone. It is not part of the account and, except the appearance and the hint about the signs, goes away
+/// on sign-out.
 @MainActor @Observable
 final class AppSettings {
     var reminders: ReminderSettings { didSet { save(reminders, "reminders") } }
@@ -16,6 +17,10 @@ final class AppSettings {
     var isBeginClosed: Bool { didSet { save(isBeginClosed, "isBeginClosed") } }
     /// Light, dark or as the iPhone has it. `RootView` applies it. Stays on sign-out: it is about the phone, not about the account.
     var appearance: Appearance { didSet { save(appearance, "appearance") } }
+    /// The day the line about "≥" and "≈" was on the screen first, and whether it was closed: it is said once on this iPhone, so both stay on
+    /// sign-out. See `AppModel.offersMarksHint`.
+    var marksHintDay: DiaryDate? { didSet { save(marksHintDay, "marksHintDay") } }
+    var isMarksHintClosed: Bool { didSet { save(isMarksHintClosed, "isMarksHintClosed") } }
     /// Apple Health. Everything is off until the person turns it on. Screens read it; to change it call the methods of AppModel+Health.swift,
     /// which ask iOS first.
     var health: HealthSettings { didSet { save(health, "health") } }
@@ -47,6 +52,8 @@ final class AppSettings {
         hiddenTimeZone = Self.load(store, "hiddenTimeZone")
         isBeginClosed = Self.load(store, "isBeginClosed") ?? false
         appearance = Self.load(store, "appearance") ?? .system
+        marksHintDay = Self.load(store, "marksHintDay")
+        isMarksHintClosed = Self.load(store, "isMarksHintClosed") ?? false
     }
 
     func reset() {

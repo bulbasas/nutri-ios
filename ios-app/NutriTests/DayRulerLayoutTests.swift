@@ -61,6 +61,16 @@ final class DayRulerLayoutTests: XCTestCase {
         XCTAssertTrue(l.isOver)
     }
 
+    /// Up to 10 % over the target the day is on target, as in Progress: not red. 2 400 of 2 300 is not, 2 600 is.
+    func testRedOnlyBeyondTenPercent() throws {
+        let near = layout([2400], goal: 2300)
+        XCTAssertFalse(near.isOver)
+        XCTAssertLessThan(try XCTUnwrap(near.goal), near.fillEnd, "the target's mark is inside the yellow")
+        XCTAssertFalse(layout([2530], goal: 2300).isOver, "exactly 10 % over is still on target")
+        XCTAssertTrue(layout([2600], goal: 2300).isOver)
+        XCTAssertTrue(layout([2531], goal: 2300).isOver)
+    }
+
     func testExactlyOnTarget() {
         let l = layout([2300], goal: 2300)
         XCTAssertEqual(l.fillEnd, 1)
@@ -247,6 +257,11 @@ final class MarksTests: XCTestCase {
         check(1680, 2300, true, .left, 620, .atMost)
         check(2640, 2300, false, .over, 340, .exact)
         check(2640, 2300, true, .over, 340, .atLeast)
+        // Up to 10 % over the target: on target, calm, how much over it.
+        check(2400, 2300, false, .onTarget, 100, .exact)
+        check(2400, 2300, true, .onTarget, 100, .atLeast)
+        check(2530, 2300, false, .onTarget, 230, .exact)
+        check(2600, 2300, false, .over, 300, .exact)
         check(2300, 2300, false, .left, 0, .exact)
         check(0, 2300, false, .left, 2300, .exact)
         check(1750, nil, false, .eaten, 1750, .exact)

@@ -51,11 +51,17 @@ extension Nutrient {
     }
 }
 
+extension DayHeadline {
+    /// On target the number is how much over the target the day is, and the words say so: "On target: 100 kcal over".
+    var onTargetLine: String { String(localized: "On target: \(NumberText.app.marked(value, certainty).text) kcal over") }
+}
+
 extension DayHeadline.Kind {
     /// The word over the number. Widgets and Siri use the same ones.
     var title: String {
         switch self {
         case .left: String(localized: "Left today")
+        case .onTarget: String(localized: "On target")
         case .over: String(localized: "Over target")
         case .eaten: String(localized: "Eaten")
         }
@@ -106,11 +112,12 @@ enum Wording {
         }
     }
 
-    /// The main number of the day: "Left today: at most 550 kilocalories of 2300."
+    /// The main number of the day: "Left today: at most 550 kilocalories of 2300.", "On target, over by 100 kilocalories."
     static func spoken(_ headline: DayHeadline, goal: Double?) -> String {
         let number = spoken(NumberText.app.marked(headline.value, headline.certainty), spokenKcal)
         return switch headline.kind {
         case .left: String(localized: "Left today: \(number) of \(NumberText.app(goal))")
+        case .onTarget: String(localized: "On target, over by \(number)")
         case .over: String(localized: "Over target by \(number)")
         case .eaten: String(localized: "Eaten: \(number)")
         }

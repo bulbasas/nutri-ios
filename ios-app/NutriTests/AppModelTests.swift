@@ -142,6 +142,35 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(AppSettings(defaults).isBeginClosed)
     }
 
+    /// What "≥" and "≈" mean is said once on a phone: all of the first day a sign is on the page, until it is closed. A sign-out does not bring it
+    /// back, and a day without signs does not use it up.
+    func testTheLineAboutTheSignsComesOnce() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "signs-" + UUID().uuidString))
+        let empty = Demo(.emptyDay, settings: AppSettings(defaults))
+        await empty.start(.diarySigns)
+        XCTAssertEqual(empty.app.day?.day.entries.count, 0)
+        XCTAssertFalse(empty.app.offersMarksHint, "no sign, no line")
+
+        let demo = Demo(settings: AppSettings(defaults))
+        await demo.start(.diarySigns)
+        let app = demo.app
+        XCTAssertTrue(try XCTUnwrap(app.day).counted.showsSigns)
+        XCTAssertTrue(app.offersMarksHint)
+        app.sawMarksHint()
+        XCTAssertEqual(app.settings.marksHintDay, app.today)
+        XCTAssertTrue(app.offersMarksHint, "all of the first day")
+        app.settings.marksHintDay = app.today.adding(days: -1)
+        XCTAssertFalse(app.offersMarksHint, "not on another day")
+
+        app.settings.marksHintDay = app.today
+        app.closeMarksHint()
+        XCTAssertFalse(app.offersMarksHint)
+        app.settings.reset()
+        XCTAssertTrue(AppSettings(defaults).isMarksHintClosed, "it is about the phone, not about the account")
+        XCTAssertNotNil(Mark.atLeast.explanation)
+        XCTAssertNil(Mark.unknown.explanation, "the dash says itself")
+    }
+
     /// The norms of vitamins come with the day and follow the sex and the age.
     func testTheDayIsAskedAgainAfterTheYearOfBirth() async throws {
         let demo = Demo(clock: { Date() })
@@ -151,6 +180,46 @@ final class AppModelTests: XCTestCase {
         let before = try XCTUnwrap(app.day?.loadedAt)
         _ = try await app.session.updateProfile(ProfileChange(birthYear: .set(1960)))
         await wait(for: "a fresh day") { app.day?.loadedAt.map { $0 > before } ?? false }
+    }
+
+    /// The account speaks the language of the app. Without a network nothing breaks and the change waits; then the day and the recent foods are
+    /// read again, with the names of the new language.
+    func testTheAccountFollowsTheLanguageOfTheApp() async throws {
+        let demo = Demo(clock: { Date() })
+        await demo.start(.diary)
+        let app = demo.app
+        let before = try XCTUnwrap(app.me?.user.language)
+        XCTAssertEqual(before, app.language, "the demo account speaks the language of the app")
+        // Another language in Settings > Apps > nutri.
+        let other: AppLanguage = before == .lt ? .ru : .lt
+        app.language = other
+
+        await demo.server.setOffline(true)
+        await app.followLanguage()
+        XCTAssertEqual(app.me?.user.language, before, "nothing without a network")
+        XCTAssertEqual(app.phase, .ready)
+        XCTAssertNotNil(app.day, "the day stays on the screen")
+
+        await demo.server.setOffline(false)
+        let recent = app.versions.recentFoods
+        let loaded = try XCTUnwrap(app.day?.loadedAt)
+        try await Task.sleep(for: .milliseconds(20))
+        await app.becameActive()
+        await wait(for: "the account speaks the language of the app") { app.me?.user.language == other }
+        let account = try await app.session.api.me()
+        XCTAssertEqual(account.user.language, other, "the server has it")
+        await wait(for: "the recent foods are read again") { app.versions.recentFoods > recent }
+        await wait(for: "the day is read again") { app.day?.loadedAt.map { $0 > loaded } ?? false }
+
+        // Changed on another device: the app puts it back as soon as it hears of it.
+        _ = try await app.session.api.updateProfile(ProfileChange(language: before))
+        await app.refreshAccount()
+        var said = before
+        for _ in 0..<200 where said != other {
+            try await Task.sleep(for: .milliseconds(10))
+            said = try await app.session.api.me().user.language
+        }
+        XCTAssertEqual(said, other, "put back on the server")
     }
 
     func testLogAndUndo() async throws {
@@ -391,6 +460,7 @@ final class AppModelTests: XCTestCase {
                 XCTAssertEqual(app.currentMeal, .breakfast)
             case .diaryPlans: XCTAssertEqual(app.day?.day.goals?.lacksMacros, true)
             case .diaryBegin: XCTAssertTrue(app.offersBegin)
+            case .diarySigns: XCTAssertTrue(app.offersMarksHint)
             case .diaryYesterday: XCTAssertEqual(app.day?.day.date, app.today.adding(days: -1))
             case .diary, .diaryOffline, .signIn, .consent, .update, .widgets: XCTAssertNil(app.router.sheet)
             }

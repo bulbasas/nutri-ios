@@ -7153,6 +7153,57 @@
         }
       }
     },
+    "On target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В цели"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atitinka tikslą"
+          }
+        }
+      }
+    },
+    "On target, over by %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В цели, сверх цели %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atitinka tikslą, virš tikslo %@"
+          }
+        }
+      }
+    },
+    "On target: %@ kcal over": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В цели: %@ ккал сверх цели"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atitinka tikslą: %@ kcal virš tikslo"
+          }
+        }
+      }
+    },
     "On target: %@ to %@ kcal": {
       "extractionState": "manual",
       "localizations": {
@@ -12870,6 +12921,23 @@
         }
       }
     },
+    "kcal over target %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ккал сверх цели %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal virš tikslo %@"
+          }
+        }
+      }
+    },
     "kcal per 100 ml": {
       "extractionState": "manual",
       "localizations": {
@@ -13173,6 +13241,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "daugiausia"
+          }
+        }
+      }
+    },
+    "my food": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мой продукт"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mano produktas"
           }
         }
       }
@@ -14232,6 +14317,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "„Du kiaušiniai, skrebutis ir kava“. Supras „iPhone“, produktus rasime nutri bazėje."
+          }
+        }
+      }
+    },
+    "≈ means about: it is an estimate, not a number from a table or a label.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ значит «примерно»: это оценка, а не число из таблицы или с этикетки."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ reiškia „maždaug“: tai įvertinimas, o ne skaičius iš lentelės ar etiketės."
+          }
+        }
+      }
+    },
+    "≤ means at most: some of the food does not know its calories, so this much or less is left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ значит «не больше»: часть еды не знает калорий, поэтому осталось столько или меньше."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≤ reiškia „ne daugiau kaip“: dalies maisto kalorijos nežinomos, todėl liko tiek arba mažiau."
+          }
+        }
+      }
+    },
+    "≥ means at least: some of the food does not know the value. ≈ means about. Tap a sign to read more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≥ значит «не меньше»: часть еды не знает это значение. ≈ — «примерно». Нажмите на знак, чтобы узнать больше."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≥ reiškia „ne mažiau kaip“: dalies maisto ši reikšmė nežinoma. ≈ – „maždaug“. Paspauskite ženklą, kad sužinotumėte daugiau."
+          }
+        }
+      }
+    },
+    "≥ means at least: some of the food does not know this value, so there is this much or more.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≥ значит «не меньше»: часть еды не знает это значение, поэтому его столько или больше."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≥ reiškia „ne mažiau kaip“: dalies maisto ši reikšmė nežinoma, todėl jos yra tiek arba daugiau."
           }
         }
       }

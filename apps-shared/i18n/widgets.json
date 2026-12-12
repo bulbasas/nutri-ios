@@ -8,6 +8,7 @@
   "Open nutri": {"ru": "Откройте nutri", "lt": "Atidarykite „nutri“"},
   "kcal of %@": {"ru": "ккал из %@", "lt": "kcal iš %@"},
   "kcal, target %@": {"ru": "ккал, цель %@", "lt": "kcal, tikslas %@"},
+  "kcal over target %@": {"ru": "ккал сверх цели %@", "lt": "kcal virš tikslo %@"},
   "kcal, the target": {"ru": "ккал, цель на день", "lt": "kcal, dienos tikslas"},
   "Calories of the entries are unknown": {"ru": "Калории записей неизвестны", "lt": "Įrašų kalorijos nežinomos"},
   "kcal unknown": {"ru": "ккал неизвестны", "lt": "kcal nežinomos"},

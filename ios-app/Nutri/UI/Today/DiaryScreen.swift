@@ -107,6 +107,7 @@ private struct DayList: View {
                 begin
                 plans
                 notes(scroll)
+                marksHint
                 queue
                 VitaminsRow(day: state.day)
                 meals(journal)
@@ -168,6 +169,12 @@ private struct DayList: View {
             DayNotes(notes: notes, openAI: { show($0, scroll) }, setTarget: { app.openProfile(.targets) })
                 .journalRow(bottom: Space.s3)
         }
+    }
+
+    /// What "≥" and "≈" mean: once on this iPhone, on the first day they are on the page.
+    @ViewBuilder
+    private var marksHint: some View {
+        if app.offersMarksHint { MarksHint().journalRow(bottom: Space.s4) }
     }
 
     /// Newer systems have it under the title, in a single line: too short for accessibility sizes.

@@ -40,6 +40,8 @@ enum DemoScreen: String, CaseIterable {
     case diaryBegin = "diary-begin"
     /// Yesterday, one tap on the arrow away: "Today" at the top, the arrows next to the calendar.
     case diaryYesterday = "diary-yesterday"
+    /// The first day with "≥" and "≈" on this iPhone: the line that says what they mean. The other screens have it closed.
+    case diarySigns = "diary-signs"
     case dayDetails = "day-details"
     /// No network, one entry waits for it.
     case diaryOffline = "diary-offline"
@@ -137,13 +139,15 @@ struct Demo {
 
     /// Opens the account of the demo and shows one screen.
     func start(_ screen: DemoScreen = .diary) async {
+        // Said once on a phone: not on every picture of the diary.
+        if screen != .diarySigns { app.settings.isMarksHintClosed = true }
         await app.start()
         guard app.phase == .ready else { return }
         await app.refresh()
         if state == .offline { await goOffline() }
         if state == .refused { await beRefused() }
         switch screen {
-        case .diary, .diaryEmpty, .diaryPlans, .diaryBegin, .diaryOffline, .signIn, .consent, .update, .widgets: break
+        case .diary, .diaryEmpty, .diaryPlans, .diaryBegin, .diaryOffline, .diarySigns, .signIn, .consent, .update, .widgets: break
         case .diaryYesterday: await app.turnDay(by: -1)
         case .diaryLunch: app.router.mealToShow = .lunch
         case .dayDetails: app.router.sheet = .dayDetails

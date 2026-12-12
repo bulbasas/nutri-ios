@@ -5,6 +5,7 @@ import SwiftUI
 ///     NoteBox(String(localized: "The terms have been updated. Please confirm again."))
 ///     NoteBox(reason, isWarning: true, actionTitle: "Retry") { ... }
 ///     NoteBox(offer, actionTitle: "Move") { ... } onHide: { ... }
+///     NoteBox(hint, onHide: { ... })                                  // only "Hide"
 struct NoteBox: View {
     private let text: String
     private let isWarning: Bool
@@ -28,6 +29,14 @@ struct NoteBox: View {
         self.action = action
         self.onHide = onHide
     }
+    /// A hint to read once: its only button is "Hide".
+    init(_ text: String, onHide: @escaping () -> Void) {
+        self.text = text
+        isWarning = false
+        actionTitle = nil
+        action = {}
+        self.onHide = onHide
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
@@ -39,7 +48,7 @@ struct NoteBox: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: text)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if actionTitle != nil {
+                if actionTitle != nil || onHide != nil {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: Space.s5) { buttons }
                         VStack(alignment: .leading, spacing: 0) { buttons }

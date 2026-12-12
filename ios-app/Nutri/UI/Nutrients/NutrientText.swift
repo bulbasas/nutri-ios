@@ -69,9 +69,14 @@ enum NutrientText {
     static func reached(_ table: NutrientTable, _ group: NutrientCatalogue.Group) -> String {
         String(localized: "\(table.reachedCount(group)) of \(table.main(group).count)")
     }
-    /// "Lowest: vitamin D 17%, iodine ≥ 24%". nil: nothing is under the norm, or too little is known to say so.
+    /// "Lowest: vitamin D 17%, iodine at least 24%": the line has room for the sign in words. nil: nothing is under the norm, or too little is
+    /// known to say so.
     static func lowest(_ table: NutrientTable) -> String? {
-        let names = table.furthest.map { $0.item.name.inside(.app) + " " + number($0) }
+        let names = table.furthest.map { row in
+            let name = row.item.name.inside(.app)
+            guard row.isLowerBound, let percent = row.percent else { return name + " " + number(row) }
+            return name + " " + String(localized: "at least \(NumberText.app.percent(percent))")
+        }
         let list = names.joined(separator: ", ")
         return list.isEmpty ? nil : String(localized: "Lowest: \(list)")
     }
