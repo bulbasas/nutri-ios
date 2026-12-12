@@ -30,6 +30,7 @@ enum ErrorText {
         case .linkExpired: String(localized: "This link has expired or was already used. Ask for a new one.")
 
         case .notFound: String(localized: "It is not there any more.")
+        case APIError.Code(rawValue: "under_age"): String(localized: "nutri is for people of 18 or older")
         case .limitReached: String(localized: "The limit of the account is reached. Try again tomorrow.")
         case .rateLimited, .aiBusy: String(localized: "Too many requests. Try again in a minute.")
         case .tooLarge, .badImage: String(localized: "This photo cannot be used. Choose another one.")

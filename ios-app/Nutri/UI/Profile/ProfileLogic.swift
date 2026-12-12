@@ -68,7 +68,8 @@ struct GoalDraft: Hashable, Sendable {
 
 /// The data about the person while they are typed. Every one may stay empty.
 struct PersonDraft: Hashable, Sendable {
-    static let years: ClosedRange<Double> = 1900...2020
+    /// Up to the year of those who turn 18 this year: the service is for adults, and the server refuses a younger year (under_age).
+    static var years: ClosedRange<Double> { 1900...Double(Calendar(identifier: .gregorian).component(.year, from: .now) - BeginDraft.adultAge) }
     static let heights: ClosedRange<Double> = 100...250
     static let goalWeights: ClosedRange<Double> = 20...400
 
