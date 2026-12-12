@@ -146,7 +146,7 @@ actor DemoServer: HTTPTransport {
         let rate = number(body["rate_pct"]) ?? 0, age = Double(data.today.year) - born
         let bmr = 10 * kg + 6.25 * height - 5 * age + (body["sex"] as? String == "m" ? 5 : -161), tdee = bmr * (number(body["activity"]) ?? 1.4)
         let raw = ((tdee + rate / 100 * kg * 1100) / 10).rounded() * 10
-        let kcal = max(1200, raw), protein = (kg * 1.6).rounded(), fat = (kcal * 0.3 / 9).rounded()
+        let kcal = max(1200, raw), protein = min((kg * 1.6).rounded(), (kcal * 0.35 / 4).rounded()), fat = (kcal * 0.3 / 9).rounded()
         let goals = Goals(kcal: kcal, protein: protein, fat: fat, carbs: max(0, ((kcal - protein * 4 - fat * 9) / 4).rounded()), fiber: 30)
         let warnings = raw < 1200 ? ["The calculated target was below 1200 kcal and was raised to 1200."] : []
         return try json(object: ["bmr": bmr.rounded(), "tdee": tdee.rounded(), "goals": try object(goals), "warnings": warnings])

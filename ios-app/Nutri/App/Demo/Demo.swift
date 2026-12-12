@@ -219,6 +219,18 @@ enum DemoLaunch {
         return demo
     }()
 
+    /// For the pictures of the store: scrolls `proxy` to `id` when the app was started on one of `screens`. A list that has just appeared, or
+    /// whose rows are still being measured, does not always scroll on the first try (12.12.2026: two of 56 frames were not scrolled), so it
+    /// tries again for three seconds; shoot.sh takes the picture after five.
+    static func scroll(_ proxy: ScrollViewProxy, to id: some Hashable, anchor: UnitPoint, on screens: DemoScreen...) async {
+        guard isOn, screens.contains(screen) else { return }
+        for wait in [300, 400, 500, 800, 1000] {
+            try? await Task.sleep(for: .milliseconds(wait))
+            if Task.isCancelled { return }
+            proxy.scrollTo(id, anchor: anchor)
+        }
+    }
+
     private static func value(_ name: String) -> String? {
         guard let i = arguments.firstIndex(of: name), i + 1 < arguments.count else { return nil }
         return arguments[i + 1]

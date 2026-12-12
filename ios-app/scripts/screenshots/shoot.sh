@@ -53,9 +53,9 @@ for size in "${SIZES[@]}"; do
   udid=$(simulator_for "$size")
   echo "$size: $(xcrun simctl list devices --json | node -e 'const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat().find((d) => d.udid === process.argv[1]); console.log(d.name)' "$udid")"
   xcrun simctl install "$udid" "$APP"
-  # Not the usual 9:41: the diary already has a lunch at 13:12.
+  # Not the usual 9:41: the diary already has a lunch at 13:12. A full battery without the bolt of the charger, as Apple shows it.
   xcrun simctl status_bar "$udid" override --time 19:04 --dataNetwork wifi --wifiMode active --wifiBars 3 \
-    --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+    --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
   for store in "${STORES[@]}"; do
     read -r name lang locale <<< "$store"
     if [ "$name" = lt ] && [ "$first" = 0 ]; then continue; fi

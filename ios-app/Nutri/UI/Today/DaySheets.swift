@@ -69,15 +69,24 @@ struct DayDetailsSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                if let day = app.day?.counted {
-                    VStack(alignment: .leading, spacing: Space.s6) {
-                        meals(day)
-                        nutrients(day)
-                        gaps(day)
+            ScrollViewReader { scroll in
+                ScrollView {
+                    if let day = app.day?.counted {
+                        VStack(alignment: .leading, spacing: Space.s6) {
+                            meals(day)
+                            nutrients(day)
+                            gaps(day)
+                            #if DEBUG
+                            // The picture for the store shows the cake with dashes: the bottom of the screen is cut off under the caption.
+                            if DemoLaunch.isOn, DemoLaunch.screen == .dayDetails { Color.clear.frame(height: 80).id("demo-end") }
+                            #endif
+                        }
+                        .padding(Space.s5)
                     }
-                    .padding(Space.s5)
                 }
+                #if DEBUG
+                .task { await DemoLaunch.scroll(scroll, to: "demo-end", anchor: .bottom, on: .dayDetails) }
+                #endif
             }
             .background(Theme.surface)
             .navigationTitle(Text(verbatim: DayText.title(app.date, today: app.today)))

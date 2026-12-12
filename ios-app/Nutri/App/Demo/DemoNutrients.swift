@@ -28,7 +28,7 @@ struct DemoNutrients: Sendable {
         }
         catalogue = NutrientCatalogue(groups: [
             group(.general, "General", "Общее", "Bendra"), group(.carbs, "Carbohydrates", "Углеводы", "Angliavandeniai"), group(.fats, "Fats", "Жиры", "Riebalai"),
-            group(.protein, "Protein and amino acids", "Белки и аминокислоты", "Baltymai ir amino rūgštys"),
+            group(.protein, "Protein and amino acids", "Белки и аминокислоты", "Baltymai ir aminorūgštys"),
             group(.vitamins, "Vitamins", "Витамины", "Vitaminai"), group(.minerals, "Minerals", "Минералы", "Mineralai"),
         ], nutrients: items)
         self.norms = norms

@@ -10,13 +10,16 @@ struct DiaryScreen: View {
     @State private var movingToDay: DiaryEntry?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var refused: Journal.Row?
+    /// The large title has gone up into the bar: there the whole weekday does not fit in Lithuanian ("gruodžio 10 d., ketvirtadi…").
+    @State private var isScrolled = false
 
     var body: some View {
         NavigationStack {
             content
                 .background(Theme.bg)
                 .navigationTitle(Text(verbatim: DayText.title(app.date, today: app.today, isShort: typeSize > .xLarge)))
-                .dateSubtitle(typeSize.isAccessibilitySize ? nil : DayText.long(app.date, today: app.today))
+                .dateSubtitle(typeSize.isAccessibilitySize ? nil : isScrolled ? DayText.compact(app.date, today: app.today)
+                                                                    : DayText.long(app.date, today: app.today))
                 .toolbar { buttons }
         }
         .task(id: app.date) { await loadPrevious() }
@@ -32,7 +35,7 @@ struct DiaryScreen: View {
     @ViewBuilder
     private var content: some View {
         if let state = app.day, state.loadedAt != nil || !state.day.entries.isEmpty || !state.rejected.isEmpty {
-            DayList(state: state, previous: previous, actions: actions, turns: turns)
+            DayList(state: state, previous: previous, actions: actions, turns: turns, isScrolled: $isScrolled)
         } else if let failure = app.dayFailure {
             LoadFailure("This day is not loaded", reason: failure) { Task { await app.refresh() } }
         } else {
@@ -92,6 +95,7 @@ private struct DayList: View {
     let previous: DayState?
     let actions: JournalActions
     let turns: DayTurns
+    @Binding var isScrolled: Bool
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -125,14 +129,13 @@ private struct DayList: View {
                 withAnimation(Motion.quick) { isHeadAway = isAway }
             }
             .overlay(alignment: .top) { if isHeadAway { PinnedDay(state: state).transition(.opacity) } }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, isUp in isScrolled = isUp }
             .onChange(of: app.router.mealToShow, initial: true) { _, meal in show(meal, scroll) }
             #if DEBUG
-            .task {
-                // The picture for the store shows all four plans.
-                guard DemoLaunch.isOn, DemoLaunch.screen == .diaryPlans else { return }
-                try? await Task.sleep(for: .milliseconds(300))
-                scroll.scrollTo("plans", anchor: .center)
-            }
+            // The pictures for the store: all four plans; the lunch Claude logged; the refused dinner.
+            .task { await DemoLaunch.scroll(scroll, to: "plans", anchor: .center, on: .diaryPlans) }
+            .task { await DemoLaunch.scroll(scroll, to: Meal.lunch, anchor: .center, on: .diaryLunch) }
+            .task { await DemoLaunch.scroll(scroll, to: Meal.dinner, anchor: .center, on: .diaryRefused) }
             #endif
         }
         .task(id: app.aiNewSince) { await showNewEntries() }
