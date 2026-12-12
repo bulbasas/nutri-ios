@@ -1,7 +1,8 @@
 import NutriKit
 import SwiftUI
 
-/// "Progress" in cards, as on the site 0.8.0 (Progress.tsx): the days on target, one nutrient by day, the averages, the weight.
+/// "Progress" in cards, as on the site 0.8.0 (Progress.tsx): the days on target, one nutrient by day, the averages, the weight, the body,
+/// the workouts of the week.
 ///
 /// Facts without reproach. Days that are not known in full say so and are not counted in an average; days without entries are gaps.
 struct ProgressScreen: View {
@@ -72,27 +73,43 @@ struct ProgressScreen: View {
     }
 
     private var sections: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                if let failure = model.reportFailure {
-                    NoteBox(String(localized: "Saved data is shown. \(failure)"), actionTitle: "Retry") { Task { await model.refresh(app, period, weightPeriod) } }
-                }
-                if hasDiary { days } else { beginning }
-                if let stats = model.stats[period] { VitaminsAverage(stats: stats, days: period.rawValue) }
-                WeightSection(model: model, period: $weightPeriod) { weighing = WeighingTarget(date: $0 ?? app.today) }
-                if let totals = model.report?.totals, let since = totals.firstDate {
-                    Text(verbatim: String(localized: "Diary kept since \(ProgressDate.withYear(since))") + " · " + String(localized: "\(totals.entries) entries"))
-                        .font(Typo.micro)
-                        .foregroundStyle(Theme.ink2)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                }
+        ScrollViewReader { proxy in
+            ScrollView {
+                cards.task { await scrollForDemo(proxy) }
             }
-            .padding(.horizontal, Space.s5)
-            .padding(.top, Space.s2)
-            .padding(.bottom, Space.s8)
+            .refreshable { await model.refresh(app, period, weightPeriod) }
         }
-        .refreshable { await model.refresh(app, period, weightPeriod) }
+    }
+    /// The picture "progress-body" shows the body and the workouts, under the weight.
+    private func scrollForDemo(_ proxy: ScrollViewProxy) async {
+        #if DEBUG
+        guard DemoLaunch.isOn, DemoLaunch.screen == .progressBody else { return }
+        try? await Task.sleep(for: .milliseconds(500))
+        proxy.scrollTo(BodySection.anchor, anchor: .top)
+        #endif
+    }
+
+    private var cards: some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            if let failure = model.reportFailure {
+                NoteBox(String(localized: "Saved data is shown. \(failure)"), actionTitle: "Retry") { Task { await model.refresh(app, period, weightPeriod) } }
+            }
+            if hasDiary { days } else { beginning }
+            if let stats = model.stats[period] { VitaminsAverage(stats: stats, days: period.rawValue) }
+            WeightSection(model: model, period: $weightPeriod) { weighing = WeighingTarget(date: $0 ?? app.today) }
+            BodySection(rows: model.bodyRows, bodyFat: model.bodyFatSeries).id(BodySection.anchor)
+            ActivitySection(week: model.report?.exercise)
+            if let totals = model.report?.totals, let since = totals.firstDate {
+                Text(verbatim: String(localized: "Diary kept since \(ProgressDate.withYear(since))") + " · " + String(localized: "\(totals.entries) entries"))
+                    .font(Typo.micro)
+                    .foregroundStyle(Theme.ink2)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, Space.s5)
+        .padding(.top, Space.s2)
+        .padding(.bottom, Space.s8)
     }
 
     /// A new account has no days to draw yet.

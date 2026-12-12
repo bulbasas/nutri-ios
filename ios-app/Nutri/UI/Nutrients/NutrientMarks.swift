@@ -5,12 +5,16 @@ import NutriKit
 import SwiftUI
 
 /// The vitamins and minerals of a day or of a period in one look.
+///
+///     CombView(table: table, after: outcome.then)     // with a meal that is only planned: ochre is now, green what the meal adds
 struct CombView: View {
     let table: NutrientTable
     var height: CGFloat = 84
+    /// The share of the norm, in per cent, with a planned meal, by code. Missing: unknown.
+    var after: [String: Double]?
 
     var body: some View {
-        let painter = CombPainter(table: table)
+        let painter = CombPainter(table: table, after: after)
         Canvas { context, box in painter.draw(context, box) }
             .frame(height: height)
             .accessibilityHidden(true)
@@ -19,11 +23,16 @@ struct CombView: View {
 
 private struct CombPainter {
     let table: NutrientTable
+    let after: [String: Double]?
 
     func draw(_ context: GraphicsContext, _ box: CGSize) {
         let comb = CombLayout(table, width: box.width)
         for column in comb.columns {
             let frame = CGRect(x: column.x, y: 0, width: column.width, height: box.height)
+            if let after {
+                planned(context, frame, now: column.fill, then: after[column.code].map { min(CombLayout.top, max(0, $0 / 100)) / CombLayout.top })
+                continue
+            }
             guard let fill = column.fill else {
                 NutrientPaint.outline(context, frame, radius: 3)
                 continue
@@ -39,6 +48,25 @@ private struct CombPainter {
             }
         }
         let line = box.height * (1 - CombLayout.norm)
+        drawNorm(context, comb, at: line)
+    }
+    /// As on the site: what there is now in ochre, also where it reaches the norm, and above it in green what the meal adds.
+    private func planned(_ context: GraphicsContext, _ frame: CGRect, now: Double?, then: Double?) {
+        guard now != nil || then != nil else {
+            NutrientPaint.outline(context, frame, radius: 3)
+            return
+        }
+        let whole = Path(roundedRect: frame, cornerRadius: 3)
+        context.fill(whole, with: .color(NutrientPaint.track))
+        var inside = context
+        inside.clip(to: whole)
+        func y(_ fill: Double) -> CGFloat { frame.maxY - frame.height * fill }
+        if let now { inside.fill(Path(CGRect(x: frame.minX, y: y(now), width: frame.width, height: frame.maxY - y(now))), with: .color(Theme.part)) }
+        if let then, then > now ?? 0 {
+            inside.fill(Path(CGRect(x: frame.minX, y: y(then), width: frame.width, height: y(now ?? 0) - y(then))), with: .color(Theme.ok))
+        }
+    }
+    private func drawNorm(_ context: GraphicsContext, _ comb: CombLayout, at line: CGFloat) {
         for group in comb.groups {
             let mark = CGRect(x: group.lowerBound, y: line - 0.5, width: group.upperBound - group.lowerBound, height: 1)
             context.fill(Path(mark), with: .color(Theme.ink.opacity(0.45)))

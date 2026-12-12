@@ -297,4 +297,85 @@ final class ProgressModelTests: XCTestCase {
         XCTAssertEqual(model.pendingWeights[app.today], .set(81.5))
         XCTAssertEqual(model.lastWeight(today: app.today), 81.5)
     }
+    func testTheBodyAndTheWorkoutsOfTheDemo() async throws {
+        let demo = Demo(.usual)
+        await demo.start(.progressBody)
+        let model = ProgressModel()
+        await model.refresh(demo.app, .week, .quarter)
+        XCTAssertEqual(model.bodyRows.map(\.part), [.fat, .waist, .chest], "the arm was never measured: no row, not a zero")
+        let series = try XCTUnwrap(model.bodyFatSeries)
+        XCTAssertEqual(series.points.count, 10)
+        XCTAssertEqual(series.points.last?.value, model.bodyRows.first?.value, "the row is the last measurement")
+        let odd = try XCTUnwrap(series.points.first { $0.value == 27.9 })
+        XCTAssertLessThan(odd.line, 25, "one odd reading of the scale does not bend the line")
+        let week = try XCTUnwrap(ActivityText.numbers(model.report?.exercise))
+        XCTAssertEqual(week.sessions, "3")
+        XCTAssertEqual(week.minutes, "145\u{A0}min")
+    }
+    func testANewAccountHasNoBodyAndNoWorkouts() async throws {
+        let demo = Demo(.newAccount)
+        await demo.start(.progress)
+        let model = ProgressModel()
+        await model.refresh(demo.app, .week, .quarter)
+        XCTAssertNotNil(model.report)
+        XCTAssertEqual(model.bodyRows, [], "nothing measured: no card")
+        XCTAssertNil(model.bodyFatSeries)
+        XCTAssertNotNil(model.report?.exercise, "the card of the workouts is there")
+        XCTAssertNil(ActivityText.numbers(model.report?.exercise), "and says in words that there were none")
+    }
+}
+
+/// The body and the workouts of "Progress", as on the site.
+final class BodyTests: XCTestCase {
+    private let today = DiaryDate("2026-12-10")!
+
+    private func report(body: String, exercise: String? = nil) throws -> ProgressReport {
+        let more = exercise.map { #","exercise":\#($0)"# } ?? ""
+        let json = #"{"today":"2026-12-10","weight":{"latest":null,"first":null,"goal_kg":null,"weekly_change_kg":null},"body":\#(body)\#(more)}"#
+        return try JSONDecoder().decode(ProgressReport.self, from: Data(json.utf8))
+    }
+
+    func testOnlyMeasuredPartsInTheOrderOfTheSite() throws {
+        let measured = try report(body: #"{"arm_cm":null,"waist_cm":{"date":"2026-12-01","value":78},"hips_cm":{"date":"2026-12-01","value":99},"bodyfat_pct":{"date":"2026-11-20","value":18.46},"chest_cm":null}"#)
+        let rows = BodyRow.rows(measured.body)
+        XCTAssertEqual(rows.map(\.part), [.fat, .waist], "a part never measured is no zero, and one the site does not show is not shown")
+        XCTAssertEqual(rows.map(\.amount), ["18.5\u{A0}%", "78\u{A0}cm"])
+        XCTAssertEqual(rows.first?.date, DiaryDate("2026-11-20"))
+        let nothing = try report(body: #"{"bodyfat_pct":null,"waist_cm":null,"chest_cm":null,"arm_cm":null}"#)
+        XCTAssertEqual(BodyRow.rows(nothing.body), [])
+    }
+
+    func testTheLineIsARunningMedianOfSeven() {
+        let values = [20.0, 20.4, 19.8, 35.0, 20.2, 20.0, 19.6, 19.9]
+        // Sent in any order: the chart goes from the oldest.
+        let series = BodySeries(values.enumerated().reversed().map { SeriesPoint(date: today.adding(days: $0.offset * 3 - 30), value: $0.element) })
+        XCTAssertEqual(series.points.map(\.value), values)
+        XCTAssertEqual(series.points[3].value, 35, "the dot stays where it was measured")
+        XCTAssertEqual(series.points[3].line, 20, "the line does not follow it")
+        XCTAssertEqual(series.points[0].line, 20.2, accuracy: 1e-9, "at the edge the window is shorter")
+        XCTAssertEqual(series.range, 19...36, "under 30 readings every one is in the chart, as on the site")
+        XCTAssertTrue(series.canDraw)
+        XCTAssertFalse(BodySeries([SeriesPoint(date: today, value: 20)]).canDraw, "one measurement makes no line")
+        XCTAssertEqual(BodySeries([SeriesPoint(date: today, value: 20, trend: 19.5)]).points.first?.line, 19.5, "a trend of the server comes first")
+    }
+
+    func testAnOddReadingAmongManyStaysOnTheEdge() {
+        var points = (0..<49).map { SeriesPoint(date: today.adding(days: -$0), value: 20 + Double($0 % 3) * 0.2) }
+        points.append(SeriesPoint(date: today.adding(days: -60), value: 48))
+        let series = BodySeries(points)
+        XCTAssertEqual(series.points.first?.date, today.adding(days: -60))
+        XCTAssertEqual(series.range, 19...21, "2 % of the readings on each side do not stretch the chart")
+        XCTAssertEqual(series.inside(48), 21)
+        XCTAssertEqual(series.point(near: today.adding(days: -58))?.value, 48)
+    }
+
+    func testWorkoutsOfTheWeek() throws {
+        let none = try report(body: "{}", exercise: #"{"week_kcal":0,"week_minutes":0,"week_sessions":0}"#)
+        XCTAssertNotNil(none.exercise)
+        XCTAssertNil(ActivityText.numbers(none.exercise), "no workouts: said in words, not as three zeros")
+        let some = try report(body: "{}", exercise: #"{"week_kcal":860.4,"week_minutes":145,"week_sessions":3}"#)
+        let week = try XCTUnwrap(ActivityText.numbers(some.exercise))
+        XCTAssertEqual([week.sessions, week.minutes, week.kcal], ["3", "145\u{A0}min", "860\u{A0}kcal"])
+        XCTAssertNil(ActivityText.numbers(try report(body: "{}").exercise), "a server without workouts: no card")
+    }
 }

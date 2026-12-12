@@ -9,12 +9,12 @@ final class ScreenUITests: XCTestCase {
     /// The values of `DemoScreen`, but for "scan" (no camera in the simulator) and "diary-refused" (it is behind "rejected").
     private static let screens = [
         "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-yesterday", "diary-plans", "diary-lunch", "diary-offline", "day-details", "calendar", "entry", "rejected",
-        "add", "scan-product", "recipes", "recipe", "progress", "profile",
+        "add", "scan-product", "recipes", "recipe", "recipe-facts", "progress", "progress-body", "profile",
     ]
     /// Those that open over another screen and take longer.
     private static let sheets = [
         "add-search", "add-phrase", "add-label", "add-quick", "add-food", "recipe-editor", "profile-targets", "profile-health", "profile-connections", "profile-sign-in",
-        "profile-deletion", "nutrients",
+        "profile-deletion", "nutrients", "food-card", "gaps",
     ]
     private static let main = ["sign-in", "consent", "diary", "add", "recipe", "progress", "profile"]
 

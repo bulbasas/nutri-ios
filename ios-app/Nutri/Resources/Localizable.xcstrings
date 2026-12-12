@@ -120,6 +120,40 @@
         }
       }
     },
+    "%@ kcal left": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "осталось %@ ккал"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "liko %@ kcal"
+          }
+        }
+      }
+    },
+    "%@ kcal left. Options from your own food": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось %@ ккал. Варианты из вашей еды"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liko %@ kcal. Variantai iš jūsų maisto"
+          }
+        }
+      }
+    },
     "%@ kcal of active energy": {
       "extractionState": "manual",
       "localizations": {
@@ -354,6 +388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 100 gramų"
+          }
+        }
+      }
+    },
+    "%@ per 100 kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ на 100 ккал"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 100 kcal"
           }
         }
       }
@@ -1275,6 +1326,23 @@
         }
       }
     },
+    "%lld of %lld known": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "известно %lld из %lld"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "žinoma %lld iš %lld"
+          }
+        }
+      }
+    },
     "%lld of %lld reach the norm": {
       "extractionState": "manual",
       "localizations": {
@@ -1541,6 +1609,89 @@
         }
       }
     },
+    "%lld times in the diary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld time in the diary"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld times in the diary"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld раз в дневнике"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld раза в дневнике"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld раз в дневнике"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld раза в дневнике"
+                }
+              }
+            }
+          }
+        },
+        "lt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kartą dienoraštyje"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kartus dienoraštyje"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld karto dienoraštyje"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kartų dienoraštyje"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 month": {
       "extractionState": "manual",
       "localizations": {
@@ -1639,6 +1790,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brūkšniniame kode yra nuo 8 iki 14 skaitmenų."
+          }
+        }
+      }
+    },
+    "A calorie target is needed to know what is left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы посчитать остаток, нужна цель по калориям."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Likučiui apskaičiuoti reikia kalorijų tikslo."
           }
         }
       }
@@ -2204,6 +2372,23 @@
         }
       }
     },
+    "After this you will be %@ kcal over target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После записи будет сверх цели на %@ ккал"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įrašius bus %@ kcal virš tikslo"
+          }
+        }
+      }
+    },
     "All": {
       "extractionState": "manual",
       "localizations": {
@@ -2251,6 +2436,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visi svėrimai"
+          }
+        }
+      }
+    },
+    "Almost no calories, so there is no number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почти нет калорий, поэтому числа нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalorijų beveik nėra, todėl skaičiaus nėra."
           }
         }
       }
@@ -2514,6 +2716,23 @@
         }
       }
     },
+    "Arm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рука"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranka"
+          }
+        }
+      }
+    },
     "At least 10 characters": {
       "extractionState": "manual",
       "localizations": {
@@ -2750,6 +2969,57 @@
         }
       }
     },
+    "Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тело"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kūnas"
+          }
+        }
+      }
+    },
+    "Body fat": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жир"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riebalai"
+          }
+        }
+      }
+    },
+    "Body fat chart": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "График жира"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riebalų grafikas"
+          }
+        }
+      }
+    },
     "Brand, optional": {
       "extractionState": "manual",
       "localizations": {
@@ -2780,6 +3050,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pusryčiai"
+          }
+        }
+      }
+    },
+    "Burned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сожжено"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudeginta"
           }
         }
       }
@@ -2969,6 +3256,23 @@
         }
       }
     },
+    "Calories of the day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калории дня"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienos kalorijos"
+          }
+        }
+      }
+    },
     "Calories of the entries are unknown": {
       "extractionState": "manual",
       "localizations": {
@@ -3122,6 +3426,23 @@
         }
       }
     },
+    "Changed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что изменено: %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas pakeista: %@"
+          }
+        }
+      }
+    },
     "Changes that were not saved: %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3220,6 +3541,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Patikrinkite paruošto patiekalo svorį."
+          }
+        }
+      }
+    },
+    "Chest": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Грудь"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krūtinė"
           }
         }
       }
@@ -3390,6 +3728,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uždaryti neišsaugojus?"
+          }
+        }
+      }
+    },
+    "Composition": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Состав"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudėtis"
+          }
+        }
+      }
+    },
+    "Composition score": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка состава"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudėties įvertinimas"
           }
         }
       }
@@ -3628,6 +4000,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nepavyko prisijungti. Bandykite dar kartą arba prisijunkite slaptažodžiu."
+          }
+        }
+      }
+    },
+    "Counted per 100 kcal, the same way for all foods.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Считается на 100 ккал, одинаково для всех продуктов."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaičiuojama 100 kcal, vienodai visiems produktams."
           }
         }
       }
@@ -5183,6 +5572,23 @@
         }
       }
     },
+    "In %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В порции %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porcijoje %@"
+          }
+        }
+      }
+    },
     "In centimetres, for example 175": {
       "extractionState": "manual",
       "localizations": {
@@ -5829,6 +6235,23 @@
         }
       }
     },
+    "Looking through your past meals…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Считаем по вашим прошлым приёмам пищи…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaičiuojame pagal ankstesnius jūsų valgymus…"
+          }
+        }
+      }
+    },
     "Looking up vitamins for new foods…": {
       "extractionState": "manual",
       "localizations": {
@@ -6407,6 +6830,23 @@
         }
       }
     },
+    "No workouts in 7 days.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За 7 дней тренировок нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per 7 dienas treniruočių nebuvo."
+          }
+        }
+      }
+    },
     "None of them is on target yet, %@ to %@ kcal": {
       "extractionState": "manual",
       "localizations": {
@@ -6539,6 +6979,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nenustatytas"
+          }
+        }
+      }
+    },
+    "Not similar, remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не похоже, убрать"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepanašu, pašalinti"
           }
         }
       }
@@ -6985,6 +7442,23 @@
         }
       }
     },
+    "Other options": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие варианты"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiti variantai"
+          }
+        }
+      }
+    },
     "Over target": {
       "extractionState": "manual",
       "localizations": {
@@ -7355,6 +7829,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Baltymai 1,6 g kilogramui, riebalai 30 % energijos, likusi dalis angliavandeniai: pradinės nutri reikšmės, jas galite pakeisti."
+          }
+        }
+      }
+    },
+    "Protein and fibre": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белок и клетчатка"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baltymai ir skaidulos"
           }
         }
       }
@@ -8683,6 +9174,23 @@
         }
       }
     },
+    "Sugars and saturated fat": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сахара и насыщенные жиры"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cukrūs ir sotieji riebalai"
+          }
+        }
+      }
+    },
     "Take a photo": {
       "extractionState": "manual",
       "localizations": {
@@ -8955,6 +9463,23 @@
         }
       }
     },
+    "The calorie target of the day is almost reached, there is no room for another meal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дневная цель по калориям почти набрана, места для ещё одного приёма пищи нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienos kalorijų tikslas beveik pasiektas, dar vienam valgymui vietos neliko."
+          }
+        }
+      }
+    },
     "The calories are counted from kilojoules.": {
       "extractionState": "manual",
       "localizations": {
@@ -9087,6 +9612,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dabartinis slaptažodis neteisingas."
+          }
+        }
+      }
+    },
+    "The databases do not tell added sugar from natural, so all of it counts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Базы не отличают добавленный сахар от природного, поэтому учтён весь"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazės neatskiria pridėtinio cukraus nuo natūralaus, todėl įskaičiuotas visas"
           }
         }
       }
@@ -9380,6 +9922,40 @@
         }
       }
     },
+    "The norms are those of adults, so there is no number for baby food.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нормы здесь взрослые, поэтому для детского питания числа нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normos skirtos suaugusiesiems, todėl kūdikių maistui skaičiaus nėra."
+          }
+        }
+      }
+    },
+    "The number describes the composition of the food. It does not say whether the food suits you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Число описывает состав продукта. Подходит ли он вам, оно не говорит."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaičius aprašo produkto sudėtį. Ar jis jums tinka, jis nepasako."
+          }
+        }
+      }
+    },
     "The numbers are hidden until the iPhone is unlocked.": {
       "extractionState": "manual",
       "localizations": {
@@ -9444,6 +10020,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slaptažodžiai nesutampa"
+          }
+        }
+      }
+    },
+    "The portion is reduced to %@ to fit into what is left": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порция уменьшена до %@, чтобы поместиться в остаток"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porcija sumažinta iki %@, kad tilptų į likutį"
           }
         }
       }
@@ -9533,6 +10126,23 @@
         }
       }
     },
+    "The score says nothing about alcohol, so there is no number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка не говорит об алкоголе, поэтому числа нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įvertinimas nieko nesako apie alkoholį, todėl skaičiaus nėra."
+          }
+        }
+      }
+    },
     "The server does not send vitamins and minerals yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -9597,6 +10207,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ženklas ≥ ir brūkšniavimas: dalies maisto ši reikšmė nežinoma, vadinasi, jos yra ne mažiau. Brūkšnys: nežinoma visai."
+          }
+        }
+      }
+    },
+    "The sign ≥: not all ingredients know the value.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знак ≥: значение знают не все ингредиенты."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ženklas ≥: reikšmę žino ne visi ingredientai."
           }
         }
       }
@@ -9788,6 +10415,23 @@
         }
       }
     },
+    "There are no fitting options yet. They come from your lunches and dinners of the last 4 weeks and from recipes that fit into what is left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подходящих вариантов пока нет. Они берутся из ваших обедов и ужинов за 4 недели и из рецептов, которые помещаются в остаток."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinkamų variantų kol kas nėra. Jie imami iš jūsų 4 savaičių pietų ir vakarienių bei receptų, kurie telpa į likutį."
+          }
+        }
+      }
+    },
     "There are no full days to count an average from.": {
       "extractionState": "manual",
       "localizations": {
@@ -9903,6 +10547,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cukrų daugiau nei angliavandenių."
+          }
+        }
+      }
+    },
+    "There is no number, some data is missing: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Числа нет, не хватает данных: %@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaičiaus nėra, trūksta duomenų: %@."
           }
         }
       }
@@ -10145,6 +10806,40 @@
         }
       }
     },
+    "This is a calculation from your past food and reference values, not medical advice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это расчёт по вашей прошлой еде и справочным нормам, а не медицинский совет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai skaičiavimas pagal ankstesnį jūsų maistą ir orientacines normas, o ne medicininis patarimas."
+          }
+        }
+      }
+    },
+    "This is eaten by the gram, so there is no number.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Такое едят граммами, поэтому числа нет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai valgoma gramais, todėl skaičiaus nėra."
+          }
+        }
+      }
+    },
     "This is roughly what you use in a day. The target is for keeping your weight.": {
       "extractionState": "manual",
       "localizations": {
@@ -10175,6 +10870,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tai savistaba, o ne medicininė rekomendacija."
+          }
+        }
+      }
+    },
+    "This is the composition, not advice. The limits are those of food labels in the EU and the UK.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это состав, а не совет. Границы взяты из правил для этикеток ЕС и Великобритании."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai sudėtis, o ne patarimas. Ribos paimtos iš ES ir Jungtinės Karalystės etikečių taisyklių."
           }
         }
       }
@@ -10876,6 +11588,40 @@
         }
       }
     },
+    "Vitamins unknown: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витамины неизвестны: %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitaminai nežinomi: %@"
+          }
+        }
+      }
+    },
+    "Waist": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Талия"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liemuo"
+          }
+        }
+      }
+    },
     "Waiting for the network": {
       "extractionState": "manual",
       "localizations": {
@@ -11097,6 +11843,23 @@
         }
       }
     },
+    "What fills the gaps": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чем закрыть пробелы"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuo užpildyti spragas"
+          }
+        }
+      }
+    },
     "What is already in the diary stays.": {
       "extractionState": "manual",
       "localizations": {
@@ -11127,6 +11890,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sudeginta prie likučio nepridedama."
+          }
+        }
+      }
+    },
+    "What is in the portion": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что в порции"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas porcijoje"
           }
         }
       }
@@ -11280,6 +12060,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Be sutikimo"
+          }
+        }
+      }
+    },
+    "Workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренировки"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treniruotės"
           }
         }
       }
@@ -11505,6 +12302,23 @@
         }
       }
     },
+    "Your recipe, one portion": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш рецепт, одна порция"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų receptas, viena porcija"
+          }
+        }
+      }
+    },
     "about %@": {
       "extractionState": "manual",
       "localizations": {
@@ -11552,6 +12366,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "daugiau nei rekomenduojama riba %@"
+          }
+        }
+      }
+    },
+    "above the target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "выше цели"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "virš tikslo"
           }
         }
       }
@@ -11852,6 +12683,23 @@
         }
       }
     },
+    "few vitamins and minerals": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "витаминов и минералов немного"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vitaminų ir mineralų nedaug"
+          }
+        }
+      }
+    },
     "from the database": {
       "extractionState": "manual",
       "localizations": {
@@ -12141,6 +12989,92 @@
         }
       }
     },
+    "last time %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "последний раз %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paskutinį kartą %@"
+          }
+        }
+      }
+    },
+    "level.high": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "high"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "много"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daug"
+          }
+        }
+      }
+    },
+    "level.low": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "low"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мало"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mažai"
+          }
+        }
+      }
+    },
+    "level.medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medium"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "средне"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vidutiniškai"
+          }
+        }
+      }
+    },
     "logged by %@": {
       "extractionState": "manual",
       "localizations": {
@@ -12192,6 +13126,23 @@
         }
       }
     },
+    "min": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мин"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min"
+          }
+        }
+      }
+    },
     "ml": {
       "extractionState": "manual",
       "localizations": {
@@ -12209,6 +13160,23 @@
         }
       }
     },
+    "mostly": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "больше всего"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daugiausia"
+          }
+        }
+      }
+    },
     "no data in the tables": {
       "extractionState": "manual",
       "localizations": {
@@ -12222,6 +13190,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "lentelėse duomenų nėra"
+          }
+        }
+      }
+    },
+    "norm %lld → %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у нормы %lld → %lld из %lld"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "norma %lld → %lld iš %lld"
           }
         }
       }
@@ -12273,6 +13258,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "įrašų nėra"
+          }
+        }
+      }
+    },
+    "now": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сейчас"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dabar"
+          }
+        }
+      }
+    },
+    "now %@, then %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сейчас %@, станет %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dabar %@, bus %@"
           }
         }
       }
@@ -12396,6 +13415,23 @@
         }
       }
     },
+    "of %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iš %@"
+          }
+        }
+      }
+    },
     "of %lld full days on target": {
       "extractionState": "manual",
       "localizations": {
@@ -12475,6 +13511,74 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "of %lld will reach the norm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из %lld будут у нормы"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iš %lld pasieks normą"
+          }
+        }
+      }
+    },
+    "of 100": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "из 100"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iš 100"
+          }
+        }
+      }
+    },
+    "of which saturates": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в том числе насыщенные"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iš jų sočiųjų"
+          }
+        }
+      }
+    },
+    "of which sugars": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "в том числе сахара"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iš jų cukrų"
           }
         }
       }
@@ -12632,6 +13736,109 @@
         }
       }
     },
+    "protein: %@, fibre: %@ per 100 kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "белок: %@, клетчатка: %@ на 100 ккал"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "baltymai: %@, skaidulos: %@ 100 kcal"
+          }
+        }
+      }
+    },
+    "share of the calories: sugars %@, saturated fat %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "доля калорий: сахара %@, насыщенные жиры %@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kalorijų dalis: cukrūs %@, sotieji riebalai %@"
+          }
+        }
+      }
+    },
+    "source.changes.frida": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A selection of nutrients, amino acids in grams, salt calculated from sodium, omega-3 and omega-6 only where their main acids were measured. Values that contradict each other are left out."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взята часть нутриентов, аминокислоты — в граммах, соль рассчитана по натрию, омега-3 и омега-6 даны только там, где измерены их основные кислоты. Значения, которые противоречат друг другу, пропущены."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paimta dalis maistinių medžiagų, aminorūgštys pateiktos gramais, druska apskaičiuota pagal natrį, omega-3 ir omega-6 pateiktos tik ten, kur išmatuotos pagrindinės jų rūgštys. Viena kitai prieštaraujančios reikšmės praleistos."
+          }
+        }
+      }
+    },
+    "source.changes.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values per 100 g or 100 ml, converted from grams to mg and µg."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значения на 100 г или 100 мл, переведены из граммов в мг и мкг."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reikšmės 100 g arba 100 ml, perskaičiuotos iš gramų į mg ir µg."
+          }
+        }
+      }
+    },
+    "source.changes.usda": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carbohydrate is shown without fibre, and where the fibre is unknown it is left out or marked \"with fibre\". Salt is calculated from sodium, vitamin D in IU is converted to µg; omega-3, omega-6 and niacin equivalents are summed from their parts. Fatty acid 18:3 published without a closer name is read as alpha-linolenic acid (ALA), which it nearly all is in ordinary food; not in spirulina and black currants, where much of it is gamma-linolenic acid. Values that contradict each other (amino acids above the protein, fatty acids above the fat) or that are in a wrong unit are left out."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Углеводы показаны без клетчатки; если клетчатка неизвестна, они пропущены или отмечены «с клетчаткой». Соль рассчитана по натрию, витамин D переведён из МЕ в мкг; омега-3, омега-6 и ниациновый эквивалент сложены из составляющих. Жирная кислота 18:3, опубликованная без уточнения, считается альфа-линоленовой (ALA): в обычной еде это почти всегда так, кроме спирулины и чёрной смородины, где значительная её часть — гамма-линоленовая. Значения, которые противоречат друг другу (аминокислот больше, чем белка, жирных кислот больше, чем жира) или даны в неверной единице, пропущены."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angliavandeniai rodomi be skaidulų; jei skaidulų kiekis nežinomas, jie praleisti arba pažymėti „su skaidulomis“. Druska apskaičiuota pagal natrį, vitaminas D perskaičiuotas iš TV į µg; omega-3, omega-6 ir niacino ekvivalentas sudėti iš sudedamųjų dalių. Riebalų rūgštis 18:3, paskelbta be patikslinimo, laikoma alfa linoleno rūgštimi (ALA): įprastame maiste beveik visada taip ir yra, išskyrus spiruliną ir juoduosius serbentus, kuriuose didelę jos dalį sudaro gama linoleno rūgštis. Reikšmės, kurios prieštarauja viena kitai (aminorūgščių daugiau nei baltymų, riebalų rūgščių daugiau nei riebalų) arba pateiktos netinkamu vienetu, praleistos."
+          }
+        }
+      }
+    },
     "target": {
       "extractionState": "manual",
       "localizations": {
@@ -12679,6 +13886,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "tikslas pasiektas"
+          }
+        }
+      }
+    },
+    "the calorie target is reached": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "цель по калориям набрана"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kalorijų tikslas pasiektas"
+          }
+        }
+      }
+    },
+    "the line is the norm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "линия — норма"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "linija – norma"
+          }
+        }
+      }
+    },
+    "the sugar is natural, from fruit, vegetables or milk; saturated fat %@ of the calories": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сахар природный, от фруктов, овощей или молока; насыщенные жиры %@ калорий"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cukrus natūralus, iš vaisių, daržovių ar pieno; sotieji riebalai %@ kalorijų"
           }
         }
       }
@@ -12768,6 +14026,23 @@
         }
       }
     },
+    "together with fibre": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "вместе с клетчаткой"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kartu su skaidulomis"
+          }
+        }
+      }
+    },
     "tomorrow": {
       "extractionState": "manual",
       "localizations": {
@@ -12838,6 +14113,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skenuoti"
+          }
+        }
+      }
+    },
+    "will be added": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "добавится"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prisidės"
           }
         }
       }

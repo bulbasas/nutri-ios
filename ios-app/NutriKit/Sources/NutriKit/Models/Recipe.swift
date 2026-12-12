@@ -44,10 +44,19 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     /// The name of the AI connection that saved the recipe; nil: the person did.
     public var loggedBy: String?
     public var createdAt: Date?
+    /// Only a single recipe has these (server 0.6.0): the score, and the vitamins in 100 g of the dish. `micros`: known from every ingredient;
+    /// `microsPartial`: known from some, so there is at least so much. nil: the list, or an older server.
+    public var score: FoodScore?
+    public var micros: [String: Double]?
+    public var microsPartial: [String: PartialAmount]?
+    /// Ingredients that do not say their vitamins have those of these foods.
+    public var similar: [SimilarFood]
 
     public init(id: String, name: String, servings: Double, yieldGrams: Double, per100: Nutrients, instructions: String? = nil,
-                photoID: String? = nil, items: [Item]? = nil, loggedBy: String? = nil, createdAt: Date? = nil) {
+                photoID: String? = nil, items: [Item]? = nil, loggedBy: String? = nil, createdAt: Date? = nil, score: FoodScore? = nil,
+                micros: [String: Double]? = nil, microsPartial: [String: PartialAmount]? = nil, similar: [SimilarFood] = []) {
         self.loggedBy = loggedBy; self.createdAt = createdAt
+        self.score = score; self.micros = micros; self.microsPartial = microsPartial; self.similar = similar
         self.id = id; self.name = name; self.servings = servings; self.yieldGrams = yieldGrams; self.per100 = per100
         self.instructions = instructions; self.photoID = photoID; self.items = items
         servingGrams = NutritionMath.round(yieldGrams / servings)
@@ -56,7 +65,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id, name, servings, yieldGrams = "yield_g", servingGrams = "serving_g", per100, perServing = "per_serving", instructions
-        case photoID = "photo_id", items, loggedBy = "logged_by", createdAt = "created_at"
+        case photoID = "photo_id", items, loggedBy = "logged_by", createdAt = "created_at", score, micros, microsPartial = "micros_partial", similar
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -76,6 +85,10 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
         items = c.maybe(.items, [Item].self)
         loggedBy = c.text(.loggedBy)
         createdAt = c.moment(.createdAt)
+        score = c.maybe(.score)
+        micros = c.amounts(.micros)
+        microsPartial = c.byCode(.microsPartial)
+        similar = c.list(.similar)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -91,6 +104,10 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
         try c.encodeIfPresent(items, forKey: .items)
         try c.encodeIfPresent(loggedBy, forKey: .loggedBy)
         try c.encodeMoment(createdAt, .createdAt)
+        try c.encodeIfPresent(score, forKey: .score)
+        try c.encodeIfPresent(micros, forKey: .micros)
+        try c.encodeIfPresent(microsPartial, forKey: .microsPartial)
+        if !similar.isEmpty { try c.encode(similar, forKey: .similar) }
     }
 }
 

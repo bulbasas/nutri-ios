@@ -367,19 +367,20 @@ final class AppModelTests: XCTestCase {
             case .nutrients: XCTAssertEqual(app.router.sheet, .nutrients(.day))
             case .entry: XCTAssertNotNil(app.router.sheet)
             case .calendar: XCTAssertEqual(app.router.sheet, .calendar)
+            case .gaps: XCTAssertEqual(app.router.sheet, .gaps)
             case .profile: XCTAssertEqual(app.router.sheet, .profile)
             case .profileTargets, .profileHealth, .profileConnections, .profileSignIn, .profileDeletion:
                 XCTAssertEqual(app.router.sheet, .profile)
                 XCTAssertNotNil(app.router.profilePage)
             case .add: XCTAssertEqual(app.router.tab, .add)
-            case .scan, .scanProduct, .addSearch, .addPhrase, .addLabel, .addQuick, .addFood:
+            case .scan, .scanProduct, .addSearch, .addPhrase, .addLabel, .addQuick, .addFood, .foodCard:
                 XCTAssertEqual(app.router.tab, .add)
                 XCTAssertNotNil(app.router.addAction)
             case .recipes: XCTAssertEqual(app.router.tab, .recipes)
-            case .recipe, .recipeEditor:
+            case .recipe, .recipeEditor, .recipeFacts:
                 XCTAssertEqual(app.router.tab, .recipes)
                 XCTAssertEqual(app.router.recipes.count, 1)
-            case .progress: XCTAssertEqual(app.router.tab, .progress)
+            case .progress, .progressBody: XCTAssertEqual(app.router.tab, .progress)
             case .diaryLunch: XCTAssertEqual(app.router.mealToShow, .lunch)
             case .diaryRefused:
                 XCTAssertEqual(app.router.mealToShow, .dinner)

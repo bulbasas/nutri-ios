@@ -159,23 +159,37 @@ private struct RecipePage: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let photo = recipe.photoID {
-                    PhotoImage(photoID: photo)
-                        .aspectRatio(1.35, contentMode: .fit)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let photo = recipe.photoID {
+                        PhotoImage(photoID: photo)
+                            .aspectRatio(1.35, contentMode: .fit)
+                    }
+                    VStack(alignment: .leading, spacing: Space.s4) {
+                        head
+                        numbers.frame(maxWidth: .infinity, alignment: .leading).card()
+                        if let items = recipe.items { ingredients(items).card() } else { noIngredients }
+                        RecipeFacts(recipe: recipe).padding(.vertical, -Space.s3).card().id(Self.facts)
+                        if let text = recipe.instructions { method(text).card() }
+                    }
+                    .padding(.horizontal, Space.s5)
+                    .padding(.vertical, Space.s4)
                 }
-                VStack(alignment: .leading, spacing: Space.s4) {
-                    head
-                    numbers.frame(maxWidth: .infinity, alignment: .leading).card()
-                    if let items = recipe.items { ingredients(items).card() } else { noIngredients }
-                    if let text = recipe.instructions { method(text).card() }
-                }
-                .padding(.horizontal, Space.s5)
-                .padding(.vertical, Space.s4)
+                .task { await scrollForDemo(proxy) }
             }
+            .photoUnderBar(recipe.photoID != nil)
         }
-        .photoUnderBar(recipe.photoID != nil)
+    }
+
+    private static let facts = "facts"
+    /// The picture "recipe-facts" shows the score and the composition.
+    private func scrollForDemo(_ proxy: ScrollViewProxy) async {
+        #if DEBUG
+        guard DemoLaunch.isOn, DemoLaunch.screen == .recipeFacts else { return }
+        try? await Task.sleep(for: .milliseconds(500))
+        proxy.scrollTo(Self.facts, anchor: .top)
+        #endif
     }
 
     private var head: some View {

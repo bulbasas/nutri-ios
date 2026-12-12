@@ -178,7 +178,7 @@ public struct NutrientOrigin: Hashable, Sendable, Identifiable {
 
 extension Array {
     /// Equal ones stay in their order: `sorted(by:)` does not promise that.
-    fileprivate func stablySorted(by isBefore: (Element, Element) -> Bool) -> [Element] {
+    func stablySorted(by isBefore: (Element, Element) -> Bool) -> [Element] {
         enumerated().sorted { a, b in isBefore(a.element, b.element) || (!isBefore(b.element, a.element) && a.offset < b.offset) }.map(\.element)
     }
 }

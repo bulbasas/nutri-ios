@@ -529,6 +529,22 @@ public actor DiaryStore {
         }
     }
 
+    /// The daily norms of the profile: from the server, else the last ones on the phone. They follow the sex and the age, so they are asked
+    /// every time and kept only for a card opened without a network.
+    public func norms() async throws -> [String: NutrientNorm] {
+        try checkOpen()
+        let f: DiskFile<[String: NutrientNorm]> = file("norms")
+        do {
+            let fresh = try await api.norms()
+            try checkOpen()
+            try? f.save(fresh, at: clock.now())
+            return fresh
+        } catch {
+            if let kept = f.loadOrDiscard(), !closed { return kept.value }
+            throw error
+        }
+    }
+
     /// The last report; weights of the queue are in `pendingWeights`.
     public func progress() -> Cached<ProgressReport>? { closed ? nil : file("progress").loadOrDiscard() }
     @discardableResult

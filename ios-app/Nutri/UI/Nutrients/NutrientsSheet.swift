@@ -63,6 +63,7 @@ struct NutrientsSheet: View {
                 NoteBox(String(localized: "Saved data is shown. \(failure)"), actionTitle: "Retry") { retry() }
             }
             head(table)
+            if range == .day, let day { GapsLink(day: day, isPushed: true) }
             list(table)
         } else if !model.isReady(range) {
             ProgressView().frame(maxWidth: .infinity, minHeight: 240)

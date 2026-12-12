@@ -50,6 +50,8 @@ enum DemoScreen: String, CaseIterable {
     case addSearch = "add-search"
     /// What comes after a scan: the sheet of the product.
     case scanProduct = "scan-product"
+    /// The sheet of a food with its card open: the score, the whole composition, the source.
+    case foodCard = "food-card"
     /// A phrase taken apart into foods.
     case addPhrase = "add-phrase"
     /// The form with the numbers of a nutrition label.
@@ -57,8 +59,14 @@ enum DemoScreen: String, CaseIterable {
     case addQuick = "add-quick"
     case addFood = "add-food"
     case recipes, recipe
+    /// A recipe with its score and composition open; what only some ingredients know has "≥". Scrolled down by the test that takes the picture.
+    case recipeFacts = "recipe-facts"
     case recipeEditor = "recipe-editor"
     case progress, profile
+    /// "Progress" scrolled to the body and the workouts of the week.
+    case progressBody = "progress-body"
+    /// "What fills the gaps" over the diary.
+    case gaps
     case profileTargets = "profile-targets"
     case profileHealth = "profile-health"
     case profileConnections = "profile-connections"
@@ -143,22 +151,24 @@ struct Demo {
         case .rejected: app.router.sheet = .rejected
         case .entry: app.router.sheet = app.day?.day.entries.first.map { .entry($0) }
         case .calendar: app.router.sheet = .calendar
+        case .gaps: app.router.sheet = .gaps
         case .add: app.openAdd()
         case .scan: app.openAdd(action: .scan)
         // A code nobody knows goes into the search field, and a word is no code.
         case .addSearch: app.openAdd(action: .product(barcode: DemoData(language: .app, today: app.today).searchWord))
         case .scanProduct: app.openAdd(action: .product(barcode: DemoData.barcode))
+        case .foodCard: app.openAdd(action: .product(barcode: DemoData.cardCode))
         case .addPhrase: app.openAdd(action: .phrase(DemoData(language: .app, today: app.today).phrase))
         // The stand-in for the reader does not look at the photo.
         case .addLabel: app.openAdd(action: .label(photo: Data()))
         case .addQuick: app.openAdd(action: .quick)
         case .addFood: app.openAdd(action: .ownFood)
         case .recipes: app.go(.recipes)
-        case .recipe: app.go(.recipe(id: DemoData.recipeID("bowl")))
+        case .recipe, .recipeFacts: app.go(.recipe(id: DemoData.recipeID("bowl")))
         case .recipeEditor:
             app.router.tab = .recipes
             app.router.recipes.append(RecipeLink(id: DemoData.recipeID("bowl"), isEditing: true))
-        case .progress: app.go(.progress)
+        case .progress, .progressBody: app.go(.progress)
         case .profile: app.go(.profile)
         case .profileTargets: app.openProfile(.targets)
         case .profileHealth: app.openProfile(.health)

@@ -14,6 +14,7 @@ actor DemoServer: HTTPTransport {
     private var foods: [Food]
     private var recipes: [Recipe]
     private var weights: [WeightPoint]
+    private let bodyFat: [SeriesPoint]
     private var connections: [[String: Any]]
     private var isOffline = false
     private var refusesEntries = false
@@ -43,6 +44,7 @@ actor DemoServer: HTTPTransport {
         foods = data.foods
         recipes = data.recipes
         weights = isNewAccount ? [] : data.weights
+        bodyFat = isNewAccount ? [] : data.bodyFat
         connections = isNewDay || isNewAccount ? [] : [data.connection]
     }
 
@@ -81,6 +83,8 @@ actor DemoServer: HTTPTransport {
         case "progress": return path.count == 1 ? try progress() : try series(query)
         case "stats": return try stats(Int(query["days"] ?? "") ?? 7)
         case "nutrients": return try json(vitamins.catalogue)
+        case "norms": return try json(["norms": vitamins.norms])
+        case "gaps": return try gaps()
         case "photos": return method == "POST" ? text(#"{"photo_id":"demo-photo"}"#) : nil
         case "connections":
             if method == "DELETE" { connections.removeAll { $0["id"] as? String == path.last } }
@@ -209,10 +213,24 @@ actor DemoServer: HTTPTransport {
                               grams: weight, recipeID: recipe.id, nutrients: NutritionMath.scale(recipe.per100, quantity: weight), source: .recipe,
                               createdAt: Date())
         }
-        let values = Nutrients(kcal: number(item["kcal"]), protein: number(item["protein_g"]), fat: number(item["fat_g"]), carbs: number(item["carbs_g"]),
-                               fiber: number(item["fiber_g"]))
+        let values = Nutrients(kcal: number(item["kcal"]), protein: number(item["protein_g"]), fat: number(item["fat_g"]),
+                               saturatedFat: number(item["sat_fat_g"]), carbs: number(item["carbs_g"]), sugars: number(item["sugars_g"]),
+                               fiber: number(item["fiber_g"]), salt: number(item["salt_g"]))
+        let micros = (item["micros"] as? [String: Any])?.compactMapValues { number($0) }
         return DiaryEntry(id: id, date: day, meal: meal, name: item["name"] as? String ?? "", amount: grams ?? 1, unit: grams == nil ? "serving" : "g",
-                          grams: grams, nutrients: values, source: .manual, isEstimated: item["estimated"] as? Bool ?? false, createdAt: Date())
+                          grams: grams, nutrients: values, source: .manual, isEstimated: item["estimated"] as? Bool ?? false, createdAt: Date(),
+                          micros: micros)
+    }
+    /// As the server: today with its vitamins, the lunches, dinners and snacks of four weeks with theirs, the recipes of which a portion fits.
+    private func gaps() throws -> Data {
+        let t = data.today, today = vitamins.complete(day(t))
+        let past = try (1...27).compactMap { ago -> [String: Any]? in
+            let d = vitamins.complete(day(t.adding(days: -ago))), meals = d.entries.filter { $0.meal != .breakfast }
+            return meals.isEmpty ? nil : ["date": d.date.description, "entries": try meals.map { try object($0) }]
+        }
+        let room = (goals?.kcal).map { $0 - (today.totals.kcal ?? 0) } ?? 0
+        let fits = recipes.filter { ($0.perServing.kcal ?? .infinity) <= room }.prefix(12).map { vitamins.complete($0) }
+        return try json(object: ["day": try object(today), "past": past, "recipes": try fits.map { try object($0) }])
     }
     private func change(_ body: [String: Any]) -> EntryChange {
         func value(_ key: String) -> FieldChange<Double> { body[key] == nil ? .keep : number(body[key]).map { .set($0) } ?? .clear }
@@ -249,11 +267,14 @@ actor DemoServer: HTTPTransport {
                 let words = (query["q"] ?? "").lowercased()
                 return try json(["foods": foods.filter { $0.name.lowercased().contains(words) }])
             case "barcode":
+                if path.last == DemoData.cardCode, let salmon = foods.first(where: { $0.id == "food-salmon" }) { return try json(["food": salmon]) }
                 guard let found = foods.first(where: { $0.barcode != nil && $0.barcode == path.last }) else { return text(#"{"food":null}"#) }
                 return try json(["food": found])
-            default: return try foods.first { $0.id == place }.map { try json(["food": $0]) }
+            default: return try foods.first { $0.id == place }.map { try json(object: ["food": card($0)]) }
             }
         }
+        // "Not similar": the demo takes nothing from similar foods (DemoNutrients), so there is nothing to take away.
+        if method == "DELETE", path.count == 3, path[2] == "similar" { return foods.contains { $0.id == place && $0.isMine } ? ok : nil }
         if method == "DELETE" {
             foods.removeAll { $0.id == place }
             return ok
@@ -266,6 +287,40 @@ actor DemoServer: HTTPTransport {
         foods.insert(saved, at: 0)
         return try json(["food": saved])
     }
+
+    /// The card of a food: the food of the lists with the whole composition, the score and where the numbers come from. Without the number of
+    /// the food in its database: the demo foods are not those of the databases.
+    private func card(_ food: Food) throws -> [String: Any] {
+        var card = try object(food)
+        card["micros"] = vitamins.micros(of: food) ?? NSNull()
+        card["score"] = try object(vitamins.score(of: food))
+        card["carbs_with_fiber"] = false
+        card["source_id"] = NSNull()
+        if food.isMine {
+            card["data_source"] = NSNull()
+            card["source_info"] = NSNull()
+        } else if food.barcode != nil {
+            card["data_source"] = "off"
+            card["source_info"] = ["name": "Open Food Facts", "short": "Open Food Facts (ODbL)", "version": NSNull(), "licence": "ODbL 1.0",
+                                   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/", "url": "https://openfoodfacts.org",
+                                   "attribution": "Contains data from Open Food Facts, openfoodfacts.org, under the Open Database Licence (ODbL)",
+                                   "changes": "Values per 100 g or 100 ml, converted from grams to mg and µg."]
+        } else {
+            card["data_source"] = "usda_foundation"
+            card["source_info"] = ["name": "USDA FoodData Central, Foundation Foods", "short": "USDA FoodData Central (CC0)", "version": "2026-10-29",
+                                   "licence": "CC0 1.0 (public domain)", "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+                                   "url": "https://fdc.nal.usda.gov",
+                                   "attribution": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. fdc.nal.usda.gov",
+                                   "changes": Self.usdaChanges]
+        }
+        return card
+    }
+
+    /// As the server has it (`GET /sources`).
+    private static let usdaChanges = "Carbohydrate is shown without fibre, and where the fibre is unknown it is left out or marked \"with fibre\". Salt is calculated "
+        + "from sodium, vitamin D in IU is converted to µg; omega-3, omega-6 and niacin equivalents are summed from their parts. Fatty acid 18:3 published without "
+        + "a closer name is read as alpha-linolenic acid (ALA), which it nearly all is in ordinary food; not in spirulina and black currants, where much of it is "
+        + "gamma-linolenic acid. Values that contradict each other (amino acids above the protein, fatty acids above the fat) or that are in a wrong unit are left out."
 
     private func recipe(_ method: String, _ path: [String], _ body: [String: Any]) throws -> Data? {
         if path.count == 1, method == "POST" {
@@ -294,7 +349,7 @@ actor DemoServer: HTTPTransport {
         case "PATCH": recipes[i].photoID = body["photo_id"] as? String
         default: break
         }
-        return try json(["recipe": recipes[i]])
+        return try json(["recipe": vitamins.complete(recipes[i])])
     }
     /// The numbers come from the ingredients: those of the database by `foodID`, an estimate with its own.
     private func made(_ id: String, _ body: [String: Any], over old: Recipe? = nil) -> Recipe? {
@@ -324,15 +379,25 @@ actor DemoServer: HTTPTransport {
         var weight: [String: Any] = ["goal_kg": 64, "weekly_change_kg": -0.25]
         weight["latest"] = at(weights.last)
         weight["first"] = at(weights.first)
-        let waist: [String: Any] = ["date": t.adding(days: -9).description, "value": 78]
+        // As the server: every part, null where it was never measured. The arm stays so.
+        var body: [String: Any] = ["bodyfat_pct": NSNull(), "waist_cm": NSNull(), "chest_cm": NSNull(), "arm_cm": NSNull()]
+        if let fat = bodyFat.last {
+            body["bodyfat_pct"] = ["date": fat.date.description, "value": fat.value]
+            body["waist_cm"] = ["date": t.adding(days: -9).description, "value": 78]
+            body["chest_cm"] = ["date": t.adding(days: -9).description, "value": 91.5]
+        }
+        // The workouts an AI has written down this week; a new account has none.
+        let exercise: [String: Any] = bodyFat.isEmpty ? ["week_kcal": 0, "week_minutes": 0, "week_sessions": 0]
+            : ["week_kcal": 860, "week_minutes": 145, "week_sessions": 3]
         let totals: [String: Any] = ["first_date": t.adding(days: -90).description, "logged_days": 84, "entries": 512]
-        let report: [String: Any] = ["today": t.description, "weight": weight, "body": ["waist_cm": waist], "totals": totals]
+        let report: [String: Any] = ["today": t.description, "weight": weight, "body": body, "exercise": exercise, "totals": totals]
         return try JSONSerialization.data(withJSONObject: report)
     }
     private func series(_ query: [String: String]) throws -> Data? {
         let kind = MetricSeries.Kind(rawValue: query["kind"] ?? ""), first = data.today.adding(days: -(Int(query["days"] ?? "") ?? 3650))
         var points: [SeriesPoint] = []
         if kind == .weight { points = weights.map { SeriesPoint(date: $0.date, value: $0.kg, trend: $0.trend) } }
+        if kind == .bodyFat { points = bodyFat }
         if kind == .kcal {
             for ago in (0..<15).reversed() {
                 let d = day(data.today.adding(days: -ago))

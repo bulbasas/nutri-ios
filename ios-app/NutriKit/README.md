@@ -131,6 +131,7 @@ for await change in await store.changes() {
 .recipe(recipe, servings: 1.5, date:, meal:)
 .recipe(recipe, grams: 320, date:, meal:)
 .quick(name: "Обед", kcal: 600, protein: nil, date:, meal:)   // неизвестное не передаём
+.again(name:, foodID:, recipeID:, grams:, nutrients:, micros:, isEstimated:, date:, meal:)  // прошлая еда ещё раз: продукт и рецепт по id, свободная запись со всем, что знает, и витаминами
 ```
 
 Без сети недоступны (повтор удвоил бы запись): `copyMeal(_:from:to:as:)`, `addExercise`, `deleteExercise`, `setGoals`, `updateFood`, `deleteFood`.
@@ -166,7 +167,10 @@ try await store.deleteRecipe(id: recipe.id)                   // сразу уб
 - `day.nutrients`, `day.norms`, `day.nutrientsComing` (сервер прямо сейчас подбирает витамины: перечитать день через несколько секунд), `entry.micros`, `entry.similar`, `entry.dataSource`; `stats.nutrients`, `stats.norms`; `food.similar`;
 - `try await store.nutrientCatalogue()`: названия, единицы и группы; раз в сутки с сервера, без сети прошлые; `not_found` означает сервер без витаминов;
 - `NutrientTable(catalogue, day: day)` или `(catalogue, stats: stats)`: `main`, `reachedCount`, `furthest`, `below`, `unknown`, `others`; строка `NutrientRow`: `value`, `percent`, `isLowerBound` («≥»), `isBlank`, `excess`, `sources(in: day.entries)`; `NutrientOrigin.parts(of: day.entries)`: «Откуда цифры»;
-- числа: `NumberText.app.significant(v)`, `.like(v, norm:)`, `.percent(p)`.
+- числа: `NumberText.app.significant(v)`, `.like(v, norm:)`, `.percent(p)`;
+- карточка продукта: `session.api.foodDetails(id:)` → `FoodDetails` (`food`, `micros` на 100 г, `score: FoodScore`, `source: FoodSourceInfo`, `dataSource`, `sourceID`, `sourceLine`); `refuseSimilar(foodID:)` — «не похоже» для своего продукта; у рецепта из `recipe(id:)` — `score`, `micros`, `microsPartial` («≥», с долей калорий), `similar`;
+- `try await store.norms()`: нормы профиля, без сети прошлые; `FoodComposition(catalogue, per100:grams:norms:)` и `(catalogue, recipe:norms:)` — состав количества по группам; `FoodLevel.lines(...)` — состав словами для сервера без оценки;
+- «Чем закрыть пробелы»: `session.api.gaps()` → `GapsSources` (`day` с нутриентами, `past` — обеды, ужины и перекусы 27 дней с витаминами записей, `recipes` — свои рецепты, порция которых помещается в остаток). Только с сетью, не кэшируется.
 
 Суммы считает сервер. В ответе на изменение их нет: на экране остаются прежние, после отправки очереди `sync()` сам перечитывает день. Правила те же, что в `Nutrients.tsx`: `NutrientTests` сверяет их с результатом функций сайта на тех же ответах сервера (`Fixtures/nutrients_web.json`).
 

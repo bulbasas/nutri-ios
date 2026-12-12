@@ -73,6 +73,8 @@ struct DemoData: Sendable {
 
     /// Of the cottage cheese: what "scan-product" shows.
     static let barcode = "4770000000013"
+    /// "food-card": the demo server finds the baked salmon by it, a food of the tables with its whole composition. The salmon itself has no code.
+    static let cardCode = "4770000000037"
 
     var foods: [Food] {
         [
@@ -209,6 +211,13 @@ struct DemoData: Sendable {
         stride(from: 90, through: 0, by: -3).map { ago in
             let trend = 66.4 + Double(ago) * 0.035, wave = [0.3, -0.2, 0.1, -0.4, 0.2][(ago / 3) % 5]
             return WeightPoint(date: today.adding(days: -ago), kg: NutritionMath.round(trend + wave, digits: 1), trend: NutritionMath.round(trend, digits: 2))
+        }
+    }
+    /// Body fat from the scale, every ten days; one reading is off, as scales do, and the line does not follow it.
+    var bodyFat: [SeriesPoint] {
+        stride(from: 90, through: 0, by: -10).map { ago in
+            let value = ago == 40 ? 27.9 : 24.6 - Double(90 - ago) * 0.018 + [0.3, -0.2, 0.1, -0.3, 0.2][(ago / 10) % 5]
+            return SeriesPoint(date: today.adding(days: -ago), value: NutritionMath.round(value, digits: 1))
         }
     }
 }

@@ -57,7 +57,7 @@ struct AmountSheet: View {
                 usualAmounts
                 MacroBars(values: MacroValue.all(totals: total, goals: nil, incomplete: []))
                 if let after { DayPreview(day: after) }
-                source
+                FoodFacts(food: food, grams: grams)
             }
             .padding(.horizontal, Space.s5)
             .padding(.vertical, Space.s4)
@@ -70,8 +70,8 @@ struct AmountSheet: View {
         .selectsTextOnFocus()
         .task {
             #if DEBUG
-            // The picture for the store shows the product and not the keyboard.
-            if DemoLaunch.isOn, DemoLaunch.screen == .scanProduct { return }
+            // The picture for the store shows the product and not the keyboard; that of the card shows the card.
+            if DemoLaunch.isOn, DemoLaunch.screen == .scanProduct || DemoLaunch.screen == .foodCard { return }
             #endif
             isFocused = true
         }
@@ -172,15 +172,6 @@ struct AmountSheet: View {
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -Space.s5)
-    }
-
-    @ViewBuilder
-    private var source: some View {
-        if let words = food.attribution {
-            Text("Source: \(words)")
-                .font(Typo.micro)
-                .foregroundStyle(Theme.ink2)
-        }
     }
 
     private var buttons: some View {

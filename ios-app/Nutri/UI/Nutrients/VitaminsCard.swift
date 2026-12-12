@@ -1,4 +1,5 @@
-// The vitamins and minerals in one look: a row of "Today" and a part of "Progress". A tap opens the whole list (NutrientsSheet).
+// The vitamins and minerals in one look: a row of "Today" and a part of "Progress". A tap opens the whole list (NutrientsSheet). Under those of
+// today, when it is worth it, the way to "What fills the gaps".
 // Both appear only when the server sends vitamins; an older one sends none, then there is nothing here.
 import NutriKit
 import SwiftUI
@@ -30,7 +31,8 @@ struct VitaminsRow: View {
         let hasSums = day.nutrients != nil && day.norms != nil && !day.entries.isEmpty
         if hasSums || day.nutrientsComing {
             let table = catalogue.flatMap { NutrientTable($0, day: day) }.flatMap { $0.main.isEmpty ? nil : $0 }
-            let isEmpty = table == nil && !day.nutrientsComing
+            let offersGaps = GapsPlan.canOffer(day, isOnline: app.isOnline)
+            let isEmpty = table == nil && !day.nutrientsComing && !offersGaps
             VStack(alignment: .leading, spacing: 0) {
                 if !isEmpty {
                     VStack(alignment: .leading, spacing: Space.s3) {
@@ -42,6 +44,8 @@ struct VitaminsRow: View {
                                 .font(Typo.micro)
                                 .foregroundStyle(Theme.ink2)
                         }
+                        // As on the site: in the card of the vitamins, under them.
+                        if offersGaps { GapsLink(day: day).hairline(table != nil || day.nutrientsComing) }
                     }
                     .card()
                 }

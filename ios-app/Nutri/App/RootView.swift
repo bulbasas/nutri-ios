@@ -43,6 +43,7 @@ private struct SheetContent: View {
         case .dayDetails: DayDetailsSheet()
         case .nutrients(let range): NutrientsSheet(range)
         case .calendar: CalendarSheet()
+        case .gaps: GapsSheet()
         case .rejected: RejectedSheet()
         case .setPassword(let token): SetPasswordSheet(token: token)
         }

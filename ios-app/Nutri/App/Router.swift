@@ -10,6 +10,8 @@ enum AppSheet: Hashable, Identifiable {
     case dayDetails
     case nutrients(NutrientRange)
     case calendar
+    /// "What fills the gaps" of today.
+    case gaps
     /// Changes the server has refused.
     case rejected
     /// A link from an invitation or a password reset. It is also shown before signing in.
@@ -22,6 +24,7 @@ enum AppSheet: Hashable, Identifiable {
         case .dayDetails: "day"
         case .nutrients: "nutrients"
         case .calendar: "calendar"
+        case .gaps: "gaps"
         case .rejected: "rejected"
         case .setPassword: "password"
         }

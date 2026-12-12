@@ -72,7 +72,7 @@ struct NutrientRowView: View {
 }
 
 /// Points down when the part under it is closed, up when it is open.
-private struct FoldMark: View {
+struct FoldMark: View {
     let isOpen: Bool
 
     var body: some View {

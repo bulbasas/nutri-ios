@@ -228,5 +228,15 @@
   "%@ kg to the target": {"ru": "До цели %@ кг", "lt": "Iki tikslo %@ kg"},
   "The weight is at the target": {"ru": "Вес у цели", "lt": "Svoris ties tikslu"},
   "Set a target weight": {"ru": "Задать целевой вес", "lt": "Nustatyti tikslinį svorį"},
+  "Body": {"ru": "Тело", "lt": "Kūnas"},
+  "Body fat": {"ru": "Жир", "lt": "Riebalai"},
+  "Waist": {"ru": "Талия", "lt": "Liemuo"},
+  "Chest": {"ru": "Грудь", "lt": "Krūtinė"},
+  "Arm": {"ru": "Рука", "lt": "Ranka"},
+  "Body fat chart": {"ru": "График жира", "lt": "Riebalų grafikas"},
+  "Workouts": {"ru": "Тренировки", "lt": "Treniruotės"},
+  "Burned": {"ru": "Сожжено", "lt": "Sudeginta"},
+  "min": {"ru": "мин", "lt": "min"},
+  "No workouts in 7 days.": {"ru": "За 7 дней тренировок нет.", "lt": "Per 7 dienas treniruočių nebuvo."},
   "_verbatim": ["Apple", "Google"]
 }

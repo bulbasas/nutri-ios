@@ -22,6 +22,8 @@ final class ProgressModel {
     private(set) var todayDiary: DiaryDay?
     /// The last weighing in Apple Health, when the person lets nutri read it.
     private(set) var healthWeight: HealthWeight?
+    /// All measurements of body fat, for its chart. nil: not loaded, or never measured.
+    private(set) var bodyFat: [SeriesPoint]?
 
     /// Something of the first loading has come, or has failed.
     var isOpened: Bool { report != nil || reportFailure != nil }
@@ -42,6 +44,7 @@ final class ProgressModel {
             statsSavedAt[period] = saved.savedAt
         }
         await readWeights(app, weightPeriod)
+        if bodyFat == nil, let saved = await app.store?.series(.bodyFat, .all), bodyFat == nil { bodyFat = saved.value.points }
     }
     func readWeights(_ app: AppModel, _ period: WeightPeriod) async {
         guard weights[period] == nil, let saved = await app.store?.series(.weight, period.series), weights[period] == nil else { return }
@@ -54,8 +57,18 @@ final class ProgressModel {
         async let stats: Void = refreshStats(app, period)
         async let weights: Void = refreshWeights(app, weightPeriod)
         _ = await (report, stats, weights)
+        await refreshBodyFat(app)
         await readPhone(app)
     }
+    /// Asked only when the report has a measurement of body fat, as on the site: without one there is no chart. Not loaded, it is simply not drawn.
+    func refreshBodyFat(_ app: AppModel) async {
+        guard let store = app.store, hasBodyFat else { return }
+        if let series = try? await store.refreshSeries(.bodyFat, .all) { bodyFat = series.points }
+    }
+    var bodyRows: [BodyRow] { BodyRow.rows(report?.body ?? []) }
+    /// nil without a measurement in the report: a chart kept from before would show what is gone.
+    var bodyFatSeries: BodySeries? { hasBodyFat ? bodyFat.map(BodySeries.init) : nil }
+    private var hasBodyFat: Bool { report?.body.contains { $0.kind == MetricSeries.Kind.bodyFat.rawValue } == true }
     private func refreshReport(_ app: AppModel) async {
         guard let store = app.store else { return }
         do {

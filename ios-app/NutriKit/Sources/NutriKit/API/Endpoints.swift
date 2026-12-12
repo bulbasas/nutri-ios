@@ -3,6 +3,12 @@ import Foundation
 private struct TokenAnswer: Decodable { let token: String }
 private struct UserAnswer: Decodable { let user: UserProfile }
 private struct FoodAnswer: Decodable { let food: Food }
+private struct FoodDetailsAnswer: Decodable { let food: FoodDetails }
+private struct NormsAnswer: Decodable {
+    let norms: [String: NutrientNorm]
+    enum CodingKeys: String, CodingKey { case norms }
+    init(from decoder: Decoder) throws { norms = try decoder.container(keyedBy: CodingKeys.self).byCode(.norms) ?? [:] }
+}
 private struct MaybeFoodAnswer: Decodable { let food: Food? }
 private struct PhotoAnswer: Decodable {
     let id: String
@@ -153,6 +159,14 @@ extension APIClient {
         let a: FoodAnswer = try await send("GET", "/foods/\(Self.escape(id))")
         return a.food
     }
+    /// The same card with the whole composition, the score and the source. An older server gives only the food.
+    public func foodDetails(id: String) async throws -> FoodDetails {
+        let a: FoodDetailsAnswer = try await send("GET", "/foods/\(Self.escape(id))")
+        return a.food
+    }
+    /// "This is another food": the vitamins of similar foods go away from the food and from the diary, and are not looked up again.
+    /// Own foods only; `not_found` for the others.
+    public func refuseSimilar(foodID: String) async throws { try await run("DELETE", "/foods/\(Self.escape(foodID))/similar") }
     /// With an `id` made on the phone the request can be repeated safely.
     public func createFood(_ draft: FoodDraft, id: String? = nil) async throws -> SavedFood { try await send("POST", "/foods", body: .json(draft.body(id: id))) }
     /// Own foods only.
@@ -235,6 +249,13 @@ extension APIClient {
     }
     /// Names, units and groups of all nutrients. `not_found`: a server without vitamins.
     public func nutrientCatalogue() async throws -> NutrientCatalogue { try await send("GET", "/nutrients", auth: false) }
+    /// The daily norms for the sex and the age of the profile, by the codes of the nutrients.
+    public func norms() async throws -> [String: NutrientNorm] {
+        let a: NormsAnswer = try await send("GET", "/norms")
+        return a.norms
+    }
+    /// "What fills the gaps": today, the meals of four weeks and the recipes that fit, all with their vitamins. Not kept: it is about this moment.
+    public func gaps() async throws -> GapsSources { try await send("GET", "/gaps") }
 
     // MARK: Photos
 

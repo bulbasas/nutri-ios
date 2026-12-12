@@ -50,7 +50,8 @@ struct DemoNutrients: Sendable {
         // What the diary has a column for.
         for (code, value) in [("protein_g", n.protein), ("sugars_g", n.sugars), ("sat_fat_g", n.saturatedFat), ("fiber_g", n.fiber), ("salt_g", n.salt)] { micros[code] = value }
         entry.dataSource = entry.isEstimated ? .aiEstimate : nil
-        entry.micros = values[key] == nil ? nil : micros
+        // An entry logged again from "What fills the gaps" brings its own.
+        entry.micros = values[key] == nil ? entry.micros : micros
     }
     /// The food of the demo, or the kind of lunch the AI has written down.
     private func key(of entry: DiaryEntry) -> String {
@@ -81,6 +82,99 @@ struct DemoNutrients: Sendable {
                                     percent: known.isEmpty ? nil : percent(code, value))
         }
         return all
+    }
+
+    // MARK: The card of a food and of a recipe
+
+    /// In 100 g or ml, as the card of a food has them. nil: an own food, the tables do not have it.
+    func micros(of food: Food) -> [String: Double]? { food.isMine ? nil : values[String(food.id.dropFirst("food-".count))] }
+    /// The score of the card. Whole fruit has natural sugar, as the server reads it from the group of the database.
+    func score(of food: Food) -> FoodScore {
+        Self.score(food.per100, micros: micros(of: food), norms: norms, naturalSugar: food.id == "food-banana" || food.id == "food-apple")
+    }
+    /// A single recipe as the server sends it: the vitamins in 100 g of the dish and the score. What only some ingredients know is "at least",
+    /// with the share of the calories that know it.
+    func complete(_ recipe: Recipe) -> Recipe {
+        var r = recipe
+        let items = recipe.items ?? [], yield = recipe.yieldGrams
+        guard !items.isEmpty, yield > 0 else { return r }
+        func known(_ item: Recipe.Item) -> [String: Double]? { item.foodID.flatMap { values[String($0.dropFirst("food-".count))] } }
+        let kcal = items.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) }
+        var all: [String: Double] = [:], partial: [String: PartialAmount] = [:]
+        for code in catalogue.nutrients.map(\.code) {
+            let knowers = items.filter { known($0)?[code] != nil }
+            guard !knowers.isEmpty else { continue }
+            let value = knowers.reduce(0) { $0 + (known($1)?[code] ?? 0) * $1.grams / 100 } / yield * 100
+            if knowers.count == items.count { all[code] = value } else {
+                partial[code] = PartialAmount(value: value, coverage: kcal > 0 ? knowers.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) } / kcal : 0)
+            }
+        }
+        r.micros = all.isEmpty ? nil : all
+        r.microsPartial = partial
+        r.score = Self.score(recipe.per100, micros: all, norms: norms, naturalSugar: false)
+        return r
+    }
+
+    /// The score as the server counts it, without what it reads from the names and groups of the databases.
+    static func score(_ p: Nutrients, micros: [String: Double]?, norms: [String: NutrientNorm], naturalSugar: Bool) -> FoodScore {
+        typealias Part = FoodScore.Part
+        if let kcal = p.kcal, kcal < 10 { return FoodScore(value: nil, reason: .littleEnergy) }
+        func per(_ v: Double?) -> Double? { guard let v, let kcal = p.kcal, kcal > 0 else { return nil }; return v * 100 / kcal }
+        func ramp(_ v: Double, _ from: Double, _ to: Double) -> Double { min(1, max(0, (v - from) / (to - from))) }
+        func part(_ key: Part.Key, _ share: Double, _ reason: String, _ values: Part.Values) -> Part {
+            Part(key: key, points: (25 * share).rounded(), reason: reason, values: values)
+        }
+        func round2(_ v: Double?) -> Double? { v.map { ($0 * 100).rounded() / 100 } }
+
+        let protein = per(p.protein), fiber = per(p.fiber), a = (protein ?? 0) / 5, b = (fiber ?? 0) / 3
+        let pfMissing = [protein == nil ? "protein_g" : nil, fiber == nil ? "fiber_g" : nil].compactMap { $0 }
+        let pfValues = Part.Values(protein: round2(protein), fiber: round2(fiber), missing: pfMissing)
+        let pf = !pfMissing.isEmpty && max(a, b) < 1 ? Part(key: .proteinFiber, points: nil, reason: "unknown", values: pfValues)
+            : part(.proteinFiber, min(1, max(a, b)), min(1, max(a, b)) < 0.3 ? "little" : a >= b ? "protein" : "fiber", pfValues)
+
+        let counted = ["vitamin_a_rae_ug", "vitamin_b1_mg", "vitamin_b2_mg", "niacin_ne_mg", "vitamin_b6_mg", "folate_dfe_ug", "vitamin_b12_ug", "vitamin_c_mg",
+                       "vitamin_d_ug", "vitamin_e_mg", "vitamin_k1_ug", "calcium_mg", "iron_mg", "magnesium_mg", "phosphorus_mg", "potassium_mg", "zinc_mg",
+                       "copper_mg", "manganese_mg", "selenium_ug"]
+        let known = counted.compactMap { code -> (String, Double)? in
+            guard let v = per(micros?[code]), let need = norms[code]?.value, need > 0 else { return nil }
+            return (code, v * 100 / need)
+        }
+        let micro: Part
+        if known.count < 15 {
+            micro = Part(key: .micronutrients, points: nil, reason: "unknown",
+                         values: Part.Values(known: known.count, total: counted.count, missing: counted.filter { c in !known.contains { $0.0 == c } }))
+        } else {
+            let share = min(1, known.reduce(0) { $0 + min(1, $1.1 / 15) } / Double(known.count) / 0.5)
+            let top = known.filter { $0.1 >= 5 }.sorted { $0.1 > $1.1 }.prefix(3).map { Part.Top(code: $0.0, percent: $0.1.rounded()) }
+            micro = part(.micronutrients, share, share < 0.3 ? "little" : "rich_in", Part.Values(known: known.count, total: counted.count, top: Array(top)))
+        }
+
+        let sugarG: Double? = naturalSugar ? 0 : p.sugars
+        let most = (sugar: per(sugarG ?? p.carbs), sat: per(p.saturatedFat ?? p.fat))
+        let percent = (sugar: most.sugar.map { $0 * 4 }, sat: most.sat.map { $0 * 9 })
+        var lose = (sugar: percent.sugar.map { ramp($0, 10, 50) * ramp(sugarG ?? p.carbs ?? 0, 2.5, 5) }, sat: percent.sat.map { ramp($0, 10, 40) })
+        if sugarG == nil, lose.sugar != 0 { lose.sugar = nil }
+        if p.saturatedFat == nil, lose.sat != 0 { lose.sat = nil }
+        let ssValues = Part.Values(sugarPercent: sugarG == nil ? nil : percent.sugar.map { min(100, $0.rounded()) },
+                                   satFatPercent: p.saturatedFat == nil ? nil : percent.sat.map { min(100, $0.rounded()) }, sugarKind: naturalSugar ? "natural" : "total",
+                                   missing: [lose.sugar == nil ? "sugars_g" : nil, lose.sat == nil ? "sat_fat_g" : nil].compactMap { $0 })
+        let lost = (lose.sugar ?? 0) + (lose.sat ?? 0)
+        let ss: Part
+        if !ssValues.missing.isEmpty, lost < 1 { ss = Part(key: .sugarSatFat, points: nil, reason: "unknown", values: ssValues) } else {
+            let bySugar = (lose.sugar ?? 0) >= 0.02, bySat = (lose.sat ?? 0) >= 0.02
+            ss = part(.sugarSatFat, 1 - min(1, lost), bySugar && bySat ? "sugar_and_sat_fat" : bySugar ? "sugar" : bySat ? "sat_fat"
+                      : naturalSugar && (per(p.sugars) ?? 0) * 4 > 10 ? "natural_sugar" : "low", ssValues)
+        }
+
+        let salt: Part
+        if let g = p.salt ?? micros?["sodium_mg"].map({ $0 / 400 }), let dense = per(g) {
+            let share = 1 - max(ramp(dense, 0.25, 1.25) * ramp(g, 0.3, 0.6), ramp(g, 0.3, 3))
+            salt = part(.salt, share, share >= 0.98 ? "low" : share >= 0.5 ? "some" : "much", Part.Values(saltPer100kcal: round2(dense)))
+        } else {
+            salt = Part(key: .salt, points: nil, reason: "unknown", values: Part.Values(missing: ["salt_g"]))
+        }
+        let parts = [pf, micro, ss, salt], points = parts.compactMap(\.points)
+        return FoodScore(value: points.count == parts.count ? points.reduce(0, +) : nil, reason: points.count == parts.count ? nil : .incomplete, parts: parts)
     }
 
     // MARK: The table

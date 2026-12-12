@@ -49,6 +49,8 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
     public var isEstimated: Bool
     public var note: String?
     public var photoID: String?
+    /// Vitamins and the rest for the whole amount, of an entry without a food or a recipe that is logged again. nil: not known.
+    public private(set) var micros: [String: Double]? = nil
 
     /// `grams` of a food from the search, the scanner or the recent list (ml for drinks). A portion is logged by its weight.
     public static func food(_ food: Food, grams: Double, date: DiaryDate, meal: Meal, source: EntrySource = .search, note: String? = nil,
@@ -80,6 +82,28 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
                  note: note, photoID: photoID)
     }
 
+    /// A part of a meal eaten before, again, in `grams`: a food or a recipe by its id, so the server counts it as it does every time. A free entry
+    /// keeps all it knows, also saturated fat, sugars, salt and the vitamins; `grams` nil takes it whole. `nutrients` and `micros` are for the
+    /// new amount. For "What fills the gaps".
+    public static func again(name: String, foodID: String?, recipeID: String?, grams: Double?, unit: String = "g", nutrients: Nutrients,
+                             micros: [String: Double]?, isEstimated: Bool, date: DiaryDate, meal: Meal, source: EntrySource = .manual,
+                             id: String = LocalID.make()) -> NewEntry {
+        let per100 = grams.flatMap { $0 > 0 ? NutritionMath.exact(nutrients, quantity: 100 * 100 / $0) : nil }
+        if let foodID, let grams {
+            return NewEntry(id: id, date: date, meal: meal, source: source, content: .food(id: foodID, grams: grams), name: name, amount: grams,
+                            unit: unit, grams: grams, per100: per100, nutrients: nutrients, isEstimated: isEstimated)
+        }
+        if let recipeID, let grams {
+            return NewEntry(id: id, date: date, meal: meal, source: source, content: .recipeGrams(id: recipeID, grams: grams), name: name,
+                            amount: grams, unit: "g", grams: grams, per100: per100, nutrients: nutrients, isEstimated: isEstimated)
+        }
+        // The columns of the diary are not vitamins: the server refuses them there.
+        let vitamins = micros?.filter { Nutrient(rawValue: $0.key) == nil }
+        return NewEntry(id: id, date: date, meal: meal, source: source, content: .quick(grams: grams), name: TextNormalizer.clean(name, max: 120),
+                        amount: grams ?? 1, unit: grams != nil ? "g" : "serving", grams: grams, per100: nil, nutrients: nutrients,
+                        isEstimated: isEstimated, micros: vitamins?.isEmpty == false ? vitamins : nil)
+    }
+
     /// The entry as the diary shows it before the server has answered.
     public var entry: DiaryEntry {
         var food: String?, recipe: String?
@@ -89,7 +113,7 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
         case .quick: break
         }
         return DiaryEntry(id: id, date: date, meal: meal, name: name, amount: amount, unit: unit, grams: grams, foodID: food, recipeID: recipe,
-                          nutrients: nutrients, source: source, isEstimated: isEstimated, note: note, photoID: photoID)
+                          nutrients: nutrients, source: source, isEstimated: isEstimated, note: note, photoID: photoID, micros: micros)
     }
     var foodID: String? { if case .food(let id, _) = content { id } else { nil } }
 
@@ -104,6 +128,9 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
             item["name"] = .string(name)
             if let grams { item["grams"] = .number(grams) }
             for n in [Nutrient.kcal, .protein, .fat, .carbs, .fiber] { item[n.rawValue] = .optional(nutrients[n]) }
+            // Known only for an entry logged again; a server before 0.6 leaves them out.
+            for n in [Nutrient.saturatedFat, .sugars, .salt] { if let v = nutrients[n] { item[n.rawValue] = .number(v) } }
+            if let micros { item["micros"] = .object(micros.mapValues(JSONValue.number)) }
             item["estimated"] = .bool(isEstimated)
         }
         if let note, !note.isEmpty { item["note"] = .string(String(note.prefix(500))) }
@@ -126,6 +153,7 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
                 guard old != nil else { return nil }
                 e.content = .quick(grams: g)
             }
+            if let old = grams, old > 0 { e.micros = micros?.mapValues { $0 * g / old } }
             e.grams = g; e.amount = g; e.unit = changed.unit
             e.nutrients = per100.map { NutritionMath.scale($0, quantity: g) } ?? changed.nutrients
         }
@@ -149,7 +177,7 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
     }
     func withID(_ new: String) -> NewEntry {
         NewEntry(id: new, date: date, meal: meal, source: source, content: content, name: name, amount: amount, unit: unit, grams: grams,
-                 per100: per100, nutrients: nutrients, isEstimated: isEstimated, note: note, photoID: photoID)
+                 per100: per100, nutrients: nutrients, isEstimated: isEstimated, note: note, photoID: photoID, micros: micros)
     }
 }
 
