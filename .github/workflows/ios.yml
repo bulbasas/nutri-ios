@@ -87,11 +87,20 @@ jobs:
             if (!all.length) throw Error("no iPhone simulator");
             console.error(all[0].name, all[0].v);
             console.log("SIMULATOR_ID=" + all[0].udid);' >> "$GITHUB_ENV"
+      # A simulator that has just booted is still busy: on xcode-27 (12.12.2026) the first UI test found no process of the app, and
+      # another one timed out on a query, each time a different test, while the same commit passed in another run.
+      - name: Boot the iPhone and let it settle
+        run: |
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b > /dev/null
+          sleep 60
       - name: Unit and UI tests
         # Signed for the simulator: the App Group and the Keychain need the entitlements.
+        # A failed test runs once more: a slow runner passes the second time, a real error fails twice.
         run: |
           xcodebuild -project Nutri.xcodeproj -scheme Nutri -configuration Debug -destination "id=$SIMULATOR_ID" \
-            -derivedDataPath build/dd -parallel-testing-enabled NO -resultBundlePath build/tests.xcresult $CACHE test \
+            -derivedDataPath build/dd -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath build/tests.xcresult $CACHE test \
             | tee test.log | xcbeautify --renderer github-actions
       - name: Texts the compiler found
         if: ${{ !cancelled() }}
