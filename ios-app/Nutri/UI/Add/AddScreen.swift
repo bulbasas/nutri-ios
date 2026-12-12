@@ -297,15 +297,23 @@ struct MealMenu: View {
 }
 
 extension View {
-    /// iOS 26 puts the field of the "Add" tab at the bottom, under the thumb. Before it the field stays under the title.
+    /// iOS 26 puts the field of the "Add" tab at the bottom, under the thumb. Before it the field stays under the title, and so it does
+    /// from iOS 27 on: there the search tab is an ordinary page again and would hide the field until the list is pulled down.
     @ViewBuilder
     fileprivate func foodSearchField(_ text: Binding<String>) -> some View {
-        if #available(iOS 26, *) {
+        if isSearchFieldInTheTabBar {
             searchable(text: text, prompt: "Product or barcode")
         } else {
             searchable(text: text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Product or barcode")
         }
     }
+}
+
+/// Only iOS 26 moves the field of the search tab into the bar at the bottom.
+private var isSearchFieldInTheTabBar: Bool {
+    if #available(iOS 27, *) { return false }
+    if #available(iOS 26, *) { return true }
+    return false
 }
 
 #Preview("Add") { AddScreen().demo() }
