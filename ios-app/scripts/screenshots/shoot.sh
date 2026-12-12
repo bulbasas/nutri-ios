@@ -48,6 +48,19 @@ simulator_for() {
   echo "no simulator makes $want screenshots" >&2; return 1
 }
 
+# The picture is taken once the screen has stood still for two seconds: a list still loading or a scroll still running would be in it.
+shoot() {   # <udid> <file>
+  local again=$RUNNER_TEMP/again.png tries=0
+  xcrun simctl io "$1" screenshot --type=png "$2" < /dev/null > /dev/null
+  while [ $tries -lt 8 ]; do
+    sleep 2
+    xcrun simctl io "$1" screenshot --type=png "$again" < /dev/null > /dev/null
+    cmp -s "$2" "$again" && return 0
+    mv "$again" "$2"; tries=$((tries + 1))
+  done
+  echo "$2: the screen did not stand still, the last picture is kept" >&2
+}
+
 first=1
 for size in "${SIZES[@]}"; do
   udid=$(simulator_for "$size")
@@ -56,6 +69,11 @@ for size in "${SIZES[@]}"; do
   # Not the usual 9:41: the diary already has a lunch at 13:12. A full battery without the bolt of the charger, as Apple shows it.
   xcrun simctl status_bar "$udid" override --time 19:04 --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+  # A simulator that has just booted is still busy, and the first store paid for it (12.12.2026, en-US: a frame not scrolled, a spinner
+  # instead of the nutrients, "Ready for Apple Intelligence" over a frame). One launch of the app, and a minute for the system to settle.
+  xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" -UITestDemo -UITestScreen nutrients -UITestNow "$NOW" < /dev/null > /dev/null
+  sleep 60
+  xcrun simctl terminate "$udid" "$BUNDLE" < /dev/null > /dev/null 2>&1 || true
   for store in "${STORES[@]}"; do
     read -r name lang locale <<< "$store"
     if [ "$name" = lt ] && [ "$first" = 0 ]; then continue; fi
@@ -69,7 +87,7 @@ for size in "${SIZES[@]}"; do
         -AppleLanguages "($l)" -AppleLocale "$loc" ${dark[@]+"${dark[@]}"} < /dev/null > /dev/null
       sleep 5   # the screen and its pictures are drawn; the first launch of a simulator needs longer
       [ -f "$OUT/$name/$size/.warm" ] || { sleep 6; touch "$OUT/$name/$size/.warm"; }
-      xcrun simctl io "$udid" screenshot --type=png "$OUT/$name/$size/$id.png" < /dev/null > /dev/null
+      shoot "$udid" "$OUT/$name/$size/$id.png"
       got=$(size_of "$OUT/$name/$size/$id.png")
       [ "$got" = "$size" ] || { echo "$name/$size/$id is $got" >&2; exit 1; }
       echo "$name $size $id ($l, $theme)"
