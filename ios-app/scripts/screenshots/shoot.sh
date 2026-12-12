@@ -48,17 +48,25 @@ simulator_for() {
   echo "no simulator makes $want screenshots" >&2; return 1
 }
 
-# The picture is taken once the screen has stood still for two seconds: a list still loading or a scroll still running would be in it.
-shoot() {   # <udid> <file>
+# The picture is taken once the screen has stood still for two seconds and is not empty: a list still loading, a scroll still running or
+# an app still on its launch screen would be in it. 12.12.2026 two white frames in a row passed (76 KB); a real frame is over 250 KB.
+bytes() { local n; n=$(wc -c < "$1"); echo $((n)); }
+shoot() {   # <udid> <file>; fails if the screen stayed empty
   local again=$RUNNER_TEMP/again.png tries=0
   xcrun simctl io "$1" screenshot --type=png "$2" < /dev/null > /dev/null
   while [ $tries -lt 8 ]; do
     sleep 2
     xcrun simctl io "$1" screenshot --type=png "$again" < /dev/null > /dev/null
-    cmp -s "$2" "$again" && return 0
+    if cmp -s "$2" "$again" && [ "$(bytes "$2")" -gt 150000 ]; then return 0; fi
     mv "$again" "$2"; tries=$((tries + 1))
   done
+  [ "$(bytes "$2")" -gt 150000 ] || return 1
   echo "$2: the screen did not stand still, the last picture is kept" >&2
+}
+# The frame's screen, in its language and theme.
+open_frame() {
+  xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" -UITestDemo -UITestScreen "$screen" -UITestNow "$NOW" \
+    -AppleLanguages "($l)" -AppleLocale "$loc" ${dark[@]+"${dark[@]}"} < /dev/null > /dev/null
 }
 
 first=1
@@ -74,6 +82,7 @@ for size in "${SIZES[@]}"; do
   xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" -UITestDemo -UITestScreen nutrients -UITestNow "$NOW" < /dev/null > /dev/null
   sleep 60
   xcrun simctl terminate "$udid" "$BUNDLE" < /dev/null > /dev/null 2>&1 || true
+  sleep 3
   for store in "${STORES[@]}"; do
     read -r name lang locale <<< "$store"
     if [ "$name" = lt ] && [ "$first" = 0 ]; then continue; fi
@@ -83,11 +92,14 @@ for size in "${SIZES[@]}"; do
       if [ "$name" = en-GB ] && [ "$gb" != - ]; then l=$gb; loc=${gb}_LT; fi   # in the Lithuanian store en-GB is what people read
       dark=(); xcrun simctl ui "$udid" appearance "$theme" < /dev/null
       [ "$theme" = dark ] && dark=(-UITestDark)
-      xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE" -UITestDemo -UITestScreen "$screen" -UITestNow "$NOW" \
-        -AppleLanguages "($l)" -AppleLocale "$loc" ${dark[@]+"${dark[@]}"} < /dev/null > /dev/null
+      open_frame
       sleep 5   # the screen and its pictures are drawn; the first launch of a simulator needs longer
       [ -f "$OUT/$name/$size/.warm" ] || { sleep 6; touch "$OUT/$name/$size/.warm"; }
-      shoot "$udid" "$OUT/$name/$size/$id.png"
+      if ! shoot "$udid" "$OUT/$name/$size/$id.png"; then
+        echo "$name/$size/$id: the screen stayed empty, the app is opened again" >&2
+        open_frame; sleep 10
+        shoot "$udid" "$OUT/$name/$size/$id.png" || { echo "$name/$size/$id: still empty" >&2; exit 1; }
+      fi
       got=$(size_of "$OUT/$name/$size/$id.png")
       [ "$got" = "$size" ] || { echo "$name/$size/$id is $got" >&2; exit 1; }
       echo "$name $size $id ($l, $theme)"
