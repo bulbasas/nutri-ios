@@ -45,7 +45,7 @@ jobs:
 
   simulator:
     needs: [texts, logic]
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     defaults:
       run:
