@@ -101,6 +101,10 @@ struct DemoData: Sendable {
                  portions: [portion("1 medium", 60, .medium)]),
         ]
     }
+    /// Packaged products of the shops that the database finds only when asked for them by words (`off=1`), as Open Food Facts gives them.
+    var shopFoods: [Food] {
+        [food("kefir", text("Kefir (Dvaro)", "Кефир (Dvaro)", "Kefyras (Dvaro)"), [57, 3, 2.5, 1.6, 4.4, 4.4, nil, 0.1], nil, barcode: "4770000000044", isDrink: true)]
+    }
     /// What "add-search" looks for.
     var searchWord: String { text("bread", "хлеб", "duona") }
     private func portion(_ name: String, _ grams: Double, _ unit: PortionUnit, _ words: String? = nil, count: Double = 1) -> FoodPortion {

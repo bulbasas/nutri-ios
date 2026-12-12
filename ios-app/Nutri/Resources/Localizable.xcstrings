@@ -7816,6 +7816,23 @@
         }
       }
     },
+    "Products from shops · Open Food Facts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Товары из магазинов · Open Food Facts"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parduotuvių prekės · Open Food Facts"
+          }
+        }
+      }
+    },
     "Profile": {
       "extractionState": "manual",
       "localizations": {

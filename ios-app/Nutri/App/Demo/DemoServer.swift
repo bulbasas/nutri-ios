@@ -265,7 +265,11 @@ actor DemoServer: HTTPTransport {
             case "recent": return try json(["foods": foods.filter { $0.lastGrams != nil }])
             case "search":
                 let words = (query["q"] ?? "").lowercased()
-                return try json(["foods": foods.filter { $0.name.lowercased().contains(words) }])
+                let own = foods.filter { $0.name.lowercased().contains(words) }
+                // Products of the shops come after the own foods and stay in the database, as on the real server.
+                let shops = query["off"] == "1" ? data.shopFoods.filter { f in f.name.lowercased().contains(words) && !own.contains { $0.id == f.id } } : []
+                foods += shops.filter { f in !foods.contains { $0.id == f.id } }
+                return try json(["foods": own + shops])
             case "barcode":
                 if path.last == DemoData.cardCode, let salmon = foods.first(where: { $0.id == "food-salmon" }) { return try json(["food": salmon]) }
                 guard let found = foods.first(where: { $0.barcode != nil && $0.barcode == path.last }) else { return text(#"{"food":null}"#) }

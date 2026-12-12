@@ -142,8 +142,11 @@ extension APIClient {
     // MARK: Foods
 
     /// From two characters. The server matches parts of words: see `FoodSearchQuery` for words in an oblique case.
-    public func searchFoods(_ text: String) async throws -> [Food] {
-        let a: FoodsAnswer = try await send("GET", "/foods/search", query: [("q", text)])
+    /// - Parameter shops: also packaged products of the shops (Open Food Facts) by the same words, after the database's own, which stay as
+    ///   they were. A free service: ask for them once the person has stopped typing and the own foods are few, never at every letter.
+    ///   The server leaves them out without an error when they cannot be asked now.
+    public func searchFoods(_ text: String, shops: Bool = false) async throws -> [Food] {
+        let a: FoodsAnswer = try await send("GET", "/foods/search", query: [("q", text)] + (shops ? [("off", "1")] : []))
         return a.foods
     }
     public func recentFoods() async throws -> [Food] {

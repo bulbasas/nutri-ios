@@ -624,9 +624,9 @@ public actor DiaryStore {
         guard let code = Barcode.normalized(barcode) else { return nil }
         return barcodes()[Barcode.key(code)]?.food
     }
-    /// Asks the server; without a connection, looks among the foods this phone knows.
-    public func searchFoods(_ text: String) async throws -> FoodSearchResult {
-        do { return FoodSearchResult(foods: try await api.searchFoods(text), isFromPhone: false) } catch let e as APIError where e.isConnection {
+    /// Asks the server; without a connection, looks among the foods this phone knows. `shops`: see `APIClient.searchFoods(_:shops:)`.
+    public func searchFoods(_ text: String, shops: Bool = false) async throws -> FoodSearchResult {
+        do { return FoodSearchResult(foods: try await api.searchFoods(text, shops: shops), isFromPhone: false) } catch let e as APIError where e.isConnection {
             return FoodSearchResult(foods: knownFoods(matching: text), isFromPhone: true)
         }
     }

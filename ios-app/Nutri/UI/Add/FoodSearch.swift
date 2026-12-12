@@ -3,7 +3,8 @@ import NutriKit
 import Observation
 
 /// The search of "Add" and of the ingredients of a recipe: the recent foods while nothing is typed, then the database of nutri, and without
-/// a network the foods this phone knows.
+/// a network the foods this phone knows. When the database has few foods for a name, packaged products of the shops (Open Food Facts) come
+/// under them once the person has stopped typing: that database is free and is not asked at every letter.
 ///
 ///     .task(id: search.query) { await search.run(in: app.store) }
 @MainActor @Observable
@@ -22,25 +23,40 @@ final class FoodSearch {
     private(set) var foods: [Food] = []
     /// Only the foods of this phone were looked through.
     private(set) var isFromPhone = false
+    /// Products of the shops for the same words, under `foods`, which do not move when they come.
+    private(set) var shopFoods: [Food] = []
+    /// They are being asked for: "nothing found" and "create your own food" wait for them.
+    private(set) var isAskingShops = false
     /// nil: not read yet.
     private(set) var recent: [Food]?
     private(set) var recentFailure: String?
 
     /// How long to wait for the next letter.
     @ObservationIgnored private let pause: Duration
-    init(pause: Duration = .milliseconds(250)) { self.pause = pause }
+    /// How long after the last letter the shops may be asked.
+    @ObservationIgnored private let shopPause: Duration
+    init(pause: Duration = .milliseconds(250), shopPause: Duration = .milliseconds(700)) {
+        self.pause = pause
+        self.shopPause = shopPause
+    }
+    /// Fewer foods of the database than this: the shops are asked too.
+    static let few = 5
 
     var text: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     /// 8-14 digits are looked for as a barcode.
     var barcode: String? { Barcode.normalized(text) }
     var isIdle: Bool { text.count < 2 }
     /// The search is over and there is nothing to show.
-    var foundNothing: Bool { state == .done && foods.isEmpty }
+    var foundNothing: Bool { state == .done && foods.isEmpty && shopFoods.isEmpty && !isAskingShops }
+    /// Words that can be the name of a product: three letters and more; a barcode is looked up by itself.
+    static func namesAProduct(_ text: String) -> Bool { text.filter(\.isLetter).count >= 3 && Barcode.normalized(text) == nil }
 
     func clear() {
         query = ""
         state = .idle
         foods = []
+        shopFoods = []
+        isAskingShops = false
     }
 
     // MARK: Recent foods
@@ -74,12 +90,14 @@ final class FoodSearch {
 
     /// Run it when `query` changes; the next run cancels this one.
     func run(in store: DiaryStore?) async {
+        shopFoods = []
+        isAskingShops = false
         guard !isIdle, let store else {
             state = .idle
             foods = []
             return
         }
-        let asked = text
+        let asked = text, typed = ContinuousClock.now
         state = .searching
         // The own usual foods at once; the server's answer takes their place.
         let known = await store.knownFoods(matching: asked)
@@ -92,11 +110,20 @@ final class FoodSearch {
             foods = found.foods
             isFromPhone = found.isFromPhone
             state = .done
+            if found.foods.count < Self.few, !found.isFromPhone, Self.namesAProduct(asked) { await askShops(asked, typed: typed, in: store) }
         } catch {
             guard !Task.isCancelled, asked == text, let reason = ErrorText.optional(error) else { return }
             foods = known
             state = .failed(reason)
         }
+    }
+    /// Without an answer, the foods of the database alone: nothing to say about it.
+    private func askShops(_ asked: String, typed: ContinuousClock.Instant, in store: DiaryStore) async {
+        isAskingShops = true
+        defer { if asked == text { isAskingShops = false } }
+        guard (try? await Task.sleep(until: typed.advanced(by: shopPause), clock: .continuous)) != nil,
+              let more = try? await store.searchFoods(asked, shops: true), !Task.isCancelled, asked == text, !more.isFromPhone else { return }
+        shopFoods = more.foods.filter { f in !foods.contains { $0.id == f.id } }
     }
     private func find(_ text: String, in store: DiaryStore) async throws -> FoodSearchResult {
         guard let code = Barcode.normalized(text) else { return try await store.searchFoods(text) }

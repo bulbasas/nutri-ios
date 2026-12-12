@@ -25,6 +25,7 @@
   "Product or barcode": { "ru": "Продукт или штрихкод", "lt": "Produktas arba brūkšninis kodas" },
   "Recent · per 100 g": { "ru": "Недавние · на 100 г", "lt": "Neseniai · 100 g" },
   "Found · per 100 g": { "ru": "Найдено · на 100 г", "lt": "Rasta · 100 g" },
+  "Products from shops · Open Food Facts": { "ru": "Товары из магазинов · Open Food Facts", "lt": "Parduotuvių prekės · Open Food Facts" },
   "Recent foods will be here": { "ru": "Здесь будут недавние продукты", "lt": "Čia bus neseniai valgyti produktai" },
   "Find a product by its name or barcode, describe the meal in words or log only the calories.": {
     "ru": "Найдите продукт по названию или штрихкоду, опишите еду фразой или запишите только калории.",

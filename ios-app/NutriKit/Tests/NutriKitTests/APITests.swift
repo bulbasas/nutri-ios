@@ -31,6 +31,13 @@ private struct LockedKeychain: TokenStore {
         #expect(r.headers["Authorization"] == "Bearer ntr_st_test")
         #expect(r.headers["User-Agent"] == "nutri-ios/1.0.0 (build 12; iOS 18.1)")
     }
+    @Test func productsOfTheShopsOnlyWhenAsked() async throws {
+        let t = ScriptedTransport([answer(200, #"{"foods":[]}"#), answer(200, #"{"foods":[]}"#)])
+        _ = try await client(t).searchFoods("dvaro kefyras")
+        _ = try await client(t).searchFoods("dvaro kefyras", shops: true)
+        let search = "https://nutri.example/api/v1/foods/search?q=dvaro%20kefyras"
+        #expect(await t.requests.map(\.url.absoluteString) == [search, search + "&off=1"])
+    }
     @Test func userAgentHoldsNothingPersonal() {
         #expect(AppInfo(version: "1.0", build: "1", system: "iPhone Анны\r\nX: 1").userAgent == "nutri-ios/1.0 (build 1; iPhone X 1)")
     }

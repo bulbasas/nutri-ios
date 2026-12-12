@@ -41,11 +41,18 @@ struct FoodList: View {
         if case .failed(let reason) = search.state {
             NoteBox(reason, isWarning: true).journalRow(bottom: Space.s3)
         }
-        if !search.foods.isEmpty {
-            ColumnHeader(String(localized: "Found · per 100 g")).journalRow()
-            rows(search.foods)
-            if search.state == .done { if search.isFromPhone { offlineNote } else { ownFoodRow } }
-        } else if search.state == .searching {
+        if !search.foods.isEmpty || !search.shopFoods.isEmpty {
+            if !search.foods.isEmpty {
+                ColumnHeader(String(localized: "Found · per 100 g")).journalRow()
+                rows(search.foods)
+            }
+            // Under the foods of the database, which stay where they are, saying where they come from.
+            if !search.shopFoods.isEmpty {
+                ColumnHeader(String(localized: "Products from shops · Open Food Facts")).journalRow(top: search.foods.isEmpty ? 0 : Space.s4)
+                rows(search.shopFoods)
+            }
+            if search.state == .done, !search.isAskingShops { if search.isFromPhone { offlineNote } else { ownFoodRow } }
+        } else if search.state == .searching || search.isAskingShops {
             LoadingRow().journalRow()
         } else if search.foundNothing {
             if let code = search.barcode, !search.isFromPhone {

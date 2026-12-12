@@ -142,6 +142,34 @@ final class AddTests: XCTestCase {
         XCTAssertTrue(search.foods.isEmpty)
         XCTAssertEqual(search.state, .idle)
     }
+    /// Products of the shops: asked for a name when the database has few foods for it, shown under them, then found among them.
+    @MainActor
+    func testProductsOfTheShops() async throws {
+        XCTAssertFalse(FoodSearch.namesAProduct("ke"))
+        XCTAssertFalse(FoodSearch.namesAProduct("12 g"))
+        XCTAssertFalse(FoodSearch.namesAProduct(DemoData.barcode), "a barcode is looked up by itself")
+        XCTAssertTrue(FoodSearch.namesAProduct("Dvaro"))
+        let store = try await open().store
+        let search = FoodSearch(pause: .zero, shopPause: .zero)
+        search.query = "Dvaro"
+        await search.run(in: store)
+        XCTAssertEqual(search.state, .done)
+        XCTAssertTrue(search.foods.isEmpty)
+        XCTAssertEqual(search.shopFoods.map(\.id), ["food-kefir"])
+        XCTAssertFalse(search.isAskingShops)
+        XCTAssertFalse(search.foundNothing)
+        // Found once, it stays in the database: the next time it is one of its foods, and only once.
+        await search.run(in: store)
+        XCTAssertEqual(search.foods.map(\.id), ["food-kefir"])
+        XCTAssertTrue(search.shopFoods.isEmpty)
+        // The database has foods for the words but the shops have none: what was found stays as it was.
+        search.query = "bread"
+        await search.run(in: store)
+        XCTAssertFalse(search.foods.isEmpty)
+        XCTAssertTrue(search.shopFoods.isEmpty)
+        search.clear()
+        XCTAssertTrue(search.shopFoods.isEmpty)
+    }
     /// Which portion it is, NutriKit tests (PortionTests); here are the last amount and the words.
     @MainActor
     func testTheAmountOfARow() async throws {
