@@ -93,7 +93,7 @@ struct ProfileSheet: View {
         }
     }
     private var goal: String {
-        guard let kcal = app.day?.day.goals?.kcal else { return NumberText.app(nil) }
+        guard let kcal = app.day?.day.savedGoals?.kcal else { return NumberText.app(nil) }
         return NumberText.app(kcal) + "\u{A0}" + Wording.kcal
     }
     private var languageName: String {

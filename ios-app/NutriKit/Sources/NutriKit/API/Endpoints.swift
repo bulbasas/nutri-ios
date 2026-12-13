@@ -138,6 +138,14 @@ extension APIClient {
     /// The targets count from today.
     public func setGoals(_ goals: Goals) async throws -> SavedGoals { try await send("PUT", "/goals", body: .json(goals.body)) }
     public func calculateGoals(_ input: GoalCalculation) async throws -> GoalSuggestion { try await send("POST", "/goals/calculate", body: .json(input.body)) }
+    /// "Count activity" from today on (server 0.9.2). Between off and on the server moves the saved target to that of a sedentary person and back.
+    func setActivityMode(_ mode: ActivityMode) async throws -> ActivityModeAnswer {
+        try await send("PUT", "/goals/activity", body: .json(.object(["mode": .string(mode.rawValue)])))
+    }
+    /// The active energy of a day from the phone. Refused (409) for a day whose target does not count activity.
+    func sendBurned(_ kcal: Double, on date: DiaryDate, from source: DayActivity.Source) async throws {
+        try await run("PUT", "/activity/\(date)", body: .json(.object(["active_kcal": .number((kcal * 10).rounded() / 10), "source": .string(source.rawValue)])))
+    }
 
     // MARK: Foods
 

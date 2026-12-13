@@ -96,7 +96,7 @@ struct ProfileHealthScreen: View {
             Toggle("Steps and active energy", isOn: binding(health.readsActivity) { try await app.readFromHealth(.activity, $0) })
             if health.readsActivity { today }
         } footer: {
-            Text("They stay on this iPhone and are not sent to the server. Burned energy is not added to what is left for the day.")
+            Text("Steps stay on this iPhone. Active energy goes to the server only when “Count activity” is on in Daily targets: then it is added to the day’s target.")
         }
     }
     /// iOS does not tell whether reading is allowed: without data there is only "no data".

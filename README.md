@@ -1,6 +1,6 @@
 # nutri: the apps
 
-[nutri](https://nutri.impulsera.lt) is a food diary: calories, protein, fat, carbs, vitamins and weight, in English, Russian and Lithuanian. What it does not know it shows as unknown, not as zero. Here is the code of its apps; the server and the website are elsewhere.
+[nutri](https://nutri.impulsera.app) is a food diary: calories, protein, fat, carbs, vitamins and weight, in English, Russian and Lithuanian. What it does not know it shows as unknown, not as zero. Here is the code of its apps; the server and the website are elsewhere.
 
 | Folder | What |
 |---|---|

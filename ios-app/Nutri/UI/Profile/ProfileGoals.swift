@@ -9,6 +9,11 @@ struct ProfileGoalsScreen: View {
     @State private var isLoaded = false
     @State private var isSaving = false
     @State private var failure: String?
+    /// The saved targets, as they are on the server now: "Count activity" belongs to them and is switched at once, without "Save".
+    @State private var saved: Goals?
+    @State private var mode = ActivityMode.off
+    @State private var isSwitching = false
+    @State private var activityNote: String?
 
     var body: some View {
         Form {
@@ -38,6 +43,7 @@ struct ProfileGoalsScreen: View {
             } footer: {
                 FormulaNote()
             }
+            activity
             FormulaSourceRow()
         }
         .profileForm("Daily targets")
@@ -49,7 +55,48 @@ struct ProfileGoalsScreen: View {
         .task {
             guard !isLoaded else { return }
             isLoaded = true
-            draft = GoalDraft(await app.store?.day().day.goals ?? app.day?.day.goals)
+            // The saved target: today's one may have what was burned in it.
+            saved = await app.store?.day().day.savedGoals ?? app.day?.day.savedGoals
+            draft = GoalDraft(saved)
+            mode = saved?.activity ?? .off
+        }
+    }
+    private var activity: some View {
+        Section {
+            Picker("Count activity", selection: Binding(get: { mode }, set: { new in Task { await count(new) } })) {
+                Text("No").tag(ActivityMode.off)
+                Text("Half of what is burned").tag(ActivityMode.half)
+                Text("All that is burned").tag(ActivityMode.full)
+            }
+            .disabled(isSwitching || saved?.kcal == nil)
+            .accessibilityIdentifier("count-activity")
+        } footer: {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                if let activityNote { Text(verbatim: activityNote) }
+                if saved?.kcal == nil {
+                    Text("Set a calorie target first.")
+                } else {
+                    Text("What is burned each day comes from Apple Health. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.")
+                }
+            }
+        }
+    }
+    private func count(_ new: ActivityMode) async {
+        guard new != mode else { return }
+        let old = mode
+        mode = new
+        isSwitching = true
+        defer { isSwitching = false }
+        do {
+            guard let answer = try await app.countActivity(new) else { mode = old; return }
+            if let g = answer.goals { saved = g; draft = GoalDraft(g) }
+            activityNote = answer.targetChange.map { String(localized: "Target: \(NumberText.app($0.from)) → \(NumberText.app($0.to)) kcal") }
+            failure = nil
+            app.play(.saved)
+        } catch {
+            mode = old
+            failure = ErrorText.optional(error)
+            app.play(.failed)
         }
     }
     /// The same four as on "Today". A tap fills the fields, "Save" keeps them.
@@ -183,6 +230,7 @@ private struct ProfileCalculatorScreen: View {
             Text("Estimate")
         } footer: {
             VStack(alignment: .leading, spacing: Space.s1) {
+                if answer.activityCounted { Text("Activity is counted day by day, so this is for a sedentary lifestyle (1.2).") }
                 if answer.isRaisedToTheFloor { Text("nutri does not suggest less than 1200 kcal a day, so the estimate was raised to it.") }
                 Text("Nothing is saved yet: you can change the numbers before you save them.")
             }

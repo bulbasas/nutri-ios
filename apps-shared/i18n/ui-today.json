@@ -231,5 +231,9 @@
   "≥ means at least: some of the food does not know the value. ≈ means about. Tap a sign to read more.": {"ru": "≥ значит «не меньше»: часть еды не знает это значение. ≈ — «примерно». Нажмите на знак, чтобы узнать больше.", "lt": "≥ reiškia „ne mažiau kaip“: dalies maisto ši reikšmė nežinoma. ≈ – „maždaug“. Paspauskite ženklą, kad sužinotumėte daugiau."},
   "On target": {"ru": "В цели", "lt": "Atitinka tikslą"},
   "On target, over by %@": {"ru": "В цели, сверх цели %@", "lt": "Atitinka tikslą, virš tikslo %@"},
-  "On target: %@ kcal over": {"ru": "В цели: %@ ккал сверх цели", "lt": "Atitinka tikslą: %@ kcal virš tikslo"}
+  "On target: %@ kcal over": {"ru": "В цели: %@ ккал сверх цели", "lt": "Atitinka tikslą: %@ kcal virš tikslo"},
+  "No data about active energy": {"ru": "Нет данных об активной энергии", "lt": "Nėra duomenų apie aktyviąją energiją"},
+  "+%@ kcal to the target": {"ru": "+%@ ккал к цели", "lt": "+%@ kcal prie tikslo"},
+  "Half of what is burned is added to the day’s target.": {"ru": "Половина сожжённого прибавляется к цели дня.", "lt": "Pusė sudegintų kalorijų pridedama prie dienos tikslo."},
+  "What is burned is added to the day’s target.": {"ru": "Сожжённое прибавляется к цели дня.", "lt": "Sudegintos kalorijos pridedamos prie dienos tikslo."}
 }

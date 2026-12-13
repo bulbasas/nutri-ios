@@ -115,7 +115,7 @@ private struct DayList: View {
                 queue
                 VitaminsRow(day: state.day)
                 meals(journal)
-                if app.settings.health.readsActivity { ActivityRows(date: state.day.date) }
+                if app.settings.health.readsActivity || state.day.activity != nil { ActivityRows(date: state.day.date, counted: state.day.activity) }
                 Color.clear.frame(height: Space.s8).journalRow()
             }
             .listStyle(.plain)

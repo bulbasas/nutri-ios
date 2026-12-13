@@ -24,7 +24,7 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ink
-    NUTRI_SERVER: "https://nutri.impulsera.lt"
+    NUTRI_SERVER: "https://nutri.impulsera.app"
     # The number of the app's page in the App Store ("Apple ID" in App Store Connect). Empty until the app is registered.
     APP_STORE_ID: "6846188854"
     # YES only in builds for TestFlight testers (fastlane/Fastfile): Google without Apple beside it while the server does not take Apple.
@@ -87,7 +87,7 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         com.apple.developer.applesignin: [Default]
-        com.apple.developer.associated-domains: ["applinks:nutri.impulsera.lt", "webcredentials:nutri.impulsera.lt"]
+        com.apple.developer.associated-domains: ["applinks:nutri.impulsera.app", "webcredentials:nutri.impulsera.app", "applinks:nutri.impulsera.lt", "webcredentials:nutri.impulsera.lt"]
         com.apple.security.application-groups: [group.lt.impulsera.nutri]
     dependencies:
       - package: NutriKit

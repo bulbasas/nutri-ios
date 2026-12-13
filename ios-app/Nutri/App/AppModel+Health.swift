@@ -77,8 +77,30 @@ extension AppModel {
         play(.failed)
     }
 
+    /// "Count activity" (Profile > Daily targets). On: reading activity is asked for, and the saved target becomes that of a sedentary person.
+    /// Returns how the target moved, for a line on that screen.
+    func countActivity(_ mode: ActivityMode) async throws -> ActivityModeAnswer? {
+        guard let store else { return nil }
+        if mode != .off, platform.health.isAvailable, !settings.health.readsActivity { try? await readFromHealth(.activity, true) }
+        let answer = try await store.setActivityMode(mode)
+        await sendBurned()
+        return answer
+    }
+    /// The active energy of Health for today and yesterday goes to the server, so that the site and a connected AI see the same target of the day.
+    /// Only for days whose target counts activity, and only while reading activity is on. Sent again when Health counts more.
+    func sendBurned() async {
+        guard let store, settings.health.readsActivity, platform.health.isAvailable else { return }
+        let zone = clock.timeZone
+        for date in [today.adding(days: -1), today] {
+            guard await store.day(date).day.activity != nil,
+                  let kcal = try? await platform.health.activity(on: date, in: zone).activeKcal else { continue }
+            _ = try? await store.takeBurned(kcal, on: date, from: .appleHealth)
+        }
+    }
+
     /// Writes what is new, changed or deleted in the diary. Without changes it does nothing.
     func updateHealth() async {
+        await sendBurned()
         guard let store, let since = settings.health.foodSince else { return }
         do {
             try await store.updateHealth(with: platform.health, since: since)

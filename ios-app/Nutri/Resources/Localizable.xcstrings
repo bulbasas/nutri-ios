@@ -1692,6 +1692,23 @@
         }
       }
     },
+    "+%@ kcal to the target": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ ккал к цели"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ kcal prie tikslo"
+          }
+        }
+      }
+    },
     "1 month": {
       "extractionState": "manual",
       "localizations": {
@@ -2100,6 +2117,23 @@
         }
       }
     },
+    "Activity is counted day by day, so this is for a sedentary lifestyle (1.2).": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активность учитывается каждый день отдельно, поэтому расчёт сделан для сидячего образа жизни (1,2)."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktyvumas įskaičiuojamas kiekvieną dieną atskirai, todėl skaičiuojama sėsliam gyvenimo būdui (1,2)."
+          }
+        }
+      }
+    },
     "Activity levels: FAO, WHO, UNU (2004)": {
       "extractionState": "manual",
       "localizations": {
@@ -2402,6 +2436,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Viskas"
+          }
+        }
+      }
+    },
+    "All that is burned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё сожжённое"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas sudegintas"
           }
         }
       }
@@ -4004,6 +4055,23 @@
         }
       }
     },
+    "Count activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учитывать активность"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įskaičiuoti aktyvumą"
+          }
+        }
+      }
+    },
     "Counted per 100 kcal, the same way for all foods.": {
       "extractionState": "manual",
       "localizations": {
@@ -5334,6 +5402,40 @@
         }
       }
     },
+    "Half of what is burned": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Половину сожжённого"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pusę sudegintų"
+          }
+        }
+      }
+    },
+    "Half of what is burned is added to the day’s target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Половина сожжённого прибавляется к цели дня."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pusė sudegintų kalorijų pridedama prie dienos tikslo."
+          }
+        }
+      }
+    },
     "Hatched: some entries of the day do not know the value, so there is at least this much.": {
       "extractionState": "manual",
       "localizations": {
@@ -6660,6 +6762,23 @@
         }
       }
     },
+    "No": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        }
+      }
+    },
     "No connection": {
       "extractionState": "manual",
       "localizations": {
@@ -6707,6 +6826,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prijungimų nėra"
+          }
+        }
+      }
+    },
+    "No data about active energy": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет данных об активной энергии"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nėra duomenų apie aktyviąją energiją"
           }
         }
       }
@@ -8715,6 +8851,23 @@
         }
       }
     },
+    "Set a calorie target first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала задайте цель по калориям."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pirmiausia nustatykite kalorijų tikslą."
+          }
+        }
+      }
+    },
     "Set a target": {
       "extractionState": "manual",
       "localizations": {
@@ -9191,6 +9344,23 @@
         }
       }
     },
+    "Steps stay on this iPhone. Active energy goes to the server only when “Count activity” is on in Daily targets: then it is added to the day’s target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаги остаются на этом iPhone. Активная энергия уходит на сервер, только если в «Целях на день» включено «Учитывать активность»: тогда она прибавляется к цели дня."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žingsniai lieka šiame iPhone. Aktyvioji energija siunčiama į serverį tik tada, kai „Dienos tiksluose“ įjungta „Įskaičiuoti aktyvumą“: tada ji pridedama prie dienos tikslo."
+          }
+        }
+      }
+    },
     "Steps today": {
       "extractionState": "manual",
       "localizations": {
@@ -9408,6 +9578,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tikslinis svoris"
+          }
+        }
+      }
+    },
+    "Target: %@ → %@ kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель: %@ → %@ ккал"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikslas: %@ → %@ kcal"
           }
         }
       }
@@ -10704,23 +10891,6 @@
         }
       }
     },
-    "They stay on this iPhone and are not sent to the server. Burned energy is not added to what is left for the day.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остаются на этом iPhone, на сервер не уходят. Потраченная энергия не прибавляется к остатку на день."
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lieka šiame iPhone, į serverį nesiunčiama. Sudeginta energija nepridedama prie dienos likučio."
-          }
-        }
-      }
-    },
     "This Apple account is linked to another nutri account.": {
       "extractionState": "manual",
       "localizations": {
@@ -11941,6 +12111,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienoraščio įrašai liks."
+          }
+        }
+      }
+    },
+    "What is burned each day comes from Apple Health. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сожжённое за день приходит из «Здоровья». Цель тогда считается как при сидячем образе жизни, а сожжённое прибавляется к ней каждый день."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per dieną sudegintos kalorijos ateina iš „Sveikatos“. Tada tikslas skaičiuojamas kaip sėsliam gyvenimo būdui, o sudegintos kalorijos prie jo pridedamos kiekvieną dieną."
+          }
+        }
+      }
+    },
+    "What is burned is added to the day’s target.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сожжённое прибавляется к цели дня."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudegintos kalorijos pridedamos prie dienos tikslo."
           }
         }
       }

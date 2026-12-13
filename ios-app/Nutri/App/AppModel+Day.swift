@@ -43,7 +43,7 @@ extension AppModel {
 
     /// Shares the calories of the day between protein, fat and carbs, from today on. The target for fibre stays as it was.
     func take(_ plan: MacroPlan) async {
-        guard let store, let goals = day?.day.goals, let kcal = goals.kcal else { return }
+        guard let store, let goals = day?.day.savedGoals, let kcal = goals.kcal else { return }
         await attempt {
             _ = try await store.setGoals(plan.goals(kcal: kcal, fiber: goals.fiber))
             await readDay()

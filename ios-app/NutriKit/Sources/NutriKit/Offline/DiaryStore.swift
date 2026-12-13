@@ -149,7 +149,7 @@ public actor DiaryStore {
         revisions[day.date, default: 0] += 1
         // The cache may fail to be written (a full disk): the diary still works from memory.
         try? dayFile(day.date).save(day, at: now)
-        if let g = day.goals, day.date >= clock.today || knownGoals(on: day.date) == nil { try? file("goals").save(g, at: now) }
+        if let g = day.savedGoals, day.date >= clock.today || knownGoals(on: day.date) == nil { try? file("goals").save(g, at: now) }
         removeOldDays(except: day.date)
     }
     /// The days that were loaded longest ago go first, whatever their date: a person may be looking at a day of last year right now.
@@ -378,9 +378,32 @@ public actor DiaryStore {
         let saved = try await api.setGoals(goals)
         if !closed, let g = saved.goals {
             try? file("goals").save(g, at: clock.now())
-            if var c = cachedDay(clock.today)?.value { c.goals = g; c.recalculate(); save(c); emit(.day(c.date)) }
+            if var c = cachedDay(clock.today)?.value { c.setGoals(g); save(c); emit(.day(c.date)) }
         }
         return saved
+    }
+    /// "Count activity" from today on. Today keeps what was burned, and it is added again when it counts.
+    public func setActivityMode(_ mode: ActivityMode) async throws -> ActivityModeAnswer {
+        let answer = try await api.setActivityMode(mode)
+        if !closed, let g = answer.goals {
+            try? file("goals").save(g, at: clock.now())
+            if var c = cachedDay(clock.today)?.value { c.setGoals(g); save(c); emit(.day(c.date)) }
+        }
+        return answer
+    }
+    /// What the phone counted for a kept day whose target counts activity, when it is new to the day. The server takes it first, so a figure that
+    /// did not go through is sent again next time. Returns whether the day changed.
+    @discardableResult
+    public func takeBurned(_ kcal: Double, on date: DiaryDate, from source: DayActivity.Source) async throws -> Bool {
+        guard let kept = cachedDay(date)?.value, let a = kept.activity else { return false }
+        if a.source == source, let known = a.burnedKcal, abs(known - kcal.rounded()) < 1 { return false }
+        try await api.sendBurned(kcal, on: date, from: source)
+        try checkOpen()
+        guard var c = cachedDay(date)?.value else { return false }
+        c.takeBurned(kcal, from: source)
+        save(c)
+        emit(.day(date))
+        return true
     }
 
     private func keep(_ day: DiaryDay) -> DayState {

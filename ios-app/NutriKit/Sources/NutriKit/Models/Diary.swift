@@ -139,6 +139,20 @@ public struct Exercise: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// "Count activity" (server 0.9.2): whether what the phone says was burned is added to each day's calorie target. It goes with the targets:
+/// switching it on lowers the saved target to that of a sedentary person (`DiaryStore.setActivityMode`).
+public enum ActivityMode: String, Codable, Hashable, Sendable, CaseIterable {
+    case off, half, full
+    /// The part of what is burned that is added to the target.
+    public var share: Double {
+        switch self {
+        case .off: 0
+        case .half: 0.5
+        case .full: 1
+        }
+    }
+}
+
 /// Daily targets. nil: not set.
 public struct Goals: Codable, Hashable, Sendable {
     public var kcal: Double?
@@ -148,18 +162,21 @@ public struct Goals: Codable, Hashable, Sendable {
     public var fiber: Double?
     /// The first day these targets count from.
     public var validFrom: DiaryDate?
+    /// Never sent with the targets: it is switched on its own, and new targets keep it.
+    public var activity: ActivityMode
 
     public init(kcal: Double?, protein: Double? = nil, fat: Double? = nil, carbs: Double? = nil, fiber: Double? = nil,
-                validFrom: DiaryDate? = nil) {
+                validFrom: DiaryDate? = nil, activity: ActivityMode = .off) {
         self.kcal = kcal; self.protein = protein; self.fat = fat; self.carbs = carbs; self.fiber = fiber; self.validFrom = validFrom
+        self.activity = activity
     }
     enum CodingKeys: String, CodingKey {
-        case kcal, protein = "protein_g", fat = "fat_g", carbs = "carbs_g", fiber = "fiber_g", validFrom = "valid_from"
+        case kcal, protein = "protein_g", fat = "fat_g", carbs = "carbs_g", fiber = "fiber_g", validFrom = "valid_from", activity
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(kcal: c.number(.kcal), protein: c.number(.protein), fat: c.number(.fat), carbs: c.number(.carbs), fiber: c.number(.fiber),
-                  validFrom: c.maybe(.validFrom))
+                  validFrom: c.maybe(.validFrom), activity: c.maybe(.activity) ?? .off)
     }
 
     /// The server accepts a target of 1000 to 8000 kcal.
@@ -183,6 +200,39 @@ public struct Goals: Codable, Hashable, Sendable {
     }
 }
 
+/// A day whose target counts activity. Its `goals.kcal` is the target of that day: the saved one, `targetKcal`, with `addedKcal` in it.
+public struct DayActivity: Codable, Hashable, Sendable {
+    public enum Source: String, Codable, Hashable, Sendable {
+        case appleHealth = "apple_health", healthConnect = "health_connect"
+        /// Workouts logged by hand: they count while the phone has sent nothing for the day.
+        case exercises
+    }
+    /// `.half` or `.full`.
+    public var counted: ActivityMode
+    /// nil: nothing known about the day yet.
+    public var burnedKcal: Double?
+    public var source: Source?
+    public var addedKcal: Double
+    /// The saved target, without what was burned. Forms for the targets show this one.
+    public var targetKcal: Double
+
+    public init(counted: ActivityMode, burnedKcal: Double? = nil, source: Source? = nil, targetKcal: Double) {
+        self.counted = counted; self.burnedKcal = burnedKcal.map { $0.rounded() }; self.source = source; self.targetKcal = targetKcal
+        addedKcal = ((burnedKcal ?? 0) * counted.share).rounded()
+    }
+    enum CodingKeys: String, CodingKey {
+        case counted, burnedKcal = "burned_kcal", source, addedKcal = "added_kcal", targetKcal = "target_kcal"
+    }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        counted = c.maybe(.counted) ?? .full
+        burnedKcal = c.number(.burnedKcal)
+        source = c.maybe(.source)
+        addedKcal = c.number(.addedKcal) ?? 0
+        targetKcal = try c.decode(Double.self, forKey: .targetKcal)
+    }
+}
+
 /// One day of the diary as the server sends it, or as the phone works it out offline by the same rules.
 public struct DiaryDay: Codable, Hashable, Sendable {
     public var date: DiaryDate
@@ -199,10 +249,12 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     /// 0 for a meal without entries; no value when no entry of the meal knows its calories.
     public var mealCalories: [Meal: Double]
     public var goals: Goals?
-    /// What is left of the targets (kcal, protein, fat, carbs). Burned calories are never added.
+    /// What is left of the targets (kcal, protein, fat, carbs). Burned calories are in it only through `activity`.
     public var remaining: Nutrients?
     public var exercises: [Exercise]
     public var burnedCalories: Double
+    /// nil: the day's target does not count activity.
+    public var activity: DayActivity?
     /// Every nutrient of the day by its code, worked out by the server. nil: an older server, or it has never been asked about this day.
     /// Changes made on the phone are not in it until the day is read again.
     public var nutrients: [String: NutrientSum]?
@@ -215,7 +267,42 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         self.date = date; self.today = today; self.localTime = localTime; self.timeZoneID = timeZoneID; self.entries = entries
         self.goals = goals; self.exercises = exercises
         totals = Nutrients(); incomplete = []; mealCalories = [:]; remaining = nil; burnedCalories = 0
+        if let goals { setGoals(goals) } else { recalculate() }
+    }
+
+    /// The saved targets of the day, without what activity adds: what a form for the targets shows and what is saved again.
+    public var savedGoals: Goals? {
+        guard var g = goals else { return nil }
+        if let activity { g.kcal = activity.targetKcal }
+        return g
+    }
+    /// New saved targets for the day, as the server would give them: what was burned stays known and is added again when they count it.
+    public mutating func setGoals(_ saved: Goals) {
+        var g = saved
+        if saved.activity != .off, let kcal = saved.kcal {
+            let a = DayActivity(counted: saved.activity, burnedKcal: activity?.burnedKcal ?? burnedByHand, source: activity?.source ?? (burnedByHand == nil ? nil : .exercises),
+                                targetKcal: kcal)
+            g.kcal = kcal + a.addedKcal
+            activity = a
+        } else {
+            activity = nil
+        }
+        goals = g
         recalculate()
+    }
+    /// What the phone counted for the day. It takes the place of workouts logged by hand. Nothing changes when the target does not count it.
+    public mutating func takeBurned(_ kcal: Double, from source: DayActivity.Source) {
+        guard let a = activity, var g = goals else { return }
+        let new = DayActivity(counted: a.counted, burnedKcal: kcal, source: source, targetKcal: a.targetKcal)
+        g.kcal = new.targetKcal + new.addedKcal
+        activity = new
+        goals = g
+        recalculate()
+    }
+    /// Workouts logged by hand that know their calories; nil when none does.
+    private var burnedByHand: Double? {
+        let known = exercises.compactMap(\.kcal)
+        return known.isEmpty ? nil : known.reduce(0, +)
     }
 
     public func entries(of meal: Meal) -> [DiaryEntry] { entries.filter { $0.meal == meal } }
@@ -251,7 +338,7 @@ public struct DiaryDay: Codable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case date, today, localTime = "local_time", timeZoneID = "timezone", entries, totals, incomplete, mealCalories = "meals_kcal"
-        case goals, remaining, exercises, burnedCalories = "burned_kcal", nutrients, norms, nutrientsComing = "nutrients_coming"
+        case goals, remaining, exercises, burnedCalories = "burned_kcal", activity, nutrients, norms, nutrientsComing = "nutrients_coming"
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -266,6 +353,7 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         remaining = c.maybe(.remaining)
         exercises = c.list(.exercises)
         burnedCalories = c.number(.burnedCalories) ?? 0
+        activity = c.maybe(.activity)
         nutrients = c.byCode(.nutrients)
         norms = c.byCode(.norms)
         nutrientsComing = c.flag(.nutrientsComing) ?? false
@@ -287,6 +375,7 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         try c.encodeIfPresent(remaining, forKey: .remaining)
         try c.encode(exercises, forKey: .exercises)
         try c.encode(burnedCalories, forKey: .burnedCalories)
+        try c.encodeIfPresent(activity, forKey: .activity)
         try c.encodeIfPresent(nutrients, forKey: .nutrients)
         try c.encodeIfPresent(norms, forKey: .norms)
         var m = c.nestedContainer(keyedBy: AnyKey.self, forKey: .mealCalories)

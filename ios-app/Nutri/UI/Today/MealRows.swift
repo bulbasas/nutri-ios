@@ -144,6 +144,8 @@ struct RepeatRow: View {
 /// The last part of the diary, only when the person lets nutri read Apple Health. What is burned is never added to what is left.
 struct ActivityRows: View {
     let date: DiaryDate
+    /// The day's target counts activity: what was burned goes to the server and is added to the target.
+    var counted: DayActivity?
     @Environment(AppModel.self) private var app
     @State private var activity: HealthActivity?
 
@@ -155,7 +157,7 @@ struct ActivityRows: View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: steps).font(Typo.rowTitle).foregroundStyle(Theme.ink)
             Text(verbatim: energy).font(Typo.rowSub).foregroundStyle(Theme.ink2)
-            Text("What is burned is not added to what is left.")
+            Text(note)
                 .font(Typo.rowSub)
                 .foregroundStyle(Theme.ink2)
                 .padding(.top, Space.s1)
@@ -175,8 +177,19 @@ struct ActivityRows: View {
         activity?.steps.map { String(localized: "\($0) steps") } ?? String(localized: "No data about steps")
     }
     private var energy: String {
+        if let counted {
+            guard let kcal = activity?.activeKcal ?? counted.burnedKcal else { return String(localized: "No data about active energy") }
+            return String(localized: "\(NumberText.app(kcal)) kcal of active energy") + " · " + String(localized: "+\(NumberText.app(counted.addedKcal)) kcal to the target")
+        }
         let place = String(localized: "only on this iPhone")
         guard let kcal = activity?.activeKcal else { return place }
         return String(localized: "\(NumberText.app(kcal)) kcal of active energy") + " · " + place
+    }
+    private var note: String {
+        switch counted?.counted {
+        case .half: String(localized: "Half of what is burned is added to the day’s target.")
+        case .full: String(localized: "What is burned is added to the day’s target.")
+        default: String(localized: "What is burned is not added to what is left.")
+        }
     }
 }

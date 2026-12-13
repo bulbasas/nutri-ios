@@ -261,6 +261,9 @@ public struct GoalSuggestion: Codable, Hashable, Sendable {
     public var goals: Goals
     /// English texts of the server; the app shows its own from `isAggressive` and `goals.isVeryLow`.
     public var warnings: [String]
+    /// The person counts activity, so the server has taken the level of a sedentary person (1.2) whatever was asked.
+    public var activityCounted = false
+    enum CodingKeys: String, CodingKey { case bmr, tdee, goals, warnings, activityCounted = "activity_counted" }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -268,6 +271,7 @@ public struct GoalSuggestion: Codable, Hashable, Sendable {
         bmr = c.number(.bmr) ?? 0
         tdee = c.number(.tdee) ?? 0
         warnings = c.list(.warnings)
+        activityCounted = c.flag(.activityCounted) ?? false
     }
 }
 
@@ -279,6 +283,20 @@ public struct SavedGoals: Codable, Hashable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         goals = c.maybe(.goals)
         warnings = c.list(.warnings)
+    }
+}
+
+/// The answer to switching "Count activity": the saved targets from today on and how the calorie target moved. nil: it did not move.
+public struct ActivityModeAnswer: Decodable, Hashable, Sendable {
+    public var goals: Goals?
+    public var targetChange: (from: Double, to: Double)? { change.map { ($0.from, $0.to) } }
+    private var change: Change?
+    private struct Change: Decodable, Hashable, Sendable { var from: Double; var to: Double }
+    enum CodingKeys: String, CodingKey { case goals, change = "target_change" }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        goals = c.maybe(.goals)
+        change = c.maybe(.change)
     }
 }
 
