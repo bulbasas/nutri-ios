@@ -60,7 +60,8 @@ protocol HealthServing: HealthWriter {
     /// Shows the system sheet, only for what was not asked yet. Returning without an error says nothing about the answer:
     /// look at `writeAccess` for writing; for reading there is no answer to look at.
     func requestAccess(write: Set<HealthTopic>, read: Set<HealthReading>) async throws
-    /// Steps and active energy of a day. For the screen only: they never leave the phone.
+    /// Steps and active energy of a day. Steps are for the screen only and never leave the phone. With "Count activity" on, the active energy
+    /// of a day goes to the server as one number and is added to that day's target (`AppModel.sendBurned`).
     func activity(on day: DiaryDate, in timeZone: TimeZone) async throws -> HealthActivity
     /// Weights since `start`, first everything after `anchor`, then every change while the loop runs. Run it while the app is open.
     func weights(since start: Date, after anchor: Data?) -> AsyncThrowingStream<HealthWeightChanges, any Error>

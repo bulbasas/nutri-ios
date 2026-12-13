@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- What the app sends to our server, all of it tied to the account and used only to run the app. Must match App Privacy in App Store Connect.
-     Active energy and steps are not here: they never leave the phone. Used by the app and by the widgets. -->
+     Steps are not here: they never leave the phone. Active energy is (Fitness): one number a day, only while "Count activity" is on.
+     Used by the app and by the widgets. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

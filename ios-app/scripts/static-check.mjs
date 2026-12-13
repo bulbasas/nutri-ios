@@ -204,7 +204,8 @@ for (const [category, pattern] of Object.entries(REASONS)) {
 
 // ---------- 5. the rest of project.yml ----------
 for (const [key, entry] of Object.entries(catalogs.InfoPlist.strings)) {
-  const inSpec = spec.match(new RegExp(`^ *${key}: "(.*)"$`, 'm'))?.[1];
+  // A YAML string in double quotes: \" is a quote and \\ a backslash.
+  const inSpec = spec.match(new RegExp(`^ *${key}: "(.*)"$`, 'm'))?.[1].replace(/\\(["\\])/g, '$1');
   if (inSpec !== entry.localizations?.en?.stringUnit.value) errors.push(`${key}: the English text in project.yml and in i18n/InfoPlist.json differ`);
 }
 for (const key of ['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription', 'NSCameraUsageDescription']) {

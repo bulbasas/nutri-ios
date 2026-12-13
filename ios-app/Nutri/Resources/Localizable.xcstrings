@@ -5160,19 +5160,19 @@
         }
       }
     },
-    "Forgot the password? Ask the service owner for a reset link.": {
+    "Forgot the password? Write to support and we will send a reset link.": {
       "extractionState": "manual",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Забыли пароль? Попросите у владельца сервиса ссылку для сброса."
+            "value": "Забыли пароль? Напишите в поддержку, и мы пришлём ссылку для сброса."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pamiršote slaptažodį? Paprašykite paslaugos savininko atkūrimo nuorodos."
+            "value": "Pamiršote slaptažodį? Parašykite pagalbai ir atsiųsime atkūrimo nuorodą."
           }
         }
       }
@@ -5551,6 +5551,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaip tai skaičiuojama"
+          }
+        }
+      }
+    },
+    "How the score is calculated": {
+      "extractionState": "manual",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как считается оценка"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaip skaičiuojamas įvertinimas"
           }
         }
       }
@@ -9344,19 +9361,19 @@
         }
       }
     },
-    "Steps stay on this iPhone. Active energy goes to the server only when “Count activity” is on in Daily targets: then it is added to the day’s target.": {
+    "Steps stay on this iPhone. Active energy goes to the server only when “Count activity” is on in Daily targets: then it is added to the day’s target. An AI you connected will see it too.": {
       "extractionState": "manual",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шаги остаются на этом iPhone. Активная энергия уходит на сервер, только если в «Целях на день» включено «Учитывать активность»: тогда она прибавляется к цели дня."
+            "value": "Шаги остаются на этом iPhone. Активная энергия уходит на сервер, только если в «Целях на день» включено «Учитывать активность»: тогда она прибавляется к цели дня. Её увидит и ИИ, который вы подключили."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žingsniai lieka šiame iPhone. Aktyvioji energija siunčiama į serverį tik tada, kai „Dienos tiksluose“ įjungta „Įskaičiuoti aktyvumą“: tada ji pridedama prie dienos tikslo."
+            "value": "Žingsniai lieka šiame iPhone. Aktyvioji energija siunčiama į serverį tik tada, kai „Dienos tiksluose“ įjungta „Įskaičiuoti aktyvumą“: tada ji pridedama prie dienos tikslo. Ją matys ir jūsų prijungtas DI."
           }
         }
       }
@@ -12115,19 +12132,19 @@
         }
       }
     },
-    "What is burned each day comes from Apple Health. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.": {
+    "What is burned each day comes from Apple Health and is kept in your nutri account, one number a day. An AI you connected will see it too. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.": {
       "extractionState": "manual",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сожжённое за день приходит из «Здоровья». Цель тогда считается как при сидячем образе жизни, а сожжённое прибавляется к ней каждый день."
+            "value": "Сожжённое за день приходит из «Здоровья» и хранится в вашем аккаунте nutri, одно число в день. Его увидит и ИИ, который вы подключили. Цель тогда считается как при сидячем образе жизни, а сожжённое прибавляется к ней каждый день."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per dieną sudegintos kalorijos ateina iš „Sveikatos“. Tada tikslas skaičiuojamas kaip sėsliam gyvenimo būdui, o sudegintos kalorijos prie jo pridedamos kiekvieną dieną."
+            "value": "Per dieną sudegintos kalorijos ateina iš „Sveikatos“ ir saugomos jūsų nutri paskyroje, vienas skaičius per dieną. Jas matys ir jūsų prijungtas DI. Tada tikslas skaičiuojamas kaip sėsliam gyvenimo būdui, o sudegintos kalorijos prie jo pridedamos kiekvieną dieną."
           }
         }
       }

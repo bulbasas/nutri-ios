@@ -157,7 +157,7 @@
   "Repeat the password": {"ru": "Пароль ещё раз", "lt": "Pakartokite slaptažodį"},
   "At least 10 characters": {"ru": "Не короче 10 символов", "lt": "Ne trumpesnis kaip 10 simbolių"},
   "The passwords do not match": {"ru": "Пароли не совпадают", "lt": "Slaptažodžiai nesutampa"},
-  "Forgot the password? Ask the service owner for a reset link.": {"ru": "Забыли пароль? Попросите у владельца сервиса ссылку для сброса.", "lt": "Pamiršote slaptažodį? Paprašykite paslaugos savininko atkūrimo nuorodos."},
+  "Forgot the password? Write to support and we will send a reset link.": {"ru": "Забыли пароль? Напишите в поддержку, и мы пришлём ссылку для сброса.", "lt": "Pamiršote slaptažodį? Parašykite pagalbai ir atsiųsime atkūrimo nuorodą."},
   "The session has ended. Please sign in again.": {"ru": "Сессия закончилась. Войдите снова.", "lt": "Sesija baigėsi. Prisijunkite iš naujo."},
   "Sign-in is by invitation.": {"ru": "Вход по приглашению.", "lt": "Prisijungimas tik su pakvietimu."},
   "Privacy": {"ru": "Конфиденциальность", "lt": "Privatumas"},

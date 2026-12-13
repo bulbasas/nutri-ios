@@ -110,11 +110,18 @@ private struct GapsMessage: View {
     }
 }
 
+/// What the page is, and where its norms come from: "Data sources", as under the norms of the day.
 private struct GapsNote: View {
+    @State private var page: ServicePage?
+
     var body: some View {
-        Text("This is a calculation from your past food and reference values, not medical advice.")
-            .font(Typo.micro)
-            .foregroundStyle(Theme.ink2)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text("This is a calculation from your past food and reference values, not medical advice.")
+                .font(Typo.micro)
+                .foregroundStyle(Theme.ink2)
+            Button("Data sources") { page = .sources }.buttonStyle(.capsule(.field))
+        }
+        .servicePage($page)
     }
 }
 

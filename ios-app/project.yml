@@ -71,7 +71,7 @@ targets:
             CFBundleURLSchemes: [nutri]
         # Permission texts in English; ru and lt in i18n/InfoPlist.json.
         # App Store Connect refuses a HealthKit build without both Health texts.
-        NSHealthShareUsageDescription: "nutri reads your weight, active energy and steps to show them next to your food diary, for example today's steps beside today's calories. Active energy and steps stay on this iPhone; weight goes to your nutri account only if you turn that on."
+        NSHealthShareUsageDescription: "nutri reads your weight to show it in Progress, and steps and active energy to show the activity of the day. Steps stay on this iPhone; weight goes to your nutri account only if you turn that on. If you turn on \"Count activity\", the active energy of a day, one number, is saved in your nutri account and added to the calorie target of that day."
         NSHealthUpdateUsageDescription: "nutri saves the food and weight you log to Health, for example the calories and protein of your lunch. If you edit or delete an entry in nutri, its copy in Health changes too."
         NSCameraUsageDescription: "nutri uses the camera to scan barcodes, read nutrition labels and take photos of food, for example to find a product by the code on its package. Barcodes and labels are recognized on this iPhone; a photo goes to your nutri account only when you attach it."
         # Nutri/Platform/BackgroundRefresh.swift: sends the offline queue and refreshes the widgets.

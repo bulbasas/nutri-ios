@@ -14,7 +14,7 @@ struct EmailSignInSheet: View {
     @FocusState private var focus: Field?
 
     var body: some View {
-        PasswordForm(title: "Sign in with email", hint: "Forgot the password? Ask the service owner for a reset link.", failure: failure) {
+        PasswordForm(title: "Sign in with email", hint: "Forgot the password? Write to support and we will send a reset link.", failure: failure) {
             TextField("Email", text: $email)
                 .textContentType(.username)
                 .keyboardType(.emailAddress)

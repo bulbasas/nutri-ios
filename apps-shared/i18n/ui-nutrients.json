@@ -38,6 +38,7 @@
   "µg": {"ru": "мкг", "lt": "µg"},
   "Composition": {"ru": "Состав", "lt": "Sudėtis"},
   "Composition score": {"ru": "Оценка состава", "lt": "Sudėties įvertinimas"},
+  "How the score is calculated": {"ru": "Как считается оценка", "lt": "Kaip skaičiuojamas įvertinimas"},
   "of 100": {"ru": "из 100", "lt": "iš 100"},
   "Protein and fibre": {"ru": "Белок и клетчатка", "lt": "Baltymai ir skaidulos"},
   "Sugars and saturated fat": {"ru": "Сахара и насыщенные жиры", "lt": "Cukrūs ir sotieji riebalai"},

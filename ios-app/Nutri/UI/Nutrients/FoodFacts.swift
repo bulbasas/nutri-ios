@@ -175,17 +175,20 @@ struct ScoreFacts: View {
 
     var body: some View {
         if score.parts.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-                    Text("Composition score").font(Typo.rowTitle.weight(.semibold)).foregroundStyle(Theme.ink)
-                    Spacer(minLength: Space.s2)
-                    total
+            VStack(alignment: .leading, spacing: Space.s2) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                        Text("Composition score").font(Typo.rowTitle.weight(.semibold)).foregroundStyle(Theme.ink)
+                        Spacer(minLength: Space.s2)
+                        total
+                    }
+                    if let why = FoodFactsText.noNumber(score) { Text(verbatim: why).font(Typo.rowSub).foregroundStyle(Theme.ink2) }
                 }
-                if let why = FoodFactsText.noNumber(score) { Text(verbatim: why).font(Typo.rowSub).foregroundStyle(Theme.ink2) }
+                .accessibilityElement(children: .combine)
+                ScoreMethodLink()
             }
             .padding(.vertical, Space.s3)
             .hairline(hasLine)
-            .accessibilityElement(children: .combine)
         } else {
             FactsFold(title: String(localized: "Composition score"), trailing: FoodFactsText.value(score) + " " + String(localized: "of 100"),
                       identifier: "score", hasLine: hasLine) {
@@ -208,6 +211,7 @@ struct ScoreFacts: View {
                 }
                 FactsNote(String(localized: "Counted per 100 kcal, the same way for all foods.") + " "
                           + String(localized: "The number describes the composition of the food. It does not say whether the food suits you."))
+                ScoreMethodLink()
             }
         }
     }
@@ -266,7 +270,21 @@ private struct FoodWords: View {
             }
             FactsNote(String(localized: "This is the composition, not advice. The limits are those of food labels in the EU and the UK."))
                 .padding(.top, Space.s2)
+            ScoreMethodLink().padding(.top, Space.s2)
         }
+    }
+}
+
+/// "How the score is calculated": the part of the data sources that says it, with the limits of the words above (Apple 1.4.1: the source
+/// stands next to what is said about health).
+private struct ScoreMethodLink: View {
+    @State private var page: ServicePage?
+
+    var body: some View {
+        Button("How the score is calculated") { page = .score }
+            .buttonStyle(.capsule(.field))
+            .accessibilityIdentifier("score-method")
+            .servicePage($page)
     }
 }
 

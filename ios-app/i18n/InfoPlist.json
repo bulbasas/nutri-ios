@@ -1,8 +1,8 @@
 {
   "NSHealthShareUsageDescription": {
-    "en": "nutri reads your weight, active energy and steps to show them next to your food diary, for example today's steps beside today's calories. Active energy and steps stay on this iPhone; weight goes to your nutri account only if you turn that on.",
-    "ru": "nutri читает вес, активную энергию и шаги, чтобы показывать их рядом с дневником питания, например сегодняшние шаги рядом с калориями. Активная энергия и шаги остаются на этом iPhone; вес попадает в ваш аккаунт nutri, только если вы это включите.",
-    "lt": "„nutri“ skaito svorį, aktyviąją energiją ir žingsnius, kad rodytų juos šalia mitybos dienoraščio, pavyzdžiui, šiandienos žingsnius prie kalorijų. Aktyvioji energija ir žingsniai lieka šiame „iPhone“; svoris patenka į jūsų „nutri“ paskyrą tik jums tai įjungus."
+    "en": "nutri reads your weight to show it in Progress, and steps and active energy to show the activity of the day. Steps stay on this iPhone; weight goes to your nutri account only if you turn that on. If you turn on \"Count activity\", the active energy of a day, one number, is saved in your nutri account and added to the calorie target of that day.",
+    "ru": "nutri читает вес, чтобы показывать его в «Прогрессе», а шаги и активную энергию — чтобы показывать активность за день. Шаги остаются на этом iPhone; вес попадает в ваш аккаунт nutri, только если вы это включите. Если включить «Учитывать активность», активная энергия за день, одно число, сохраняется в вашем аккаунте nutri и прибавляется к цели по калориям на этот день.",
+    "lt": "„nutri“ skaito svorį, kad rodytų jį skiltyje „Pažanga“, o žingsnius ir aktyviąją energiją – kad rodytų dienos aktyvumą. Žingsniai lieka šiame „iPhone“; svoris patenka į jūsų „nutri“ paskyrą tik jums tai įjungus. Įjungus „Įskaičiuoti aktyvumą“, dienos aktyvioji energija, vienas skaičius, išsaugoma jūsų „nutri“ paskyroje ir pridedama prie tos dienos kalorijų tikslo."
   },
   "NSHealthUpdateUsageDescription": {
     "en": "nutri saves the food and weight you log to Health, for example the calories and protein of your lunch. If you edit or delete an entry in nutri, its copy in Health changes too.",

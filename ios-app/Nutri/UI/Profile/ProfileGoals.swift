@@ -76,7 +76,7 @@ struct ProfileGoalsScreen: View {
                 if saved?.kcal == nil {
                     Text("Set a calorie target first.")
                 } else {
-                    Text("What is burned each day comes from Apple Health. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.")
+                    Text("What is burned each day comes from Apple Health and is kept in your nutri account, one number a day. An AI you connected will see it too. The target is then that of a sedentary lifestyle, and what is burned is added to it day by day.")
                 }
             }
         }
