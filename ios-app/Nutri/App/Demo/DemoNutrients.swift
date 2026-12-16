@@ -46,27 +46,65 @@ struct DemoNutrients: Sendable {
     }
     private func complete(_ entry: inout DiaryEntry) {
         let n = entry.nutrients, key = key(of: entry)
-        var micros = (values[key] ?? [:]).mapValues { $0 * (entry.grams ?? 100) / 100 }
         // What the diary has a column for.
-        for (code, value) in [("protein_g", n.protein), ("sugars_g", n.sugars), ("sat_fat_g", n.saturatedFat), ("fiber_g", n.fiber), ("salt_g", n.salt)] { micros[code] = value }
+        let columns = [("protein_g", n.protein), ("sugars_g", n.sugars), ("sat_fat_g", n.saturatedFat), ("fiber_g", n.fiber), ("salt_g", n.salt)]
+        if entry.isDish {
+            completeDish(&entry)
+            for (code, value) in columns { entry.micros?[code] = value }
+            return
+        }
+        var micros = (values[key] ?? [:]).mapValues { $0 * (entry.grams ?? 100) / 100 }
+        for (code, value) in columns { micros[code] = value }
         entry.dataSource = entry.isEstimated ? .aiEstimate : nil
         // An entry logged again from "What fills the gaps" brings its own.
         entry.micros = values[key] == nil ? entry.micros : micros
     }
+    /// A dish as the server gives it with `?nutrients=1`: the vitamins of each part, what every part knows for the whole, and what only some
+    /// parts know as "at least", with the share of the calories that know it. The sauce of the lunch has what the assistant estimated.
+    private func completeDish(_ entry: inout DiaryEntry) {
+        for i in entry.components.indices {
+            let p = entry.components[i]
+            let key = p.foodID.map { String($0.dropFirst("food-".count)) } ?? (entry.id == "t5" ? "sauce" : "")
+            // A part logged again from "What fills the gaps" brings its own.
+            if let per100 = values[key] { entry.components[i].micros = per100.mapValues { $0 * p.grams / 100 } }
+        }
+        let parts = entry.components, kcal = parts.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) }
+        var whole: [String: Double] = [:], partial: [String: PartialAmount] = [:]
+        for code in catalogue.nutrients.map(\.code) {
+            let knowers = parts.filter { $0.micros?[code] != nil }, value = knowers.reduce(0) { $0 + ($1.micros?[code] ?? 0) }
+            if knowers.isEmpty { continue }
+            if knowers.count == parts.count { whole[code] = value } else {
+                partial[code] = PartialAmount(value: value, coverage: kcal > 0 ? knowers.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) } / kcal : 0)
+            }
+        }
+        entry.micros = whole
+        entry.microsPartial = partial
+        entry.dataSource = .dish
+    }
     /// The food of the demo, or the kind of lunch the AI has written down.
     private func key(of entry: DiaryEntry) -> String {
         if let id = entry.foodID { return String(id.dropFirst("food-".count)) }
-        return entry.id == "t4" ? "borscht" : entry.id == "t5" ? "lunch" : entry.id.hasPrefix("p") ? "curry" : ""
+        return entry.id == "t4" ? "borscht" : entry.id.hasPrefix("p") ? "curry" : ""
     }
     private func sum(_ code: String, _ entries: [DiaryEntry]) -> NutrientSum {
         // What the diary has a column for is known also from a food without vitamins.
         func amount(_ e: DiaryEntry) -> Double? { e.micros?[code] ?? Nutrient(rawValue: code).flatMap { e.nutrients[$0] } }
-        let known = entries.filter { amount($0) != nil }, value = known.reduce(0) { $0 + (amount($1) ?? 0) }
+        // A dish that knows it only for some parts adds what they have, and the sum is "at least".
+        func partly(_ e: DiaryEntry) -> Double { amount(e) == nil ? e.microsPartial?[code]?.value ?? 0 : 0 }
+        let known = entries.filter { amount($0) != nil }, extra = entries.reduce(0) { $0 + partly($1) }
+        let value = known.reduce(0) { $0 + (amount($1) ?? 0) } + extra
         func kcal(_ e: [DiaryEntry]) -> Double { e.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) } }
         func part(_ isIn: (DiaryEntry) -> Bool) -> Double { known.filter(isIn).reduce(0) { $0 + (amount($1) ?? 0) } }
-        let all = kcal(entries)
-        return NutrientSum(value: known.isEmpty ? nil : value, coverage: all > 0 ? kcal(known) / all : 0, fromEstimates: part { $0.isEstimated && $0.similar.isEmpty },
-                           fromSimilar: part { !$0.similar.isEmpty }, known: .entries(known.count, of: entries.count), percent: known.isEmpty ? nil : percent(code, value))
+        /// Of a dish only its estimated parts are an estimate.
+        func estimated(_ e: DiaryEntry) -> Double {
+            guard e.isDish else { return e.isEstimated && e.similar.isEmpty ? amount(e) ?? 0 : 0 }
+            return e.components.filter(\.isEstimated).reduce(0) { $0 + ($1.micros?[code] ?? 0) }
+        }
+        // As the server (dayTotals in micros.ts): such a dish weighs by the share of its energy that knows it.
+        let partWeight = entries.reduce(0) { $0 + (amount($1) == nil ? ($1.nutrients.kcal ?? 0) * ($1.microsPartial?[code]?.coverage ?? 0) : 0) }
+        let all = kcal(entries), isKnown = !known.isEmpty || extra > 0
+        return NutrientSum(value: isKnown ? value : nil, coverage: all > 0 ? min(1, (kcal(known) + partWeight) / all) : 0, fromEstimates: entries.reduce(0) { $0 + estimated($1) },
+                           fromSimilar: part { !$0.similar.isEmpty }, known: .entries(known.count, of: entries.count), percent: isKnown ? percent(code, value) : nil)
     }
     private func percent(_ code: String, _ value: Double) -> Double? { norms[code]?.value.map { (value / $0 * 100).rounded() } }
 
@@ -179,45 +217,45 @@ struct DemoNutrients: Sendable {
 
     // MARK: The table
 
-    private static let foods = ["porridge", "egg", "coffee", "buckwheat", "rye", "salmon", "banana", "apple", "borscht", "curry", "lunch"]
+    private static let foods = ["porridge", "egg", "coffee", "buckwheat", "rye", "salmon", "banana", "apple", "borscht", "curry", "sauce"]
     /// Code; unit; group; names in en, ru, lt; norm; upper limit; limit of risk; amounts in the order of `foods`, "-" is unknown.
     private static let table = [
-        "water_g; g; general; Water; Вода; Vanduo; ; ; ; 80 75 97 76 37 62 75 86 88 68 -",
-        "caffeine_mg; mg; general; Caffeine; Кофеин; Kofeinas; ; ; ; 0 0 35 0 0 0 0 0 0 0 -",
+        "water_g; g; general; Water; Вода; Vanduo; ; ; ; 80 75 97 76 37 62 75 86 88 68 68",
+        "caffeine_mg; mg; general; Caffeine; Кофеин; Kofeinas; ; ; ; 0 0 35 0 0 0 0 0 0 0 0",
         "fiber_g; g; carbs; Fibre; Клетчатка; Skaidulinės medžiagos; 25; ; ; -",
-        "starch_g; g; carbs; Starch; Крахмал; Krakmolas; ; ; ; 11 0 0 17 36 0 5.4 0.05 2 12 -",
+        "starch_g; g; carbs; Starch; Крахмал; Krakmolas; ; ; ; 11 0 0 17 36 0 5.4 0.05 2 12 1",
         "sugars_g; g; carbs; Sugars; Сахара; Cukrūs; ; ; ; -",
         "sat_fat_g; g; fats; Saturated fat; Насыщенные жиры; Sočiosios riebalų rūgštys; ; ; ; -",
-        "mono_fat_g; g; fats; Monounsaturated fat; Мононенасыщенные жиры; Mononesočiosios riebalų rūgštys; ; ; ; 0.9 4.1 0.25 0.2 0.3 4.2 0.03 0.01 1 2 -",
-        "omega3_g; g; fats; Omega-3; Омега-3; Omega-3; ; ; ; 0.03 0.08 0.01 0.03 0.03 2.3 0.03 0.01 0.05 0.1 -",
-        "cholesterol_mg; mg; fats; Cholesterol; Холестерин; Cholesterolis; ; ; ; 5 373 3 0 0 63 0 0 4 30 -",
+        "mono_fat_g; g; fats; Monounsaturated fat; Мононенасыщенные жиры; Mononesočiosios riebalų rūgštys; ; ; ; 0.9 4.1 0.25 0.2 0.3 4.2 0.03 0.01 1 2 0",
+        "omega3_g; g; fats; Omega-3; Омега-3; Omega-3; ; ; ; 0.03 0.08 0.01 0.03 0.03 2.3 0.03 0.01 0.05 0.1 0",
+        "cholesterol_mg; mg; fats; Cholesterol; Холестерин; Cholesterolis; ; ; ; 5 373 3 0 0 63 0 0 4 30 0",
         "protein_g; g; protein; Protein; Белки; Baltymai; 46; ; ; -",
-        "leucine_g; g; protein; Leucine; Лейцин; Leucinas; 2.7; ; ; 0.35 1.09 0.1 0.26 0.58 1.8 0.07 0.01 0.13 0.7 -",
-        "vitamin_a_rae_ug; ug; vitamins; Vitamin A (RAE); Витамин A (RAE); Vitaminas A (RAE); 700; ; ; 35 149 12 0 0 50 3 3 90 20 -",
-        "lycopene_ug; ug; vitamins; Lycopene; Ликопин; Likopenas; ; ; ; 0 0 0 0 0 0 0 0 320 150 -",
-        "vitamin_b1_mg; mg; vitamins; Vitamin B1 (thiamin); Витамин B1 (тиамин); Vitaminas B1 (tiaminas); 1.1; ; ; 0.1 0.066 0.01 0.04 0.43 0.34 0.031 0.017 0.03 0.06 0.1",
-        "vitamin_b2_mg; mg; vitamins; Vitamin B2 (riboflavin); Витамин B2 (рибофлавин); Vitaminas B2 (riboflavinas); 1.1; ; ; 0.12 0.513 0.1 0.04 0.34 0.15 0.073 0.026 0.03 0.08 0.12",
-        "niacin_ne_mg; mg; vitamins; Niacin equivalents (NE); Ниациновый эквивалент (NE); Niacino ekvivalentas (NE); 14; ; ; 1 3.1 0.5 1.6 5.2 10 0.9 0.1 0.7 4.5 4",
-        "vitamin_b5_mg; mg; vitamins; Vitamin B5 (pantothenic acid); Витамин B5 (пантотеновая кислота); Vitaminas B5 (pantoteno rūgštis); 5; ; ; 0.45 1.4 0.25 0.36 0.44 1.5 0.33 0.06 0.12 0.6 -",
-        "vitamin_b6_mg; mg; vitamins; Vitamin B6; Витамин B6; Vitaminas B6; 1.3; 100; ; 0.04 0.12 0.03 0.08 0.075 0.65 0.37 0.04 0.05 0.2 0.2",
+        "leucine_g; g; protein; Leucine; Лейцин; Leucinas; 2.7; ; ; 0.35 1.09 0.1 0.26 0.58 1.8 0.07 0.01 0.13 0.7 0.4",
+        "vitamin_a_rae_ug; ug; vitamins; Vitamin A (RAE); Витамин A (RAE); Vitaminas A (RAE); 700; ; ; 35 149 12 0 0 50 3 3 90 20 0",
+        "lycopene_ug; ug; vitamins; Lycopene; Ликопин; Likopenas; ; ; ; 0 0 0 0 0 0 0 0 320 150 0",
+        "vitamin_b1_mg; mg; vitamins; Vitamin B1 (thiamin); Витамин B1 (тиамин); Vitaminas B1 (tiaminas); 1.1; ; ; 0.1 0.066 0.01 0.04 0.43 0.34 0.031 0.017 0.03 0.06 0.06",
+        "vitamin_b2_mg; mg; vitamins; Vitamin B2 (riboflavin); Витамин B2 (рибофлавин); Vitaminas B2 (riboflavinas); 1.1; ; ; 0.12 0.513 0.1 0.04 0.34 0.15 0.073 0.026 0.03 0.08 0.07",
+        "niacin_ne_mg; mg; vitamins; Niacin equivalents (NE); Ниациновый эквивалент (NE); Niacino ekvivalentas (NE); 14; ; ; 1 3.1 0.5 1.6 5.2 10 0.9 0.1 0.7 4.5 1.3",
+        "vitamin_b5_mg; mg; vitamins; Vitamin B5 (pantothenic acid); Витамин B5 (пантотеновая кислота); Vitaminas B5 (pantoteno rūgštis); 5; ; ; 0.45 1.4 0.25 0.36 0.44 1.5 0.33 0.06 0.12 0.6 0.17",
+        "vitamin_b6_mg; mg; vitamins; Vitamin B6; Витамин B6; Vitaminas B6; 1.3; 100; ; 0.04 0.12 0.03 0.08 0.075 0.65 0.37 0.04 0.05 0.2 0.1",
         "biotin_ug; ug; vitamins; Biotin (vitamin B7); Биотин (витамин B7); Biotinas (vitaminas B7); 30; ; ; 2 19.4 0.5 - - 5 0.2 0.1 - - -",
-        "folate_dfe_ug; ug; vitamins; Folate (DFE); Фолаты (DFE); Folatai (DFE); 400; ; ; 12 44 3 14 110 29 20 3 10 8 -",
-        "vitamin_b12_ug; ug; vitamins; Vitamin B12; Витамин B12; Vitaminas B12; 2.4; ; ; 0.25 1.11 0.15 0 0 2.8 0 0 0.15 0.15 0.3",
-        "vitamin_c_mg; mg; vitamins; Vitamin C; Витамин C; Vitaminas C; 75; 2000; ; 0 0 0.2 0 0.4 3.7 8.7 4.6 6 2 -",
-        "vitamin_d_ug; ug; vitamins; Vitamin D; Витамин D; Vitaminas D; 15; 100; ; 0.4 2.2 0.25 0 0 13 0 0 0.02 0.1 0.1",
-        "vitamin_e_mg; mg; vitamins; Vitamin E (alpha-tocopherol); Витамин E (альфа-токоферол); Vitaminas E (alfa tokoferolis); 15; ; ; 0.1 1.03 0.03 0.09 0.33 1.1 0.1 0.18 0.2 0.5 0.8",
-        "vitamin_k1_ug; ug; vitamins; Vitamin K1 (phylloquinone); Витамин K1 (филлохинон); Vitaminas K1 (filochinonas); 90; ; ; 0.3 0.3 0.1 1.9 1.2 0.1 0.5 2.2 8 3 -",
-        "choline_mg; mg; vitamins; Choline; Холин; Cholinas; 425; 3500; ; 12 294 4 20 14.6 91 9.8 3.4 8 30 -",
-        "calcium_mg; mg; minerals; Calcium; Кальций; Kalcis; 1000; 2500; ; 75 50 45 7 73 15 5 6 20 22 20",
-        "iron_mg; mg; minerals; Iron; Железо; Geležis; 18; 45; ; 0.7 1.19 0.05 0.8 2.83 0.34 0.26 0.12 0.5 0.8 1.6",
-        "magnesium_mg; mg; minerals; Magnesium; Магний; Magnis; 320; ; ; 28 10 7 51 40 30 27 5 12 18 45",
-        "phosphorus_mg; mg; minerals; Phosphorus; Фосфор; Fosforas; 700; 4000; ; 110 172 40 70 125 252 22 11 35 90 150",
-        "potassium_mg; mg; minerals; Potassium; Калий; Kalis; 2600; ; ; 120 126 90 88 166 384 358 107 170 180 250",
-        "sodium_mg; mg; minerals; Sodium; Натрий; Natris; 1500; ; 2300; 40 124 16 4 603 61 1 1 300 280 320",
-        "zinc_mg; mg; minerals; Zinc; Цинк; Cinkas; 8; 40; ; 0.6 1.05 0.15 0.61 1.14 0.43 0.15 0.04 0.25 0.8 1.3",
-        "copper_mg; mg; minerals; Copper; Медь; Varis; 0.9; 10; ; 0.07 0.013 0.01 0.146 0.186 0.05 0.078 0.027 0.05 0.07 -",
-        "manganese_mg; mg; minerals; Manganese; Марганец; Manganas; 1.8; 11; ; 0.6 0.026 0.03 0.4 0.824 0.02 0.27 0.035 0.15 0.3 -",
-        "selenium_ug; ug; minerals; Selenium; Селен; Selenas; 55; 400; ; 6 30.8 0.9 2.2 30.9 41 1 0 1.5 9 -",
+        "folate_dfe_ug; ug; vitamins; Folate (DFE); Фолаты (DFE); Folatai (DFE); 400; ; ; 12 44 3 14 110 29 20 3 10 8 20",
+        "vitamin_b12_ug; ug; vitamins; Vitamin B12; Витамин B12; Vitaminas B12; 2.4; ; ; 0.25 1.11 0.15 0 0 2.8 0 0 0.15 0.15 0",
+        "vitamin_c_mg; mg; vitamins; Vitamin C; Витамин C; Vitaminas C; 75; 2000; ; 0 0 0.2 0 0.4 3.7 8.7 4.6 6 2 0",
+        "vitamin_d_ug; ug; vitamins; Vitamin D; Витамин D; Vitaminas D; 15; 100; ; 0.4 2.2 0.25 0 0 13 0 0 0.02 0.1 0",
+        "vitamin_e_mg; mg; vitamins; Vitamin E (alpha-tocopherol); Витамин E (альфа-токоферол); Vitaminas E (alfa tokoferolis); 15; ; ; 0.1 1.03 0.03 0.09 0.33 1.1 0.1 0.18 0.2 0.5 0",
+        "vitamin_k1_ug; ug; vitamins; Vitamin K1 (phylloquinone); Витамин K1 (филлохинон); Vitaminas K1 (filochinonas); 90; ; ; 0.3 0.3 0.1 1.9 1.2 0.1 0.5 2.2 8 3 0",
+        "choline_mg; mg; vitamins; Choline; Холин; Cholinas; 425; 3500; ; 12 294 4 20 14.6 91 9.8 3.4 8 30 16",
+        "calcium_mg; mg; minerals; Calcium; Кальций; Kalcis; 1000; 2500; ; 75 50 45 7 73 15 5 6 20 22 25",
+        "iron_mg; mg; minerals; Iron; Железо; Geležis; 18; 45; ; 0.7 1.19 0.05 0.8 2.83 0.34 0.26 0.12 0.5 0.8 1.7",
+        "magnesium_mg; mg; minerals; Magnesium; Магний; Magnis; 320; ; ; 28 10 7 51 40 30 27 5 12 18 61",
+        "phosphorus_mg; mg; minerals; Phosphorus; Фосфор; Fosforas; 700; 4000; ; 110 172 40 70 125 252 22 11 35 90 155",
+        "potassium_mg; mg; minerals; Potassium; Калий; Kalis; 2600; ; ; 120 126 90 88 166 384 358 107 170 180 225",
+        "sodium_mg; mg; minerals; Sodium; Натрий; Natris; 1500; ; 2300; 40 124 16 4 603 61 1 1 300 280 3833",
+        "zinc_mg; mg; minerals; Zinc; Цинк; Cinkas; 8; 40; ; 0.6 1.05 0.15 0.61 1.14 0.43 0.15 0.04 0.25 0.8 0.07",
+        "copper_mg; mg; minerals; Copper; Медь; Varis; 0.9; 10; ; 0.07 0.013 0.01 0.146 0.186 0.05 0.078 0.027 0.05 0.07 0.06",
+        "manganese_mg; mg; minerals; Manganese; Марганец; Manganas; 1.8; 11; ; 0.6 0.026 0.03 0.4 0.824 0.02 0.27 0.035 0.15 0.3 0.38",
+        "selenium_ug; ug; minerals; Selenium; Селен; Selenas; 55; 400; ; 6 30.8 0.9 2.2 30.9 41 1 0 1.5 9 1.1",
         "iodine_ug; ug; minerals; Iodine; Йод; Jodas; 150; 1100; ; 8 49 6 - - 12 - - - - -",
         "chromium_ug; ug; minerals; Chromium; Хром; Chromas; 25; ; ; -",
         "molybdenum_ug; ug; minerals; Molybdenum; Молибден; Molibdenas; 45; 2000; ; - 17 - - - - - - - - -",

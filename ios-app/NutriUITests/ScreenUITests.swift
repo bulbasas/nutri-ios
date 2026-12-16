@@ -9,7 +9,7 @@ final class ScreenUITests: XCTestCase {
     /// The values of `DemoScreen`, but for "scan" (no camera in the simulator) and "diary-refused" (it is behind "rejected").
     private static let screens = [
         "sign-in", "consent", "update", "diary", "diary-empty", "diary-begin", "diary-yesterday", "diary-signs", "diary-plans", "diary-lunch", "diary-offline", "day-details",
-        "calendar", "entry", "rejected",
+        "diary-dish", "calendar", "entry", "entry-dish", "rejected",
         "add", "scan-product", "recipes", "recipe", "recipe-facts", "progress", "progress-body", "profile",
     ]
     /// Those that open over another screen and take longer.
@@ -122,6 +122,30 @@ final class ScreenUITests: XCTestCase {
         press(app.buttons["7 days"])
         XCTAssertTrue(head.waitForExistence(timeout: 10), "no average of the week")
         shoot(app, "flow-nutrients-week")
+    }
+    /// A dish in the journal: the line of its ingredients opens them, a tap on one shows its vitamins; the row above still opens the entry,
+    /// where the ingredients follow the weight.
+    @MainActor func testOpensADish() {
+        continueAfterFailure = false
+        let app = open("diary-lunch")
+        let fold = app.buttons["dish-parts"]
+        XCTAssertTrue(reveal(fold, in: app), "no dish in the lunch")
+        XCTAssertEqual(fold.value as? String, "collapsed")
+        fold.tap()
+        let part = app.buttons["dish-part"].firstMatch
+        XCTAssertTrue(part.waitForExistence(timeout: 5), "the ingredients did not open")
+        XCTAssertEqual(fold.value as? String, "expanded")
+        XCTAssertEqual(app.buttons.matching(identifier: "dish-part").count, 3)
+        XCTAssertGreaterThanOrEqual(fold.frame.height, 44, "the line is too small to tap")
+        part.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["dish-part-facts"].waitForExistence(timeout: 10), "the vitamins of the ingredient did not open")
+        shoot(app, "flow-dish")
+        press(app.buttons.matching(identifier: "entry").matching(Self.says("chicken patty")).firstMatch)
+        XCTAssertTrue(app.descendants(matching: .any)["dish-sheet-parts"].waitForExistence(timeout: 10), "the sheet of the dish has no ingredients")
+        let amount = app.textFields["amount"]
+        press(amount)
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "160")
+        shoot(app, "flow-dish-weight")
     }
     /// A day back and forth: the arrows at the top and a swipe on the card. Forward stops at tomorrow, as the calendar; "Today" comes back.
     @MainActor func testTurnsTheDays() {

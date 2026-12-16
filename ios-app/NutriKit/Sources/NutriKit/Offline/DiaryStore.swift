@@ -180,7 +180,12 @@ public actor DiaryStore {
 
     public func add(_ entries: [NewEntry]) throws { try change(entries.map(DiaryOperation.addEntry)) }
     /// `entry` as it is on the screen now.
-    public func update(_ entry: DiaryEntry, _ edit: EntryChange) throws { try change([.updateEntry(base: entry, change: edit)]) }
+    /// The calories and macros of a dish are not sent: they are the sum of its parts, the server would refuse the whole change.
+    public func update(_ entry: DiaryEntry, _ edit: EntryChange) throws {
+        let edit = entry.isDish ? edit.withoutNutrients : edit
+        guard !edit.isEmpty else { return }
+        try change([.updateEntry(base: entry, change: edit)])
+    }
     public func delete(_ entry: DiaryEntry) throws { try change([.deleteEntry(entry)]) }
     /// "Undo" after `delete`, also before the deletion has been sent.
     public func restore(_ entry: DiaryEntry) throws { try change([.restoreEntry(entry)]) }

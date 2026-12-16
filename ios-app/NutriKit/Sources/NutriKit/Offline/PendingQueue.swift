@@ -230,7 +230,7 @@ public struct PendingQueue: Codable, Hashable, Sendable {
             if let last = dependents.last, case .deleteEntry = last.operation { return }
         case .createFood(let food, _):
             let added = Set(operations.compactMap { op -> String? in
-                if case .addEntry(let e) = op.operation, e.foodID == food { e.id } else { nil }
+                if case .addEntry(let e) = op.operation, e.foodIDs.contains(food) { e.id } else { nil }
             })
             dependents = take { $0.operation.entryID.map(added.contains) ?? false }
         default: break

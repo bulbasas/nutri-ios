@@ -62,15 +62,22 @@ public struct NutrientRow: Hashable, Sendable, Identifiable {
         public let amount: Double
         /// Of the value of the row, in per cent.
         public let share: Double
-        /// Estimated, or read from similar foods: "≈".
+        /// Estimated, or read from similar foods: "≈". Of a dish only the parts that bring this nutrient count.
         public let isApproximate: Bool
+        /// A dish that knows it only for some parts has at least so much: "≥".
+        public let isLowerBound: Bool
+
+        public init(id: String, name: String, amount: Double, share: Double, isApproximate: Bool, isLowerBound: Bool = false) {
+            self.id = id; self.name = name; self.amount = amount; self.share = share; self.isApproximate = isApproximate; self.isLowerBound = isLowerBound
+        }
     }
     /// The entries that gave it, the richest first, at most six. Empty for an average and when nothing is known.
     public func sources(in entries: [DiaryEntry]) -> [Source] {
         guard let value, value > 0 else { return [] }
         let all = entries.compactMap { e -> Source? in
-            guard let v = e.micros?[item.code], v > 0 else { return nil }
-            return Source(id: e.id, name: e.name, amount: v, share: v / value * 100, isApproximate: e.isEstimated || !e.similar.isEmpty)
+            guard let a = e.amount(of: item.code) else { return nil }
+            return Source(id: e.id, name: e.name, amount: a.value, share: a.value / value * 100, isApproximate: a.mark == .approximate,
+                          isLowerBound: a.mark == .atLeast)
         }
         return Array(all.stablySorted { $0.amount > $1.amount }.prefix(6))
     }
@@ -156,22 +163,35 @@ public struct NutrientOrigin: Hashable, Sendable, Identifiable {
 
     public init(kind: Kind, share: Double, names: [String] = []) { self.kind = kind; self.share = share; self.names = names }
 
+    /// Of an ordinary entry. A dish counts by its parts: `parts(of:)`.
     public static func kind(of e: DiaryEntry) -> Kind {
         if !e.similar.isEmpty { return .similar }
         if e.dataSource == .aiEstimate || (e.dataSource == nil && e.isEstimated) { return .guess }
         return (e.micros ?? [:]).isEmpty ? .none : .table
     }
-    /// Only the kinds there are, in the order of `Kind`. Empty when no calories are known.
+    /// Of one part of a dish.
+    public static func kind(of p: DishPart) -> Kind {
+        if !p.similar.isEmpty { return .similar }
+        if p.isEstimated { return .guess }
+        return p.hasMicros ? .table : .none
+    }
+    /// Only the kinds there are, in the order of `Kind`. Empty when no calories are known. The parts of a dish count each for itself, so one
+    /// estimated sauce does not make the dish a guess.
     public static func parts(of entries: [DiaryEntry]) -> [NutrientOrigin] {
-        let known = entries.filter { ($0.nutrients.kcal ?? 0) > 0 }
-        func kcal(_ e: [DiaryEntry]) -> Double { e.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) } }
-        let all = kcal(known)
+        let known: [(name: String, kcal: Double, kind: Kind)] = entries.flatMap { e -> [(name: String, kcal: Double, kind: Kind)] in
+            if e.isDish {
+                return e.components.compactMap { p in (p.nutrients.kcal ?? 0) > 0 ? (p.name, p.nutrients.kcal!, kind(of: p)) : nil }
+            }
+            guard let kcal = e.nutrients.kcal, kcal > 0 else { return [] }
+            return [(e.name, kcal, kind(of: e))]
+        }
+        let all = known.reduce(0) { $0 + $1.kcal }
         guard all > 0 else { return [] }
         return Kind.allCases.compactMap { kind -> NutrientOrigin? in
-            let of = known.filter { self.kind(of: $0) == kind }
+            let of = known.filter { $0.kind == kind }
             guard !of.isEmpty else { return nil }
             var seen: Set<String> = []
-            return NutrientOrigin(kind: kind, share: kcal(of) / all, names: of.map(\.name).filter { seen.insert($0).inserted })
+            return NutrientOrigin(kind: kind, share: of.reduce(0) { $0 + $1.kcal } / all, names: of.map(\.name).filter { seen.insert($0).inserted })
         }
     }
 }

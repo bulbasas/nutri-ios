@@ -212,6 +212,31 @@ actor FakeServer: HTTPTransport {
                 item["date"] = .string(date)
                 item["meal"] = body["meal"]
                 item["source"] = body["source"]
+                if case .array(let parts)? = item["components"] {
+                    // A dish (server 0.10): the parts as they are now, the row their sum; a macro one part does not know is unknown.
+                    let made: [[String: JSONValue]] = parts.compactMap { part in
+                        guard case .object(var p) = part, let pg = number(p["grams"]) else { return nil }
+                        if text(p["food_id"]) != nil {
+                            p["name"] = .string("Творог 5%"); p["estimated"] = .bool(false)
+                            for (k, v) in [("kcal", 121.0), ("protein_g", 17), ("fat_g", 5), ("carbs_g", 2.7)] {
+                                p[k] = .number(NutritionMath.round(v * pg / 100, digits: k == "kcal" ? 0 : 1))
+                            }
+                        } else {
+                            p["food_id"] = .null
+                            p["micros"] = nil
+                        }
+                        return p
+                    }
+                    let weight = g ?? made.reduce(0) { $0 + (number($1["grams"]) ?? 0) }
+                    for k in ["kcal", "protein_g", "fat_g", "carbs_g"] {
+                        let all = made.map { number($0[k]) }
+                        item[k] = all.contains(nil) ? .null : .number(all.reduce(0) { $0 + ($1 ?? 0) })
+                    }
+                    let guessed = made.contains { $0["estimated"] == .bool(true) }
+                    item["components"] = .array(made.map(JSONValue.object))
+                    item["grams"] = .number(weight); item["amount"] = .number(weight); item["unit"] = .string("g")
+                    item["data_source"] = .string("dish"); item["estimated"] = .bool(guessed); item["parts_estimated"] = .bool(guessed)
+                }
                 if item["food_id"] != nil {
                     item["name"] = .string("Творог 5%")
                     for (k, v) in [("kcal", 121.0), ("protein_g", 17), ("fat_g", 5), ("carbs_g", 2.7)] {
@@ -229,8 +254,20 @@ actor FakeServer: HTTPTransport {
             if r.method == "DELETE" { row.deleted = true }
             if parts.last == "restore" { row.deleted = false }
             if r.method == "PATCH" {
-                if let g = number(body["grams"]), let old = number(row.json["grams"]) {
-                    for k in ["kcal", "protein_g", "fat_g", "carbs_g"] { if let v = number(row.json[k]) { row.json[k] = .number(NutritionMath.round(v * g / old, digits: k == "kcal" ? 0 : 1)) } }
+                let macros = ["kcal", "protein_g", "fat_g", "carbs_g"]
+                if case .array(let parts)? = row.json["components"] {
+                    // The numbers of a dish are the sum of its parts; the parts follow its weight.
+                    if macros.contains(where: { body[$0] != nil }) { return reply(400, ["error": .string("dish_nutrients"), "message": .string("test")]) }
+                    if let g = number(body["grams"]), let old = number(row.json["grams"]), old > 0 {
+                        row.json["components"] = .array(parts.map { part in
+                            guard case .object(var p) = part else { return part }
+                            for k in ["grams"] + macros { if let v = number(p[k]) { p[k] = .number(v * g / old) } }
+                            return .object(p)
+                        })
+                        for k in macros { if let v = number(row.json[k]) { row.json[k] = .number(v * g / old) } }
+                    }
+                } else if let g = number(body["grams"]), let old = number(row.json["grams"]) {
+                    for k in macros { if let v = number(row.json[k]) { row.json[k] = .number(NutritionMath.round(v * g / old, digits: k == "kcal" ? 0 : 1)) } }
                 }
                 for (k, v) in body { row.json[k] = v }
             }

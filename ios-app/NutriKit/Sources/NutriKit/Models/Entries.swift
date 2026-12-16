@@ -33,6 +33,8 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
         case recipeGrams(id: String, grams: Double)
         /// Values for the whole amount; the calories are known.
         case quick(grams: Double?)
+        /// A dish of parts (server 0.10): the weight of the whole and its parts at that weight. Its numbers are their sum.
+        case dish(grams: Double, parts: [DishPart])
     }
 
     public let id: String
@@ -51,6 +53,8 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
     public var photoID: String?
     /// Vitamins and the rest for the whole amount, of an entry without a food or a recipe that is logged again. nil: not known.
     public private(set) var micros: [String: Double]? = nil
+    /// Of a dish logged again: what only some parts know, for the whole amount. Shown until the server answers.
+    public private(set) var microsPartial: [String: PartialAmount]? = nil
 
     /// `grams` of a food from the search, the scanner or the recent list (ml for drinks). A portion is logged by its weight.
     public static func food(_ food: Food, grams: Double, date: DiaryDate, meal: Meal, source: EntrySource = .search, note: String? = nil,
@@ -104,18 +108,42 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
                         isEstimated: isEstimated, micros: vitamins?.isEmpty == false ? vitamins : nil)
     }
 
+    /// A dish eaten before, again, in `grams` of the whole: the same parts in the same proportion, foods by their id, the parts an AI estimated
+    /// with their numbers for the new amount. nil: `dish` is no dish, or has no weight. For "What fills the gaps".
+    public static func dish(_ dish: DiaryEntry, grams: Double, date: DiaryDate, meal: Meal, source: EntrySource = .manual,
+                            id: String = LocalID.make()) -> NewEntry? {
+        guard dish.isDish, let old = dish.grams, old > 0, grams > 0 else { return nil }
+        let k = grams / old, parts = dish.components.map { $0.scaled(k) }
+        return NewEntry(id: id, date: date, meal: meal, source: source, content: .dish(grams: grams, parts: parts),
+                        name: TextNormalizer.clean(dish.name, max: 120), amount: grams, unit: "g", grams: grams, per100: nil,
+                        nutrients: dish.nutrients.mapKnown { _, v in v * k }, isEstimated: parts.contains(where: \.isEstimated),
+                        micros: dish.micros?.mapValues { $0 * k },
+                        microsPartial: dish.microsPartial?.mapValues { PartialAmount(value: $0.value * k, coverage: $0.coverage) })
+    }
+
     /// The entry as the diary shows it before the server has answered.
     public var entry: DiaryEntry {
-        var food: String?, recipe: String?
+        var food: String?, recipe: String?, parts: [DishPart] = []
         switch content {
         case .food(let id, _): food = id
         case .recipeServings(let id, _), .recipeGrams(let id, _): recipe = id
         case .quick: break
+        case .dish(_, let p): parts = p
         }
         return DiaryEntry(id: id, date: date, meal: meal, name: name, amount: amount, unit: unit, grams: grams, foodID: food, recipeID: recipe,
-                          nutrients: nutrients, source: source, isEstimated: isEstimated, note: note, photoID: photoID, micros: micros)
+                          nutrients: nutrients, source: source, isEstimated: isEstimated, note: note, photoID: photoID,
+                          dataSource: parts.isEmpty ? nil : .dish, micros: micros, components: parts, microsPartial: microsPartial)
     }
     var foodID: String? { if case .food(let id, _) = content { id } else { nil } }
+    /// Every food it needs: one, or those of the parts of a dish.
+    var foodIDs: [String] {
+        switch content {
+        case .food(let id, _): [id]
+        case .dish(_, let parts): parts.compactMap(\.foodID)
+        default: []
+        }
+    }
+    public var isDish: Bool { if case .dish = content { true } else { false } }
 
     /// One entry as POST /diary/entries takes it.
     var body: JSONValue {
@@ -132,6 +160,10 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
             for n in [Nutrient.saturatedFat, .sugars, .salt] { if let v = nutrients[n] { item[n.rawValue] = .number(v) } }
             if let micros { item["micros"] = .object(micros.mapValues(JSONValue.number)) }
             item["estimated"] = .bool(isEstimated)
+        case .dish(let grams, let parts):
+            item["name"] = .string(name)
+            item["grams"] = .number(DishPart.tenth(grams))
+            item["components"] = .array(parts.map(\.body))
         }
         if let note, !note.isEmpty { item["note"] = .string(String(note.prefix(500))) }
         if let photoID { item["photo_id"] = .string(photoID) }
@@ -152,15 +184,21 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
             case .quick(let old):
                 guard old != nil else { return nil }
                 e.content = .quick(grams: g)
+            case .dish:
+                e.content = .dish(grams: g, parts: changed.components)
+                e.microsPartial = changed.microsPartial
             }
             if let old = grams, old > 0 { e.micros = micros?.mapValues { $0 * g / old } }
             e.grams = g; e.amount = g; e.unit = changed.unit
             e.nutrients = per100.map { NutritionMath.scale($0, quantity: g) } ?? changed.nutrients
         }
-        if let v = c.kcal { e.nutrients.kcal = v }
-        e.nutrients.protein = c.protein.apply(to: e.nutrients.protein)
-        e.nutrients.fat = c.fat.apply(to: e.nutrients.fat)
-        e.nutrients.carbs = c.carbs.apply(to: e.nutrients.carbs)
+        // The calories and macros of a dish are the sum of its parts.
+        if !isDish {
+            if let v = c.kcal { e.nutrients.kcal = v }
+            e.nutrients.protein = c.protein.apply(to: e.nutrients.protein)
+            e.nutrients.fat = c.fat.apply(to: e.nutrients.fat)
+            e.nutrients.carbs = c.carbs.apply(to: e.nutrients.carbs)
+        }
         if let v = c.name { e.name = v }
         if let v = c.meal { e.meal = v }
         if let v = c.date { e.date = v }
@@ -170,14 +208,19 @@ public struct NewEntry: Codable, Hashable, Sendable, Identifiable {
     }
 
     func replacing(foodID old: String, with new: String) -> NewEntry {
-        guard case .food(old, let g) = content else { return self }
         var e = self
-        e.content = .food(id: new, grams: g)
+        switch content {
+        case .food(old, let g): e.content = .food(id: new, grams: g)
+        case .dish(let g, let parts):
+            e.content = .dish(grams: g, parts: parts.map { p in var p = p; if p.foodID == old { p.foodID = new }; return p })
+        default: return self
+        }
         return e
     }
     func withID(_ new: String) -> NewEntry {
         NewEntry(id: new, date: date, meal: meal, source: source, content: content, name: name, amount: amount, unit: unit, grams: grams,
-                 per100: per100, nutrients: nutrients, isEstimated: isEstimated, note: note, photoID: photoID, micros: micros)
+                 per100: per100, nutrients: nutrients, isEstimated: isEstimated, note: note, photoID: photoID, micros: micros,
+                 microsPartial: microsPartial)
     }
 }
 
@@ -205,6 +248,14 @@ public struct EntryChange: Codable, Hashable, Sendable {
     var setsNutrients: Bool { kcal != nil || !protein.isKept || !fat.isKept || !carbs.isKept }
     public var isEmpty: Bool { self == EntryChange() }
 
+    /// The same edit without calories and macros: those of a dish are the sum of its parts, and the server refuses to set them
+    /// (`dish_nutrients`). Only the weight of the whole dish changes.
+    public var withoutNutrients: EntryChange {
+        var c = self
+        c.kcal = nil; c.protein = .keep; c.fat = .keep; c.carbs = .keep
+        return c
+    }
+
     /// The entry after the edit, by the server's rules.
     public func applied(to entry: DiaryEntry) -> DiaryEntry {
         var e = entry
@@ -214,16 +265,26 @@ public struct EntryChange: Codable, Hashable, Sendable {
         e.note = note.apply(to: e.note)
         e.photoID = photoID.apply(to: e.photoID)
         if let g = grams, let old = entry.grams, old > 0 {
-            // The API does not send the per-100 values of an entry, so the shown ones keep their proportions until the server answers.
-            let fromCatalogue = entry.foodID != nil || entry.recipeID != nil
-            e.nutrients = entry.nutrients.mapKnown { n, v in
-                n == .kcal && fromCatalogue ? NutritionMath.round(v * (g / old)) : NutritionMath.round(v * (g / old), digits: 1)
+            if entry.isDish {
+                // All parts in the same proportion, as the server does from their shares. Not rounded: back at the old weight the numbers are
+                // the same again.
+                let k = g / old
+                e.nutrients = entry.nutrients.mapKnown { _, v in v * k }
+                e.components = entry.parts(weighing: g)
+                e.microsPartial = entry.microsPartial?.mapValues { PartialAmount(value: $0.value * k, coverage: $0.coverage) }
+            } else {
+                // The API does not send the per-100 values of an entry, so the shown ones keep their proportions until the server answers.
+                let fromCatalogue = entry.foodID != nil || entry.recipeID != nil
+                e.nutrients = entry.nutrients.mapKnown { n, v in
+                    n == .kcal && fromCatalogue ? NutritionMath.round(v * (g / old)) : NutritionMath.round(v * (g / old), digits: 1)
+                }
             }
             e.micros = entry.micros(weighing: g)
             e.grams = g
             e.amount = g
             e.unit = entry.unit == "ml" ? "ml" : "g"
         }
+        guard !entry.isDish else { return e }
         if let v = kcal { e.nutrients.kcal = v }
         e.nutrients.protein = protein.apply(to: e.nutrients.protein)
         e.nutrients.fat = fat.apply(to: e.nutrients.fat)

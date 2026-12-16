@@ -18,6 +18,22 @@ extension DiaryEntry {
         sample("8", .snack, "Cabbage pie", 1, "piece", Nutrients(kcal: 320), isEstimated: true),
     ]
 
+    /// A dish an AI has logged by its ingredients: two foods of the tables and a sauce it has estimated. Not in `samples`: the day of the
+    /// design has no dinner yet.
+    static let dishSample: DiaryEntry = {
+        let parts = [
+            DishPart(foodID: "rice", name: "Rice, cooked", grams: 150, nutrients: Nutrients(kcal: 195, protein: 4, fat: 0.4, carbs: 42),
+                     micros: ["iron_mg": 0.3, "magnesium_mg": 18]),
+            DishPart(foodID: "salmon", name: "Salmon, baked", grams: 120, nutrients: Nutrients(kcal: 247, protein: 26.5, fat: 14.9, carbs: 0),
+                     micros: ["vitamin_d_ug": 15.6, "vitamin_b12_ug": 3.4]),
+            DishPart(name: "Teriyaki sauce", grams: 30, nutrients: Nutrients(kcal: 60, protein: 1, fat: 0, carbs: 13), isEstimated: true,
+                     micros: ["sodium_mg": 900]),
+        ]
+        return DiaryEntry(id: "9", date: .sample, meal: .dinner, name: "Salmon bowl", amount: 300, unit: "g", grams: 300,
+                          nutrients: Nutrients(kcal: 502, protein: 31.5, fat: 15.3, carbs: 55), source: .mcp, isEstimated: true, loggedBy: "Claude",
+                          dataSource: .dish, components: parts, microsPartial: ["sodium_mg": PartialAmount(value: 900, coverage: 0.12)])
+    }()
+
     private static func sample(_ id: String, _ meal: Meal, _ name: String, _ amount: Double, _ unit: String, _ nutrients: Nutrients,
                                isEstimated: Bool = false, isByAI: Bool = false) -> DiaryEntry {
         DiaryEntry(id: id, date: .sample, meal: meal, name: name, amount: amount, unit: unit, grams: unit == "piece" ? nil : amount,

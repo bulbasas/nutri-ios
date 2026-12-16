@@ -67,8 +67,9 @@ struct Journal: Hashable {
                 isSameTime = isSameTime && next.time == author.time
                 end += 1
             }
+            // A dish with one estimated sauce is no estimate as a whole.
             rows[start].signature = Signature(author: Authorship(name: author.name, time: isSameTime ? author.time : nil),
-                                              isEstimate: rows[start..<end].allSatisfy(\.entry.isEstimated))
+                                              isEstimate: rows[start..<end].allSatisfy(\.entry.isWholeGuess))
             start = end
         }
     }

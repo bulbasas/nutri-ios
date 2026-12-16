@@ -19,8 +19,12 @@ struct GapsItem: Hashable, Sendable {
     let isEstimated: Bool
     /// For `grams`.
     let nutrients: Nutrients
-    /// For `grams`. nil: nobody knows them.
+    /// For `grams`. nil: nobody knows them. Of a dish also what only some of its parts know: see `atLeast`.
     let micros: [String: Double]?
+    /// The codes a dish knows only for some parts: there is at least so much ("≥"). One sauce without vitamins does not make the dish unknown.
+    let atLeast: Set<String>
+    /// The entry of a dish as it was: logged again as a dish of the same parts, in the same proportion.
+    let dish: DiaryEntry?
 
     init(_ e: DiaryEntry) {
         key = e.foodID ?? e.recipeID ?? e.name
@@ -28,7 +32,15 @@ struct GapsItem: Hashable, Sendable {
         unit = e.unit == "ml" ? "ml" : "g"
         isEstimated = e.isEstimated
         nutrients = e.nutrients
-        micros = e.micros
+        if e.isDish, (e.grams ?? 0) > 0 {
+            dish = e
+            micros = e.microsWithPartial
+            atLeast = e.partlyKnown
+        } else {
+            dish = nil
+            micros = e.micros
+            atLeast = []
+        }
     }
     /// One portion. A nutrient that not all ingredients know is left out: the server gives only a lower bound for it.
     init(recipe r: Recipe) {
@@ -37,9 +49,11 @@ struct GapsItem: Hashable, Sendable {
         nutrients = r.perServing
         let part = r.microsPartial ?? [:], k = r.servingGrams / 100
         micros = r.micros.map { all in all.filter { part[$0.key] == nil }.mapValues { $0 * k } }
+        atLeast = []; dish = nil
     }
     private init(_ i: GapsItem, grams: Double?, nutrients: Nutrients, micros: [String: Double]?) {
         key = i.key; name = i.name; foodID = i.foodID; recipeID = i.recipeID; unit = i.unit; isEstimated = i.isEstimated
+        atLeast = i.atLeast; dish = i.dish
         self.grams = grams; self.nutrients = nutrients; self.micros = micros
     }
 
@@ -54,6 +68,8 @@ struct GapsItem: Hashable, Sendable {
     }
 
     func entry(date: DiaryDate, meal: Meal) -> NewEntry {
+        // A dish again as a dish of the same parts.
+        if let dish, let grams, let again = NewEntry.dish(dish, grams: grams, date: date, meal: meal) { return again }
         // As the site sends them: a tenth of a gram.
         let g = grams.map { ($0 * 10).rounded() / 10 }
         return NewEntry.again(name: name, foodID: foodID, recipeID: recipeID, grams: g, unit: unit, nutrients: nutrients, micros: micros,
@@ -134,9 +150,11 @@ struct GapsPlan: Sendable {
     static func kcal(_ items: [GapsItem]) -> Double { items.reduce(0) { $0 + ($1.nutrients.kcal ?? 0) } }
 
     static func withMeal(_ r: NutrientRow, _ items: [GapsItem]) -> WithMeal {
-        let now = r.value, known = items.compactMap { $0.micros?[r.item.code] }
+        let now = r.value, code = r.item.code, knowing = items.filter { $0.micros?[code] != nil }, known = knowing.compactMap { $0.micros?[code] }
         let then: Double? = now == nil && known.isEmpty ? nil : (now ?? 0) + known.reduce(0, +)
-        return WithMeal(now: now, then: then, isLowerBound: then != nil && (r.isLowerBound || now == nil || known.count < items.count))
+        // A dish that knows it only for some of its parts brings at least so much.
+        let isPart = knowing.contains { $0.atLeast.contains(code) }
+        return WithMeal(now: now, then: then, isLowerBound: then != nil && (r.isLowerBound || now == nil || known.count < items.count || isPart))
     }
     static func percent(_ value: Double?, _ r: NutrientRow) -> Double? {
         guard let value, let norm = r.norm?.value, norm > 0 else { return nil }

@@ -124,6 +124,8 @@ public struct DataSource: OpenValue {
     public static let aiEstimate = DataSource(rawValue: "ai_estimate")
     /// Numbers a person has typed in for this entry alone.
     public static let quick = DataSource(rawValue: "quick")
+    /// The sum of the parts of a dish (server 0.10).
+    public static let dish = DataSource(rawValue: "dish")
 }
 
 /// The names, units and groups of all nutrients (GET /nutrients). They change only with the server.

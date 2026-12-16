@@ -47,7 +47,11 @@ enum DemoScreen: String, CaseIterable {
     case diaryOffline = "diary-offline"
     /// One entry the server has refused.
     case diaryRefused = "diary-refused"
+    /// The lunch with the dish Claude logged by its ingredients, which are open.
+    case diaryDish = "diary-dish"
     case rejected, entry, calendar, add, scan
+    /// The sheet of the dish: its ingredients under the weight.
+    case entryDish = "entry-dish"
     /// Foods found by a word, with their usual portions.
     case addSearch = "add-search"
     /// What comes after a scan: the sheet of the product.
@@ -154,6 +158,8 @@ struct Demo {
         case .diaryRefused: app.router.mealToShow = .dinner
         case .rejected: app.router.sheet = .rejected
         case .entry: app.router.sheet = app.day?.day.entries.first.map { .entry($0) }
+        case .diaryDish: app.router.mealToShow = .lunch
+        case .entryDish: app.router.sheet = app.day?.day.entries.first(where: \.isDish).map { .entry($0) }
         case .calendar: app.router.sheet = .calendar
         case .gaps: app.router.sheet = .gaps
         case .add: app.openAdd()

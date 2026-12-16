@@ -164,12 +164,29 @@ struct DemoData: Sendable {
             entry("t2", 0, .breakfast, "egg", 110, hour: 8, minute: 5),
             entry("t3", 0, .breakfast, "coffee", 200, hour: 8, minute: 6),
             quick("t4", 0, text("Borscht with sour cream", "Борщ со сметаной", "Barščiai su grietine"), 350, [215, 7, 11, nil, 21], hour: 13, minute: 12),
-            quick("t5", 0, text("Buckwheat with a chicken patty", "Гречка с куриной котлетой", "Grikiai su vištienos kotletu"), 300, [465, 31, 17, nil, 46],
-                  hour: 13, minute: 12),
+            dish,
             entry("t6", 0, .lunch, "rye", 40, hour: 13, minute: 20),
             entry("t7", 0, .snack, "bar", 45, hour: 16, minute: 30),
             cake,
         ]
+    }
+    /// A dish the AI has logged by its ingredients (server 0.10): two foods of the diary and a sauce it has estimated. Its numbers are their sum.
+    private var dish: DiaryEntry {
+        func part(_ food: String, _ grams: Double) -> DishPart {
+            let f = foods.first { $0.id == "food-" + food } ?? foods[0]
+            return DishPart(foodID: f.id, name: f.name, grams: grams, nutrients: NutritionMath.scale(f.per100, quantity: grams))
+        }
+        let sauce = DishPart(name: text("Teriyaki sauce", "Соус терияки", "Teriyaki padažas"), grams: 30,
+                             nutrients: nutrients([27, 1.8, 0, 0, 4.7, 4.3, 0, 2.9]), isEstimated: true)
+        // The patty, one's own food, has no vitamins: they are "at least", and the energy that knows them stays over 0.6 of the day. The sauce
+        // keeps the day over the limit of sodium.
+        let parts = [part("buckwheat", 250), part("patty", 70), sauce], sum = NutritionMath.sum(parts.map(\.nutrients))
+        var total = sum.totals
+        for n in sum.incomplete { total[n] = nil }
+        let weight = parts.reduce(0) { $0 + $1.grams }
+        return DiaryEntry(id: "t5", date: today, meal: .lunch, name: text("Buckwheat with a chicken patty", "Гречка с куриной котлетой", "Grikiai su vištienos kotletu"),
+                          amount: weight, unit: "g", grams: weight, nutrients: total, source: .mcp, isEstimated: true, loggedBy: "Claude",
+                          createdAt: today.moment(hour: 13, minute: 12, in: timeZone), dataSource: .dish, components: parts)
     }
     /// Logged by "Quick": what is left empty is unknown.
     private var cake: DiaryEntry {

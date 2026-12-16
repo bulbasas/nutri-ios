@@ -1,7 +1,8 @@
 import NutriKit
 import SwiftUI
 
-/// What the person changes in an entry. With a weight the grams are edited and the rest follows them; without one, the calories.
+/// What the person changes in an entry. With a weight the grams are edited and the rest follows them; without one, the calories. A dish has
+/// only its weight: its calories and macros are the sum of its ingredients, which follow the weight.
 struct EntryDraft: Hashable {
     let entry: DiaryEntry
     /// Grams, or calories for an entry without a weight.
@@ -27,10 +28,12 @@ struct EntryDraft: Hashable {
         guard problem == nil else { return nil }
         var change = EntryChange(meal: meal == entry.meal ? nil : meal, date: date == entry.date ? nil : date)
         if isAmountChanged {
-            if entry.isEditedByWeight { change.grams = amount.value } else { change.kcal = amount.value }
+            if entry.isEditedByWeight { change.grams = amount.value } else if !entry.isDish { change.kcal = amount.value }
         }
         return change
     }
+    /// The field of the amount: a dish without a weight (there is none from the server) has nothing to type.
+    var hasAmount: Bool { entry.isEditedByWeight || !entry.isDish }
     /// The entry with what is typed so far.
     var result: DiaryEntry { change?.applied(to: entry) ?? entry }
 }
@@ -52,7 +55,8 @@ struct EntrySheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 head
-                amount
+                if draft.hasAmount { amount }
+                if entry.isDish { DishSheetParts(entry: draft.result) }
                 place
                 EntryTotals(entry: draft.result)
                 SimilarNote(similar: entry.similar)
@@ -77,10 +81,11 @@ struct EntrySheet: View {
                 .foregroundStyle(Theme.ink)
                 .lineLimit(3)
                 .accessibilityAddTraits(.isHeader)
+            // An estimate as a whole, or (a dish) only some of its ingredients.
             if let author = Authorship(entry, in: app.clock.timeZone) {
-                AuthorLabel(author: author, detail: entry.isEstimated ? String(localized: "estimate") : nil)
-            } else if entry.isEstimated {
-                Text("estimate").font(Typo.caption).foregroundStyle(Theme.ink2)
+                AuthorLabel(author: author, detail: DishText.guess(entry))
+            } else if let guess = DishText.guess(entry) {
+                Text(verbatim: guess).font(Typo.caption).foregroundStyle(Theme.ink2)
             }
         }
         .padding(.top, Space.s3)
@@ -171,6 +176,31 @@ struct EntrySheet: View {
     }
 }
 
+/// The ingredients of a dish under its weight, at the weight that is typed: only the weight of the whole dish changes.
+private struct DishSheetParts: View {
+    let entry: DiaryEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Text(verbatim: DishText.count(entry.components.count))
+                Spacer(minLength: Space.s2)
+                Text(verbatim: Wording.kcal).accessibilityHidden(true)
+            }
+            .font(Typo.caption.weight(.semibold))
+            .foregroundStyle(Theme.ink2)
+            .accessibilityAddTraits(.isHeader)
+            DishPartList(parts: entry.components, indent: 0)
+            Text("The calories, protein, fat and carbs of a dish are the sum of its ingredients. You change the weight of the whole dish, and the ingredients follow.")
+                .font(Typo.micro)
+                .foregroundStyle(Theme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("dish-sheet-parts")
+    }
+}
+
 /// Calories in large digits, the macros and the fibre under them.
 private struct EntryTotals: View {
     let entry: DiaryEntry
@@ -207,4 +237,7 @@ private struct EntryTotals: View {
 
 #Preview("Entry") {
     Color.clear.sheet(isPresented: .constant(true)) { EntrySheet(entry: DiaryEntry.samples[4]) }.demo()
+}
+#Preview("A dish") {
+    Color.clear.sheet(isPresented: .constant(true)) { EntrySheet(entry: DiaryEntry.dishSample) }.demo()
 }

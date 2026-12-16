@@ -6,6 +6,8 @@ struct NutrientRowView: View {
     let row: NutrientRow
     /// Of the day. An average has none.
     var entries: [DiaryEntry] = []
+    /// The values of an estimate or of similar foods: "≈".
+    var isApproximate = false
     @State private var isOpen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,7 +18,7 @@ struct NutrientRowView: View {
             if sources.isEmpty {
                 content(hasMore: false)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: NutrientText.spoken(row)))
+                    .accessibilityLabel(Text(verbatim: NutrientText.spoken(row, isApproximate: isApproximate)))
             } else {
                 Button {
                     withAnimation(Motion.of(Motion.row, reduce: reduceMotion)) { isOpen.toggle() }
@@ -24,7 +26,7 @@ struct NutrientRowView: View {
                     content(hasMore: true).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: NutrientText.spoken(row)))
+                .accessibilityLabel(Text(verbatim: NutrientText.spoken(row, isApproximate: isApproximate)))
                 .accessibilityValue(isOpen ? Text("expanded") : Text("collapsed"))
                 .accessibilityIdentifier("nutrient")
                 if isOpen {
@@ -68,7 +70,7 @@ struct NutrientRowView: View {
             if hasMore { FoldMark(isOpen: isOpen) }
         }
     }
-    private var number: some View { Text(verbatim: NutrientText.number(row)).numberStyle(.s).foregroundStyle(Theme.ink) }
+    private var number: some View { Text(verbatim: NutrientText.number(row, isApproximate: isApproximate)).numberStyle(.s).foregroundStyle(Theme.ink) }
 }
 
 /// Points down when the part under it is closed, up when it is open.
@@ -107,7 +109,8 @@ private struct SourceRow: View {
             }
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: source.name + ", " + NutrientText.spokenSource(source, unit)))
     }
     private var name: some View { Text(verbatim: source.name).font(Typo.rowSub).foregroundStyle(Theme.ink) }
     private var amount: some View {

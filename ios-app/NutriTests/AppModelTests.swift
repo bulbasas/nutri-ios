@@ -450,7 +450,9 @@ final class AppModelTests: XCTestCase {
                 XCTAssertEqual(app.router.tab, .recipes)
                 XCTAssertEqual(app.router.recipes.count, 1)
             case .progress, .progressBody: XCTAssertEqual(app.router.tab, .progress)
-            case .diaryLunch: XCTAssertEqual(app.router.mealToShow, .lunch)
+            case .diaryLunch, .diaryDish: XCTAssertEqual(app.router.mealToShow, .lunch)
+            case .entryDish:
+                if case .entry(let entry)? = app.router.sheet { XCTAssertTrue(entry.isDish) } else { XCTFail("no sheet of the dish") }
             case .diaryRefused:
                 XCTAssertEqual(app.router.mealToShow, .dinner)
                 XCTAssertEqual(app.rejected.count, 1)

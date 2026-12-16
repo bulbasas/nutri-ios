@@ -45,15 +45,24 @@ public struct DiaryEntry: Codable, Hashable, Sendable, Identifiable {
     /// Vitamins, minerals and the rest for the amount eaten, by the codes of `NutrientCatalogue`. nil: nobody knows them, or the day came
     /// without them.
     public var micros: [String: Double]?
+    /// A dish (server 0.10): its parts in their order, at the weight of the entry. Empty: any other entry, or a server older than dishes.
+    /// `isEstimated` of a dish says that some part is an AI's estimate; `isWholeGuess` whether all are.
+    public var components: [DishPart]
+    /// Some part of the dish is an AI's estimate. false for any other entry.
+    public var partsEstimated: Bool
+    /// What only some parts of a dish know, for the whole portion: there is at least `value` ("≥"). nil: nothing such, or the day came without
+    /// vitamins.
+    public var microsPartial: [String: PartialAmount]?
 
     public init(id: String, date: DiaryDate, meal: Meal, name: String, amount: Double, unit: String, grams: Double?, foodID: String? = nil,
                 recipeID: String? = nil, nutrients: Nutrients, source: EntrySource = .manual, isEstimated: Bool = false, note: String? = nil,
                 photoID: String? = nil, loggedBy: String? = nil, createdAt: Date? = nil, dataSource: DataSource? = nil,
-                similar: [SimilarFood] = [], micros: [String: Double]? = nil) {
+                similar: [SimilarFood] = [], micros: [String: Double]? = nil, components: [DishPart] = [], microsPartial: [String: PartialAmount]? = nil) {
         self.dataSource = dataSource; self.similar = similar; self.micros = micros
         self.id = id; self.date = date; self.meal = meal; self.name = name; self.amount = amount; self.unit = unit; self.grams = grams
         self.foodID = foodID; self.recipeID = recipeID; self.nutrients = nutrients; self.source = source; self.isEstimated = isEstimated
         self.note = note; self.photoID = photoID; self.loggedBy = loggedBy; self.createdAt = createdAt
+        self.components = components; partsEstimated = components.contains(where: \.isEstimated); self.microsPartial = microsPartial
     }
 
     /// The vitamins of another weight of the same food.
@@ -68,6 +77,7 @@ public struct DiaryEntry: Codable, Hashable, Sendable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, date, meal, name, amount, unit, grams, foodID = "food_id", recipeID = "recipe_id", source, isEstimated = "estimated", note
         case photoID = "photo_id", loggedBy = "logged_by", createdAt = "created_at", dataSource = "data_source", similar, micros
+        case components, partsEstimated = "parts_estimated", microsPartial = "micros_partial"
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -91,6 +101,10 @@ public struct DiaryEntry: Codable, Hashable, Sendable, Identifiable {
         dataSource = c.maybe(.dataSource)
         similar = c.list(.similar)
         micros = c.amounts(.micros)
+        // null, missing (an older server, a file saved before dishes) or empty: an ordinary entry.
+        components = c.list(.components)
+        partsEstimated = !components.isEmpty && (c.flag(.partsEstimated) ?? components.contains(where: \.isEstimated))
+        microsPartial = c.byCode(.microsPartial)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -112,6 +126,11 @@ public struct DiaryEntry: Codable, Hashable, Sendable, Identifiable {
         try c.encodeIfPresent(dataSource, forKey: .dataSource)
         if !similar.isEmpty { try c.encode(similar, forKey: .similar) }
         try c.encodeIfPresent(micros, forKey: .micros)
+        if isDish {
+            try c.encode(components, forKey: .components)
+            try c.encode(partsEstimated, forKey: .partsEstimated)
+        }
+        try c.encodeIfPresent(microsPartial, forKey: .microsPartial)
         try nutrients.encode(to: encoder)
     }
 }
@@ -329,9 +348,9 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         d.norms = old.norms
         d.nutrientsComing = old.nutrientsComing
         let before = Dictionary(old.entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        for i in d.entries.indices where d.entries[i].micros == nil {
+        for i in d.entries.indices where d.entries[i].micros == nil && d.entries[i].microsPartial == nil {
             guard let e = before[d.entries[i].id], e.foodID == d.entries[i].foodID, e.name == d.entries[i].name else { continue }
-            d.entries[i].micros = e.micros(weighing: d.entries[i].grams)
+            d.entries[i].takeVitamins(of: e)
         }
         return d
     }

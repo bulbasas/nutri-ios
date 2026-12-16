@@ -235,5 +235,9 @@
   "No data about active energy": {"ru": "Нет данных об активной энергии", "lt": "Nėra duomenų apie aktyviąją energiją"},
   "+%@ kcal to the target": {"ru": "+%@ ккал к цели", "lt": "+%@ kcal prie tikslo"},
   "Half of what is burned is added to the day’s target.": {"ru": "Половина сожжённого прибавляется к цели дня.", "lt": "Pusė sudegintų kalorijų pridedama prie dienos tikslo."},
-  "What is burned is added to the day’s target.": {"ru": "Сожжённое прибавляется к цели дня.", "lt": "Sudegintos kalorijos pridedamos prie dienos tikslo."}
+  "What is burned is added to the day’s target.": {"ru": "Сожжённое прибавляется к цели дня.", "lt": "Sudegintos kalorijos pridedamos prie dienos tikslo."},
+  "%lld ingredients": {"en": {"one": "%lld ingredient", "other": "%lld ingredients"}, "ru": {"one": "%lld ингредиент", "few": "%lld ингредиента", "many": "%lld ингредиентов", "other": "%lld ингредиента"}, "lt": {"one": "%lld ingredientas", "few": "%lld ingredientai", "many": "%lld ingrediento", "other": "%lld ingredientų"}},
+  "partly an estimate": {"ru": "часть — оценка", "lt": "dalis — įvertinimas"},
+  "There is no data on the vitamins and minerals of this ingredient.": {"ru": "О витаминах и минералах этого ингредиента данных нет.", "lt": "Apie šio ingrediento vitaminus ir mineralus duomenų nėra."},
+  "The calories, protein, fat and carbs of a dish are the sum of its ingredients. You change the weight of the whole dish, and the ingredients follow.": {"ru": "Калории и БЖУ блюда — сумма ингредиентов. Меняется вес всего блюда, ингредиенты следуют за ним.", "lt": "Patiekalo kalorijos, baltymai, riebalai ir angliavandeniai yra ingredientų suma. Keičiamas viso patiekalo svoris, ingredientai keičiasi kartu."}
 }

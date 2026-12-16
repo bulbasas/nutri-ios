@@ -213,13 +213,32 @@ actor DemoServer: HTTPTransport {
                               grams: weight, recipeID: recipe.id, nutrients: NutritionMath.scale(recipe.per100, quantity: weight), source: .recipe,
                               createdAt: Date())
         }
-        let values = Nutrients(kcal: number(item["kcal"]), protein: number(item["protein_g"]), fat: number(item["fat_g"]),
-                               saturatedFat: number(item["sat_fat_g"]), carbs: number(item["carbs_g"]), sugars: number(item["sugars_g"]),
-                               fiber: number(item["fiber_g"]), salt: number(item["salt_g"]))
+        if let parts = item["components"] as? [[String: Any]] { return dish(id, item, parts, grams, day, meal) }
         let micros = (item["micros"] as? [String: Any])?.compactMapValues { number($0) }
         return DiaryEntry(id: id, date: day, meal: meal, name: item["name"] as? String ?? "", amount: grams ?? 1, unit: grams == nil ? "serving" : "g",
-                          grams: grams, nutrients: values, source: .manual, isEstimated: item["estimated"] as? Bool ?? false, createdAt: Date(),
+                          grams: grams, nutrients: values(item), source: .manual, isEstimated: item["estimated"] as? Bool ?? false, createdAt: Date(),
                           micros: micros)
+    }
+    private func values(_ item: [String: Any]) -> Nutrients {
+        Nutrients(kcal: number(item["kcal"]), protein: number(item["protein_g"]), fat: number(item["fat_g"]), saturatedFat: number(item["sat_fat_g"]),
+                  carbs: number(item["carbs_g"]), sugars: number(item["sugars_g"]), fiber: number(item["fiber_g"]), salt: number(item["salt_g"]))
+    }
+    /// A dish: its parts as they are now, foods by their id, the rest with the numbers sent; the row is their sum. A macro that one part does not
+    /// know is unknown for the dish.
+    private func dish(_ id: String, _ item: [String: Any], _ given: [[String: Any]], _ grams: Double?, _ day: DiaryDate, _ meal: Meal) -> DiaryEntry {
+        let parts = given.map { p -> DishPart in
+            let g = number(p["grams"]) ?? 0
+            if let food = foods.first(where: { $0.id == p["food_id"] as? String }) {
+                return DishPart(foodID: food.id, name: food.name, grams: g, nutrients: NutritionMath.scale(food.per100, quantity: g), isEstimated: food.isEstimated)
+            }
+            return DishPart(name: p["name"] as? String ?? "", grams: g, nutrients: values(p), isEstimated: p["estimated"] as? Bool ?? true,
+                            micros: (p["micros"] as? [String: Any])?.compactMapValues { number($0) })
+        }
+        let sum = NutritionMath.sum(parts.map(\.nutrients)), weight = grams ?? parts.reduce(0) { $0 + $1.grams }
+        var total = sum.totals
+        for n in sum.incomplete { total[n] = nil }
+        return DiaryEntry(id: id, date: day, meal: meal, name: item["name"] as? String ?? "", amount: weight, unit: "g", grams: weight, nutrients: total,
+                          source: .manual, isEstimated: parts.contains(where: \.isEstimated), createdAt: Date(), dataSource: .dish, components: parts)
     }
     /// As the server: today with its vitamins, the lunches, dinners and snacks of four weeks with theirs, the recipes of which a portion fits.
     private func gaps() throws -> Data {

@@ -48,13 +48,31 @@ private struct JournalEntryRow: View {
     private var isRefused: Bool { row.rejection != nil }
 
     var body: some View {
-        Button { isRefused ? actions.resolve(row) : actions.open(entry) } label: { label }
-            .buttonStyle(.row)
+        content
             .authorMark(entry.isByAI, isNew: isNew)
             .cardRow(isLast: isLast)
             .swipeActions(edge: .trailing, allowsFullSwipe: !isRefused) { trailing }
             .swipeActions(edge: .leading, allowsFullSwipe: false) { leading }
             .contextMenu { if !isRefused { menu } }
+    }
+
+    /// A dish has the line of its ingredients under the row: two buttons, the row opens the entry, the line its ingredients.
+    @ViewBuilder
+    private var content: some View {
+        if entry.isDish {
+            VStack(alignment: .leading, spacing: 0) {
+                button
+                DishFold(entry: entry)
+            }
+            .hairline(!isFirst)
+        } else {
+            button.hairline(!isFirst)
+        }
+    }
+
+    private var button: some View {
+        Button { isRefused ? actions.resolve(row) : actions.open(entry) } label: { label }
+            .buttonStyle(.row)
             .accessibilityIdentifier("entry")
     }
 
@@ -66,7 +84,6 @@ private struct JournalEntryRow: View {
             }
             EntryRow(row.content)
         }
-        .hairline(!isFirst)
     }
 
     @ViewBuilder

@@ -132,10 +132,11 @@ private struct DayList: View {
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 40 } action: { _, isUp in isScrolled = isUp }
             .onChange(of: app.router.mealToShow, initial: true) { _, meal in show(meal, scroll) }
             #if DEBUG
-            // The pictures for the store: all four plans; the lunch Claude logged; the refused dinner.
+            // The pictures for the store: all four plans; the lunch Claude logged; the refused dinner; the open dish.
             .task { await DemoLaunch.scroll(scroll, to: "plans", anchor: .center, on: .diaryPlans) }
             .task { await DemoLaunch.scroll(scroll, to: Meal.lunch, anchor: .center, on: .diaryLunch) }
             .task { await DemoLaunch.scroll(scroll, to: Meal.dinner, anchor: .center, on: .diaryRefused) }
+            .task { await DemoLaunch.scroll(scroll, to: Meal.lunch, anchor: .top, on: .diaryDish) }
             #endif
         }
         .task(id: app.aiNewSince) { await showNewEntries() }

@@ -19,10 +19,12 @@ enum NutrientText {
     }
     static func name(_ row: NutrientRow) -> String { row.item.name(.app) }
 
-    /// The number at the right of a row: "≥ 17%" of the norm, or the amount of what has no norm.
-    static func number(_ row: NutrientRow) -> String {
-        guard let percent = row.percent else { return amount(row.value, row.item.unit, isLowerBound: row.isLowerBound) }
-        return NumberText.app.percent(percent, isLowerBound: row.isLowerBound)
+    /// The number at the right of a row: "≥ 17%" of the norm, or the amount of what has no norm. `isApproximate`: "≈ 17%", the values of an
+    /// estimate or of similar foods.
+    static func number(_ row: NutrientRow, isApproximate: Bool = false) -> String {
+        let sign = isApproximate && !row.isLowerBound && (row.value != nil || row.percent != nil) ? "≈\u{A0}" : ""
+        guard let percent = row.percent else { return sign + amount(row.value, row.item.unit, isLowerBound: row.isLowerBound) }
+        return sign + NumberText.app.percent(percent, isLowerBound: row.isLowerBound)
     }
     /// Under the bar: "≥ 0.9 of 1.2 mg · known for 60% of the calories · estimated by an AI: 0.3 mg". Empty when there is nothing to add.
     static func details(_ row: NutrientRow, isSpoken: Bool = false) -> String {
@@ -50,11 +52,11 @@ enum NutrientText {
         }
     }
     /// The signs as words: "Vitamin D, at least 17%, at least 2.5 of 15 µg".
-    static func spoken(_ row: NutrientRow) -> String {
+    static func spoken(_ row: NutrientRow, isApproximate: Bool = false) -> String {
         var parts = [name(row)]
         if row.value != nil || row.percent != nil {
             let number = row.percent.map { NumberText.app.percent($0) } ?? amount(row.value, row.item.unit)
-            parts.append(row.isLowerBound ? String(localized: "at least \(number)") : number)
+            parts.append(row.isLowerBound ? String(localized: "at least \(number)") : isApproximate ? String(localized: "about \(number)") : number)
         } else {
             parts.append(String(localized: "unknown"))
         }
@@ -88,9 +90,16 @@ enum NutrientText {
             row.item.name.inside(.app) + " " + amount(row.value, row.item.unit, isLowerBound: row.isLowerBound)
         }.joined(separator: ", ")
     }
-    /// "≈ 1.2 mg · 45%"
+    /// "≈ 1.2 mg · 45%"; "≥ 0.8 mg · 30%" for a dish that knows it only for some parts.
     static func source(_ source: NutrientRow.Source, _ unit: NutrientCatalogue.Unit) -> String {
-        (source.isApproximate ? "≈\u{A0}" : "") + amount(source.amount, unit) + " · " + NumberText.app.percent(source.share)
+        (source.isApproximate && !source.isLowerBound ? "≈\u{A0}" : "") + amount(source.amount, unit, isLowerBound: source.isLowerBound) + " · "
+            + NumberText.app.percent(source.share)
+    }
+    /// The same aloud: "at least 0.8 mg, 30%".
+    static func spokenSource(_ source: NutrientRow.Source, _ unit: NutrientCatalogue.Unit) -> String {
+        let words = amount(source.amount, unit) + ", " + NumberText.app.percent(source.share)
+        if source.isLowerBound { return String(localized: "at least \(words)") }
+        return source.isApproximate ? String(localized: "about \(words)") : words
     }
 
     static func origin(_ kind: NutrientOrigin.Kind) -> String {
