@@ -140,7 +140,10 @@ final class ScreenUITests: XCTestCase {
         part.tap()
         XCTAssertTrue(app.descendants(matching: .any)["dish-part-facts"].waitForExistence(timeout: 10), "the vitamins of the ingredient did not open")
         shoot(app, "flow-dish")
-        press(app.buttons.matching(identifier: "entry").matching(Self.says("chicken patty")).firstMatch)
+        let row = app.buttons.matching(identifier: "entry").matching(Self.says("chicken patty")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15), "the row of the dish is gone")
+        // On its name, as a finger does: the point XCTest picks for a row with "≈" was its sign, which only explains itself in a bubble.
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
         XCTAssertTrue(app.descendants(matching: .any)["dish-sheet-parts"].waitForExistence(timeout: 10), "the sheet of the dish has no ingredients")
         let amount = app.textFields["amount"]
         press(amount)
